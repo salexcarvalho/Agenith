@@ -47,13 +47,13 @@ DB session/migration scaffold. No user story can be verified end-to-end without 
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T005 Create `apps/api/src/agenith/config.py` with a `pydantic-settings` `Settings` class reading `AGENITH_ENV`, `DATABASE_URL`, `REDIS_URL`, `RUSTFS_ENDPOINT`, `RUSTFS_BUCKET`, `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY` as required fields (no defaults for secrets) per data-model.md's Environment Configuration table
-- [ ] T006 [P] Create `apps/api/src/agenith/logging.py` configuring `structlog` with a JSON renderer when `AGENITH_ENV != "development"` and a console renderer otherwise, per research.md's Structured Logging decision
-- [ ] T007 [P] Create `apps/api/src/agenith/storage/port.py` defining a `StoragePort` protocol/ABC with a `ping() -> bool` method, per Constitution VII/XIX and research.md's Storage Access decision
-- [ ] T008 Create `apps/api/src/agenith/storage/s3_adapter.py` implementing `StoragePort` via `boto3` against `RUSTFS_ENDPOINT`/`RUSTFS_BUCKET`, using `head_bucket` for `ping()` (depends on T005, T007)
-- [ ] T009 Create `apps/api/src/agenith/db/session.py` with a SQLAlchemy 2 engine/session factory built from `Settings.DATABASE_URL` (depends on T005)
-- [ ] T010 [P] Create `apps/api/alembic.ini` and `apps/api/migrations/env.py` wiring Alembic to the engine in T009, with an empty `apps/api/migrations/versions/` directory (no schema yet), per data-model.md's Migration Scaffolding section
-- [ ] T011 Wire `apps/api/src/agenith/main.py` to call the logging setup (T006) at startup and construct the `Settings` (T005) once at import/startup time, failing fast with a clear error if a required variable is missing (FR-010)
+- [X] T005 Create `apps/api/src/agenith/config.py` with a `pydantic-settings` `Settings` class reading `AGENITH_ENV`, `DATABASE_URL`, `REDIS_URL`, `RUSTFS_ENDPOINT`, `RUSTFS_BUCKET`, `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY` as required fields (no defaults for secrets) per data-model.md's Environment Configuration table
+- [X] T006 [P] Create `apps/api/src/agenith/logging.py` configuring `structlog` with a JSON renderer when `AGENITH_ENV != "development"` and a console renderer otherwise, per research.md's Structured Logging decision
+- [X] T007 [P] Create `apps/api/src/agenith/storage/port.py` defining a `StoragePort` protocol/ABC with a `ping() -> bool` method, per Constitution VII/XIX and research.md's Storage Access decision
+- [X] T008 Create `apps/api/src/agenith/storage/s3_adapter.py` implementing `StoragePort` via `boto3` against `RUSTFS_ENDPOINT`/`RUSTFS_BUCKET`, using `head_bucket` for `ping()` (depends on T005, T007)
+- [X] T009 Create `apps/api/src/agenith/db/session.py` with a SQLAlchemy 2 engine/session factory built from `Settings.DATABASE_URL` (depends on T005)
+- [X] T010 [P] Create `apps/api/alembic.ini` and `apps/api/migrations/env.py` wiring Alembic to the engine in T009, with an empty `apps/api/migrations/versions/` directory (no schema yet), per data-model.md's Migration Scaffolding section
+- [X] T011 Wire `apps/api/src/agenith/main.py` to call the logging setup (T006) at startup and construct the `Settings` (T005) once at import/startup time, failing fast with a clear error if a required variable is missing (FR-010)
 
 **Checkpoint**: Config, logging, storage port, DB session and migration scaffold all exist and
 import cleanly — user story implementation can now begin.
@@ -70,23 +70,23 @@ shows live API status — zero source edits.
 
 ### Tests for User Story 1
 
-- [ ] T012 [P] [US1] Extend `apps/api/tests/test_health.py`: assert `GET /health/live` returns 200 `{"status": "ok"}` even when DB/Redis/storage checks would fail (mock/patch the check functions to raise, confirm liveness is unaffected)
-- [ ] T013 [P] [US1] Extend `apps/api/tests/test_health.py`: assert `GET /health/ready` returns 200 with `checks.*` all `"ok"` when all dependencies succeed, and 503 with the specific failing key set to `"error"` when one dependency (parametrize: database, redis, storage) is mocked to fail
-- [ ] T014 [P] [US1] Create `apps/api/tests/test_storage_port.py`: assert `StoragePort.ping()` contract (returns `True`/`False`, never raises to the caller) against a fake/stub adapter, per plan.md's Testing Strategy (contract-level, not adapter-specific)
-- [ ] T015 [P] [US1] Create `apps/api/tests/test_migrations.py`: assert `alembic upgrade head` then `alembic downgrade base` run cleanly against a disposable test database URL
+- [X] T012 [P] [US1] Extend `apps/api/tests/test_health.py`: assert `GET /health/live` returns 200 `{"status": "ok"}` even when DB/Redis/storage checks would fail (mock/patch the check functions to raise, confirm liveness is unaffected)
+- [X] T013 [P] [US1] Extend `apps/api/tests/test_health.py`: assert `GET /health/ready` returns 200 with `checks.*` all `"ok"` when all dependencies succeed, and 503 with the specific failing key set to `"error"` when one dependency (parametrize: database, redis, storage) is mocked to fail
+- [X] T014 [P] [US1] Create `apps/api/tests/test_storage_port.py`: assert `StoragePort.ping()` contract (returns `True`/`False`, never raises to the caller) against a fake/stub adapter, per plan.md's Testing Strategy (contract-level, not adapter-specific)
+- [X] T015 [P] [US1] Create `apps/api/tests/test_migrations.py`: assert `alembic upgrade head` then `alembic downgrade base` run cleanly against a disposable test database URL
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Create `apps/api/src/agenith/health/checks.py` with `check_database()`, `check_redis()`, `check_storage()` functions (DB: `SELECT 1` via T009's session; Redis: `PING` via `redis-py`; Storage: `StoragePort.ping()` via T008), each returning ok/error without raising (depends on T008, T009)
-- [ ] T017 [US1] Create `apps/api/src/agenith/health/router.py` with `GET /health/live` (always 200, no dependency check, FR-002) and `GET /health/ready` (200 when all of T016's checks pass, 503 with `checks` map identifying the failing dependency otherwise, FR-003), per contracts/health-api.md (depends on T016)
-- [ ] T018 [US1] Wire the health router into `apps/api/src/agenith/main.py`, replacing the current placeholder `/health/live` and `/health/ready` handlers (depends on T017)
-- [ ] T019 [P] [US1] Create `apps/web/src/i18n/messages.ts` exporting typed `en-US`/`pt-BR` message maps, extracted from the current inline `messages` object in `apps/web/src/main.tsx`, adding an `apiUnavailable`/`apiOk` string pair (FR-005, research.md's Frontend i18n decision)
-- [ ] T020 [P] [US1] Create `apps/web/src/i18n/useLocale.ts` — a hook selecting `en-US`/`pt-BR` from `navigator.language` with a defined default fallback for any other locale (Edge Cases: unsupported browser locale)
-- [ ] T021 [P] [US1] Create `apps/web/src/theme/useTheme.ts` — a hook defaulting to `window.matchMedia('(prefers-color-scheme: dark)')` and exposing a manual light/dark override (FR-006), extracted from the current inline logic in `apps/web/src/main.tsx`
-- [ ] T022 [P] [US1] Create `apps/web/src/api/health.ts` — a `fetchLiveness()` function calling `GET /health/live` with a short timeout, resolving to `"ok" | "unavailable"`, never throwing to the caller (FR-004, contracts/health-api.md's consumer contract)
-- [ ] T023 [US1] Refactor `apps/web/src/main.tsx` to use T019/T020/T021/T022: render the API status via `fetchLiveness()` on mount, showing `apiOk`/`apiUnavailable` per T019's strings, and keep the shell rendering even when the fetch fails (Edge Cases: API unreachable) (depends on T019, T020, T021, T022)
-- [ ] T024 [US1] Add a Vite dev-server proxy (or equivalent same-origin routing) for `/health/live` in `apps/web/vite.config.ts` so the Web container can reach the API container by service name in Compose without hardcoding a cross-origin URL (depends on T022)
-- [ ] T025 [US1] Add an explicit `healthcheck` block for the `rustfs` service in `compose.yml` (currently the only service without one) and add an `api` → `rustfs` `depends_on` entry alongside the existing `postgres`/`redis` dependencies (Edge Cases: startup ordering)
+- [X] T016 [US1] Create `apps/api/src/agenith/health/checks.py` with `check_database()`, `check_redis()`, `check_storage()` functions (DB: `SELECT 1` via T009's session; Redis: `PING` via `redis-py`; Storage: `StoragePort.ping()` via T008), each returning ok/error without raising (depends on T008, T009)
+- [X] T017 [US1] Create `apps/api/src/agenith/health/router.py` with `GET /health/live` (always 200, no dependency check, FR-002) and `GET /health/ready` (200 when all of T016's checks pass, 503 with `checks` map identifying the failing dependency otherwise, FR-003), per contracts/health-api.md (depends on T016)
+- [X] T018 [US1] Wire the health router into `apps/api/src/agenith/main.py`, replacing the current placeholder `/health/live` and `/health/ready` handlers (depends on T017)
+- [X] T019 [P] [US1] Create `apps/web/src/i18n/messages.ts` exporting typed `en-US`/`pt-BR` message maps, extracted from the current inline `messages` object in `apps/web/src/main.tsx`, adding an `apiUnavailable`/`apiOk` string pair (FR-005, research.md's Frontend i18n decision)
+- [X] T020 [P] [US1] Create `apps/web/src/i18n/useLocale.ts` — a hook selecting `en-US`/`pt-BR` from `navigator.language` with a defined default fallback for any other locale (Edge Cases: unsupported browser locale)
+- [X] T021 [P] [US1] Create `apps/web/src/theme/useTheme.ts` — a hook defaulting to `window.matchMedia('(prefers-color-scheme: dark)')` and exposing a manual light/dark override (FR-006), extracted from the current inline logic in `apps/web/src/main.tsx`
+- [X] T022 [P] [US1] Create `apps/web/src/api/health.ts` — a `fetchLiveness()` function calling `GET /health/live` with a short timeout, resolving to `"ok" | "unavailable"`, never throwing to the caller (FR-004, contracts/health-api.md's consumer contract)
+- [X] T023 [US1] Refactor `apps/web/src/main.tsx` to use T019/T020/T021/T022: render the API status via `fetchLiveness()` on mount, showing `apiOk`/`apiUnavailable` per T019's strings, and keep the shell rendering even when the fetch fails (Edge Cases: API unreachable) (depends on T019, T020, T021, T022)
+- [X] T024 [US1] Add a Vite dev-server proxy (or equivalent same-origin routing) for `/health/live` in `apps/web/vite.config.ts` so the Web container can reach the API container by service name in Compose without hardcoding a cross-origin URL (depends on T022)
+- [X] T025 [US1] Add an explicit `healthcheck` block for the `rustfs` service in `compose.yml` (currently the only service without one) and add an `api` → `rustfs` `depends_on` entry alongside the existing `postgres`/`redis` dependencies (Edge Cases: startup ordering)
 
 **Checkpoint**: User Story 1 fully functional — `make dev-up` yields a healthy stack; Web shell
 shows live/localized/themeable status; readiness reflects real dependency health.
@@ -102,14 +102,14 @@ per-environment `.env` files only, with isolated volumes and fail-fast on missin
 
 ### Tests for User Story 2
 
-- [ ] T026 [P] [US2] Create `apps/api/tests/test_config.py`: assert `Settings()` raises a clear validation error (not a silent default) when any required variable (`DATABASE_URL`, `REDIS_URL`, `RUSTFS_*`) is absent from the environment, per FR-010 (depends on T005)
+- [X] T026 [P] [US2] Create `apps/api/tests/test_config.py`: assert `Settings()` raises a clear validation error (not a silent default) when any required variable (`DATABASE_URL`, `REDIS_URL`, `RUSTFS_*`) is absent from the environment, per FR-010 (depends on T005)
 
 ### Implementation for User Story 2
 
-- [ ] T027 [P] [US2] Add `.env.staging.example`, `.env.homolog.example`, `.env.prod.example` at repo root, mirroring `.env.example` with environment-appropriate placeholder values and a comment noting these are examples, not real per-environment secrets (FR-011)
-- [ ] T028 [US2] Verify/adjust `compose.staging.yml`, `compose.homolog.yml`, `compose.prod.yml` so none of them mount `apps/*` source (bind-mounts remain exclusive to `compose.dev.yml`), per FR-008
-- [ ] T029 [US2] Add distinct named volumes per environment for `postgres_data`/`redis_data`/`rustfs_data` by parameterizing volume names via a `${AGENITH_ENV}` (or per-overlay explicit override) in the relevant overlay files, so staging/homolog/prod never share a volume name with development, per FR-009
-- [ ] T030 [US2] Update `docs/development/SPECKIT-WORKFLOW.md` or a new `docs/development/ENVIRONMENTS.md` documenting how to render/start each overlay with its own `--env-file`, cross-referencing `docs/architecture/DEPLOYMENT.md` (Constitution XX: docs evolve with the system)
+- [X] T027 [P] [US2] Add `.env.staging.example`, `.env.homolog.example`, `.env.prod.example` at repo root, mirroring `.env.example` with environment-appropriate placeholder values and a comment noting these are examples, not real per-environment secrets (FR-011)
+- [X] T028 [US2] Verify/adjust `compose.staging.yml`, `compose.homolog.yml`, `compose.prod.yml` so none of them mount `apps/*` source (bind-mounts remain exclusive to `compose.dev.yml`), per FR-008
+- [X] T029 [US2] Add distinct named volumes per environment for `postgres_data`/`redis_data`/`rustfs_data` by parameterizing volume names via a `${AGENITH_ENV}` (or per-overlay explicit override) in the relevant overlay files, so staging/homolog/prod never share a volume name with development, per FR-009
+- [X] T030 [US2] Update `docs/development/SPECKIT-WORKFLOW.md` or a new `docs/development/ENVIRONMENTS.md` documenting how to render/start each overlay with its own `--env-file`, cross-referencing `docs/architecture/DEPLOYMENT.md` (Constitution XX: docs evolve with the system)
 
 **Checkpoint**: All four Compose renders differ only by overlay/env file; missing-secret startup
 fails clearly; volumes are environment-isolated.
@@ -126,9 +126,9 @@ scope (per the clarified FR-014).
 
 ### Implementation for User Story 3
 
-- [ ] T031 [US3] Add a `mypy src` step to the `api` job in `.github/workflows/ci.yml`, after the existing `ruff check` step, using the `[tool.mypy]` config from T003
-- [ ] T032 [P] [US3] Add a `tsc --noEmit` (or rely on `npm run build`'s existing `tsc -b` step, confirming it fails the job on type errors) verification note/comment in `.github/workflows/ci.yml`'s `web` job — add the explicit step if `npm run build` does not already fail on type errors
-- [ ] T033 [US3] Add a `# TODO(005+): add web test runner and component-level test for health status fetch/render` comment in `.github/workflows/ci.yml`'s `web` job — no test runner exists in `apps/web/package.json` yet; introducing one is out of scope per plan.md's Testing Strategy
+- [X] T031 [US3] Add a `mypy src` step to the `api` job in `.github/workflows/ci.yml`, after the existing `ruff check` step, using the `[tool.mypy]` config from T003
+- [X] T032 [P] [US3] Add a `tsc --noEmit` (or rely on `npm run build`'s existing `tsc -b` step, confirming it fails the job on type errors) verification note/comment in `.github/workflows/ci.yml`'s `web` job — add the explicit step if `npm run build` does not already fail on type errors
+- [X] T033 [US3] Add a `# TODO(005+): add web test runner and component-level test for health status fetch/render` comment in `.github/workflows/ci.yml`'s `web` job — no test runner exists in `apps/web/package.json` yet; introducing one is out of scope per plan.md's Testing Strategy
 
 **Checkpoint**: A trivial PR shows both `api` and `web` CI jobs running and reporting status; a
 deliberately broken change on a throwaway branch shows the same jobs failing.
@@ -140,11 +140,11 @@ deliberately broken change on a throwaway branch shows the same jobs failing.
 **Purpose**: Documentation, security-of-configuration review, and final quickstart validation
 across all three stories.
 
-- [ ] T034 [P] Update `.env.example` with any variable introduced by T005/T008 that is not already listed (cross-check against data-model.md's Environment Configuration table)
-- [ ] T035 [P] Grep `compose*.yml` for `:-` fallback syntax applied to `POSTGRES_PASSWORD`, `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, or `DATABASE_URL`; replace any match with the `:?set VAR` fail-fast pattern already used elsewhere (Constitution XI)
-- [ ] T036 [P] Update `docs/architecture/ARCHITECTURE.md` or add a short note confirming the `StoragePort` introduced in T007/T008 matches the architecture doc's `STORE[StoragePort]` node — no diagram change expected, just confirm consistency (Constitution XX)
-- [ ] T037 Run `quickstart.md` end-to-end (all 6 sections) on a clean checkout and record results in the PR description
-- [ ] T038 Update `specs/SPEC-BACKLOG.md` status marker (if the project convention tracks completed specs) or confirm no update is needed
+- [X] T034 [P] Update `.env.example` with any variable introduced by T005/T008 that is not already listed (cross-check against data-model.md's Environment Configuration table)
+- [X] T035 [P] Grep `compose*.yml` for `:-` fallback syntax applied to `POSTGRES_PASSWORD`, `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, or `DATABASE_URL`; replace any match with the `:?set VAR` fail-fast pattern already used elsewhere (Constitution XI)
+- [X] T036 [P] Update `docs/architecture/ARCHITECTURE.md` or add a short note confirming the `StoragePort` introduced in T007/T008 matches the architecture doc's `STORE[StoragePort]` node — no diagram change expected, just confirm consistency (Constitution XX)
+- [X] T037 Run `quickstart.md` end-to-end (all 6 sections) on a clean checkout and record results in the PR description
+- [X] T038 Update `specs/SPEC-BACKLOG.md` status marker (if the project convention tracks completed specs) or confirm no update is needed — confirmed: SPEC-BACKLOG.md has no status-marker convention, no update needed
 
 ---
 

@@ -17,7 +17,15 @@ jobs:
           python-version: '3.13'
       - run: pip install -e '.[dev]'
       - run: ruff check src tests
+      - run: mypy src
       - run: pytest
+        env:
+          DATABASE_URL: postgresql+psycopg://ci:ci@localhost/ci
+          REDIS_URL: redis://localhost:6379/0
+          RUSTFS_ENDPOINT: http://localhost:9000
+          RUSTFS_BUCKET: ci
+          RUSTFS_ACCESS_KEY: ci
+          RUSTFS_SECRET_KEY: ci
 
   web:
     runs-on: ubuntu-latest
@@ -30,4 +38,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
+      # `npm run build` runs `tsc -b` before `vite build`, so this step already
+      # fails the job on type errors — no separate `tsc --noEmit` step needed.
       - run: npm run build
+      # TODO(005+): add web test runner and component-level test for health status fetch/render.

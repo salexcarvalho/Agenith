@@ -1,0 +1,40 @@
+.env
+.env.*
+!.env.example
+!.env.*.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.venv/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+.idea/
+.vscode/
+*.log
+local-data/
+
+# ============================================================
+# Agenith - Local Documentation
+# ============================================================
+
+# Local/private documentation
+docs/local/
+docs/drafts/
+docs/notes/
+
+
+# ============================================================
+# Agenith - Local AI Prompts
+# ============================================================
+
+# Prompts are local working material by default
+prompts/*
+
+# Keep directory documentation
+!prompts/README.md

@@ -1,0 +1,25 @@
+services:
+  api:
+    environment:
+      AGENITH_ENV: homologation
+    restart: unless-stopped
+  worker:
+    environment:
+      AGENITH_ENV: homologation
+    restart: unless-stopped
+  web:
+    restart: unless-stopped
+  postgres:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  rustfs:
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    name: agenith_homolog_postgres_data
+  redis_data:
+    name: agenith_homolog_redis_data
+  rustfs_data:
+    name: agenith_homolog_rustfs_data

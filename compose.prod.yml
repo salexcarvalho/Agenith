@@ -1,0 +1,26 @@
+services:
+  api:
+    environment:
+      AGENITH_ENV: production
+    restart: unless-stopped
+  worker:
+    environment:
+      AGENITH_ENV: production
+    restart: unless-stopped
+  web:
+    restart: unless-stopped
+  postgres:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  rustfs:
+    restart: unless-stopped
+# Production reverse proxy/TLS and immutable image registry promotion are specified later.
+
+volumes:
+  postgres_data:
+    name: agenith_prod_postgres_data
+  redis_data:
+    name: agenith_prod_redis_data
+  rustfs_data:
+    name: agenith_prod_rustfs_data

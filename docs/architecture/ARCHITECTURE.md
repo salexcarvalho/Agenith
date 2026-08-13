@@ -83,6 +83,12 @@ infrastructure/ persistence/provider adapters
 - outbox/event approach should be considered for reliable cross-boundary side effects once those workflows are implemented;
 - all timestamps stored UTC, rendered in user timezone.
 
+## Implementation notes
+
+- `StoragePort` (diagram node `STORE`) is implemented as `agenith.storage.port.StoragePort`
+  (`apps/api/src/agenith/storage/port.py`), a structural `Protocol`; the RustFS-facing adapter is
+  `agenith.storage.s3_adapter.S3StorageAdapter`, built on `boto3`'s S3-compatible client (`001-foundation-monorepo-infra`).
+
 ## Realtime
 
 Start with WebSocket/SSE only where UX needs it (board updates, notifications, run progress). Do not force every module into realtime semantics.

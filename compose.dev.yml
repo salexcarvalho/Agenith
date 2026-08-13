@@ -1,0 +1,28 @@
+services:
+  postgres:
+    ports: ["5432:5432"]
+  redis:
+    ports: ["6379:6379"]
+  rustfs:
+    ports: ["9000:9000", "9001:9001"]
+    environment:
+      # Single-disk dev/CI hosts back all rustfs{0..3} paths by the same physical
+      # device, which trips RustFS's erasure-coding safety check. Not set in
+      # staging/homolog/prod overlays, where distinct physical disks are expected.
+      RUSTFS_UNSAFE_BYPASS_DISK_CHECK: "true"
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile.dev
+    ports: ["${AGENITH_API_PORT:-8000}:8000"]
+    volumes:
+      - ./apps/api/src:/app/src
+      - ./apps/api/tests:/app/tests
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile.dev
+    ports: ["${AGENITH_WEB_PORT:-5173}:5173"]
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules

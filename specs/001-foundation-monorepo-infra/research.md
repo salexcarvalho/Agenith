@@ -4,12 +4,55 @@ All decisions below are either frozen by architecture/ADR (not reopened here) or
 smallest option that satisfies the spec's functional requirements. No `NEEDS CLARIFICATION`
 markers remain.
 
+## Security review findings (post-implementation)
+
+`agenith-security-reviewer` ran against the full diff before merge. Two findings were fixed in
+code (`check_redis()` now takes a pre-built Redis client instead of the raw `REDIS_URL`, closing a
+theoretical future logging risk; `RUSTFS_ENDPOINT` now validates it starts with `http://`/`https://`
+at Settings construction time). Two findings were reviewed and accepted without code change,
+recorded here so the reasoning isn't lost:
+
+- **RustFS Compose healthcheck accepts any HTTP response (including 403), not just 2xx.** This
+  only proves the container's HTTP listener is up — it deliberately does not validate S3
+  credentials. Credential validity is exercised by `/health/ready`'s `storage.ping()` (via
+  `list_buckets()`), which is the correct layer for that check. Compose healthchecks in this stack
+  consistently check liveness, not full application-level correctness (the `api` service's own
+  healthcheck only hits `/health/live`, not `/health/ready`, for the same reason).
+- **Vite dev-server proxy falls back to `http://api:8000` when `AGENITH_API_URL` is unset.** This
+  only resolves inside the Compose-managed `agenith` bridge network (private, non-routable
+  externally), where `api` is the actual service DNS name — not a spoofable public host. Risk is
+  operational (the fallback breaking on host setups where `api` doesn't resolve, e.g. running the
+  Web container outside Compose), not a security exposure. No action needed for this feature.
+
+CI's literal `DATABASE_URL: postgresql+psycopg://ci:ci@localhost/ci` (and matching RustFS
+placeholder credentials) in `.github/workflows/ci.yml` were confirmed intentional: ephemeral,
+local-to-the-CI-runner-only credentials with no real backing service, never used outside the
+`pytest` step.
+
+## Deviation discovered during implementation: `@vitejs/plugin-react` version
+
+- **Finding**: The scaffolded `apps/web/package.json` pinned `@vitejs/plugin-react@^7.0.0`, a
+  version that does not exist in the npm registry (latest published is `6.0.5`; `6.x` requires
+  `vite@^8`, which conflicts with this project's pinned `vite@^7.0.0`).
+- **Resolution**: Pinned to `@vitejs/plugin-react@^5.2.0`, the latest major compatible with
+  `vite@^7` per its peer dependency range. `npm install` and `npm run build` (`tsc -b && vite
+  build`) both succeed with this pin.
+- **Rationale**: This is a scaffold defect, not a plan decision — corrected in place rather than
+  deferred, since T004 (verify `package.json` dependency placement) cannot be honestly marked
+  complete against a `package.json` that cannot install.
+
 ## Backend readiness check strategy
 
 - **Decision**: `/health/ready` performs a live, synchronous check on each call: `SELECT 1` against
   PostgreSQL via the existing SQLAlchemy engine, `PING` against Redis, and a lightweight RustFS/S3
-  reachability call (bucket-exists / `head_bucket` through the storage adapter). No background
-  poller, no cached result.
+  reachability call through the storage adapter. No background poller, no cached result.
+- **Deviation discovered during implementation**: the storage check was initially implemented as
+  `head_bucket(RUSTFS_BUCKET)`, but this feature provisions no bucket — `RUSTFS_BUCKET` naming a
+  bucket that does not yet exist is expected at this stage (bucket lifecycle belongs to
+  `008-files-storage`). `head_bucket` on a non-existent bucket returns 404, which is a false
+  "storage down" signal despite RustFS being fully reachable. Switched to `list_buckets()`, which
+  tests endpoint reachability and credential validity without depending on any specific bucket's
+  existence — the correct scope for a foundation-level readiness check.
 - **Rationale**: FR-003/SC-004 require readiness to reflect an outage "within one check interval."
   A per-call check makes the interval equal to the Compose healthcheck's own `interval:`, which is
   already configured per service — no extra moving part, no cache-staleness edge case to test.
