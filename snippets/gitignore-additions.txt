@@ -1,0 +1,10 @@
+# Claude Code local-only state
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Local AI working material
+prompts/*
+!prompts/README.md
+.local/
+.ai-work/
+scratch/
