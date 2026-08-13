@@ -1,0 +1,87 @@
+# Quickstart: Foundation Monorepo & Infra
+
+Validates the acceptance scenarios in `spec.md` end-to-end. Run from repo root.
+
+## Prerequisites
+
+- Docker + Docker Compose plugin installed.
+- No prior `.env` file (this validates a truly clean clone).
+
+## 1. Bootstrap (validates US1 acceptance #1, SC-001)
+
+```bash
+cp .env.example .env
+# edit .env: set POSTGRES_PASSWORD, RUSTFS_ACCESS_KEY, RUSTFS_SECRET_KEY to non-empty values
+make dev-up
+```
+
+**Expected**: `docker compose ps` shows `postgres`, `redis`, `rustfs`, `api`, `web` all
+`healthy`/`running` within a few minutes, with zero edits to any file under `apps/`, `packages/`,
+or `config/`.
+
+## 2. Liveness vs readiness (validates US1 acceptance #3–4, FR-002/003)
+
+```bash
+curl -s http://localhost:${AGENITH_API_PORT:-8000}/health/live
+# -> {"status": "ok"}
+
+curl -s -w '\n%{http_code}\n' http://localhost:${AGENITH_API_PORT:-8000}/health/ready
+# -> {"status": "ok", "checks": {"database": "ok", "redis": "ok", "storage": "ok"}}
+# -> 200
+
+docker compose stop redis
+curl -s -w '\n%{http_code}\n' http://localhost:${AGENITH_API_PORT:-8000}/health/ready
+# -> checks.redis == "error", status == "degraded", HTTP 503
+
+curl -s http://localhost:${AGENITH_API_PORT:-8000}/health/live
+# -> still {"status": "ok"} — unaffected by the Redis outage
+
+docker compose start redis
+```
+
+## 3. Web shell (validates US1 acceptance #2, FR-004/005/006, SC-005)
+
+Open `http://localhost:${AGENITH_WEB_PORT:-5173}` in a browser:
+
+- Confirm the shell renders the Agenith title and shows `API: ok`.
+- Toggle the language control → confirm `en-US`/`pt-BR` strings switch, no untranslated string
+  visible.
+- Toggle the theme control → confirm light/dark switch; confirm it defaults to the OS preference
+  on first load (test by changing OS theme before opening, if feasible).
+- Stop the `api` container, reload the page → confirm the shell still renders and shows
+  `API unavailable` rather than hanging or blank-screening.
+
+## 4. Environment isolation (validates US2, FR-008/009, SC-002)
+
+```bash
+docker compose -f compose.yml -f compose.staging.yml --env-file .env.staging.example config
+docker compose -f compose.yml -f compose.homolog.yml --env-file .env.homolog.example config
+docker compose -f compose.yml -f compose.prod.yml --env-file .env.prod.example config
+```
+
+**Expected**: each rendered config shows distinct volume names/mounts, no `apps/*` source
+bind-mount outside the dev overlay, and no application source file differs between the commands —
+only the overlay file and env vars differ.
+
+## 5. Missing secret fails fast (validates FR-010, Edge Cases)
+
+```bash
+env -u POSTGRES_PASSWORD docker compose -f compose.yml up postgres
+```
+
+**Expected**: Compose refuses to start with an explicit error naming `POSTGRES_PASSWORD`, not a
+silently empty password.
+
+## 6. CI (validates US3, FR-013/014)
+
+Open a trivial pull request (e.g., a comment-only change) against the integration branch.
+
+**Expected**: the `api` and `web` CI jobs both run automatically and report pass; introduce a
+deliberate lint error or a failing test locally on a throwaway branch to confirm the same jobs
+report fail.
+
+## Cleanup
+
+```bash
+make dev-down
+```

@@ -1,0 +1,12 @@
+name: Bug report
+description: Report a reproducible Agenith defect
+title: "[Bug] "
+body:
+  - type: textarea
+    attributes: { label: What happened? }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Expected behavior }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Reproduction / environment }

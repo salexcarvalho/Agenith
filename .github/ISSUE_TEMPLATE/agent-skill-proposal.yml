@@ -1,0 +1,16 @@
+name: Agent or Skill proposal
+description: Propose an official Agenith agent/skill change
+title: "[Agent/Skill] "
+body:
+  - type: textarea
+    attributes: { label: Problem / user need }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Proposed responsibility }
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      label: Expected risk level
+      options: [READ, GENERATE, INTERNAL_WRITE, EXTERNAL_WRITE, DESTRUCTIVE, SECURITY_SENSITIVE]
+  - type: textarea
+    attributes: { label: Required tools/providers and approval behavior }

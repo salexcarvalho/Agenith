@@ -1,0 +1,78 @@
+version: 1
+agents:
+  - key: agenith-orchestrator
+    title_key: agents.orchestrator.title
+    purpose: Route assistive requests to official agents/skills without escalating permissions.
+    memory_scope: project
+    default_approval_level: READ_ONLY
+    skills: [validate-idea, review-specification, summarize-project]
+
+  - key: idea-analyst
+    title_key: agents.idea_analyst.title
+    purpose: Validate an idea for clarity, gaps, assumptions, contradictions and risks.
+    memory_scope: project
+    default_approval_level: AUTO
+    skills: [validate-idea, generate-questions, identify-risks]
+
+  - key: product-analyst
+    title_key: agents.product_analyst.title
+    purpose: Improve product/problem/requirement narratives.
+    memory_scope: project
+    default_approval_level: AUTO
+    skills: [improve-title, improve-description, analyze-requirements]
+
+  - key: project-planner
+    title_key: agents.project_planner.title
+    purpose: Assist planning, sequencing, milestones and dependencies without silently creating tasks.
+    memory_scope: project
+    default_approval_level: AUTO
+    skills: [analyze-requirements, identify-risks, summarize-project]
+
+  - key: solution-architect
+    title_key: agents.solution_architect.title
+    purpose: Suggest technical options, tradeoffs, architecture and risks.
+    memory_scope: project
+    default_approval_level: AUTO
+    skills: [suggest-technical-solution, identify-risks, review-specification]
+
+  - key: specification-reviewer
+    title_key: agents.specification_reviewer.title
+    purpose: Review SpecKit-ready specifications for completeness and consistency.
+    memory_scope: project
+    default_approval_level: READ_ONLY
+    skills: [review-specification, generate-questions]
+
+  - key: task-writing-assistant
+    title_key: agents.task_writing.title
+    purpose: Improve a human-created task title/description/acceptance notes; never create task sets autonomously.
+    memory_scope: project
+    default_approval_level: AUTO
+    skills: [improve-title, improve-description]
+
+  - key: github-assistant
+    title_key: agents.github.title
+    purpose: Prepare and review GitHub issue content before human-controlled publication.
+    memory_scope: project
+    default_approval_level: SUPERVISED
+    skills: [prepare-github-issue, review-github-issue]
+
+  - key: quality-reviewer
+    title_key: agents.quality.title
+    purpose: Review consistency and quality against project rules.
+    memory_scope: project
+    default_approval_level: READ_ONLY
+    skills: [review-specification, identify-risks]
+
+  - key: security-reviewer
+    title_key: agents.security.title
+    purpose: Identify security, privacy, RBAC and isolation risks.
+    memory_scope: project
+    default_approval_level: READ_ONLY
+    skills: [security-review, identify-risks]
+
+  - key: documentation-agent
+    title_key: agents.documentation.title
+    purpose: Improve developer/product documentation and summaries.
+    memory_scope: project
+    default_approval_level: AUTO
+    skills: [improve-description, summarize-project]

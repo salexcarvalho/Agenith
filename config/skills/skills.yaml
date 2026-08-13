@@ -1,0 +1,38 @@
+version: 1
+skills:
+  - key: validate-idea
+    risk: READ
+    action_type: GENERATE
+  - key: generate-questions
+    risk: READ
+    action_type: GENERATE
+  - key: identify-risks
+    risk: READ
+    action_type: GENERATE
+  - key: improve-title
+    risk: READ
+    action_type: GENERATE
+  - key: improve-description
+    risk: READ
+    action_type: GENERATE
+  - key: analyze-requirements
+    risk: READ
+    action_type: GENERATE
+  - key: review-specification
+    risk: READ
+    action_type: GENERATE
+  - key: suggest-technical-solution
+    risk: READ
+    action_type: GENERATE
+  - key: prepare-github-issue
+    risk: READ
+    action_type: GENERATE
+  - key: review-github-issue
+    risk: READ
+    action_type: GENERATE
+  - key: summarize-project
+    risk: READ
+    action_type: GENERATE
+  - key: security-review
+    risk: READ
+    action_type: GENERATE

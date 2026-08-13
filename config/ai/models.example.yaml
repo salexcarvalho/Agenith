@@ -1,0 +1,31 @@
+version: 1
+# Administrators populate concrete model IDs supported by their configured providers.
+# Users may choose only enabled entries made available to their scope.
+models:
+  - key: example-openai-model
+    provider: openai
+    model_id: replace-with-provider-model-id
+    enabled: false
+    capabilities: [chat]
+    allowed_agents: ['*']
+
+  - key: example-anthropic-model
+    provider: anthropic
+    model_id: replace-with-provider-model-id
+    enabled: false
+    capabilities: [chat]
+    allowed_agents: ['*']
+
+  - key: example-gemini-model
+    provider: gemini
+    model_id: replace-with-provider-model-id
+    enabled: false
+    capabilities: [chat]
+    allowed_agents: ['*']
+
+  - key: example-nvidia-model
+    provider: nvidia
+    model_id: replace-with-provider-model-id
+    enabled: false
+    capabilities: [chat]
+    allowed_agents: ['*']

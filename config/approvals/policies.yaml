@@ -1,0 +1,26 @@
+version: 1
+defaults:
+  READ: AUTO
+  GENERATE: AUTO
+  INTERNAL_WRITE: SUPERVISED
+  EXTERNAL_WRITE: HUMAN_REQUIRED
+  DESTRUCTIVE: HUMAN_REQUIRED
+  SECURITY_SENSITIVE: HUMAN_REQUIRED
+
+rules:
+  - action: github.issue.create
+    risk: EXTERNAL_WRITE
+    level: SUPERVISED
+    minimum_approvals: 1
+  - action: project.delete
+    risk: DESTRUCTIVE
+    level: HUMAN_REQUIRED
+    minimum_approvals: 1
+  - action: memory.cross_project.read
+    risk: SECURITY_SENSITIVE
+    level: HUMAN_REQUIRED
+    minimum_approvals: 1
+  - action: integration.secret.update
+    risk: SECURITY_SENSITIVE
+    level: HUMAN_REQUIRED
+    minimum_approvals: 1
