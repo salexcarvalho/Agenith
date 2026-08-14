@@ -10,6 +10,20 @@ jobs:
     defaults:
       run:
         working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,11 +35,15 @@ jobs:
       - run: pytest
         env:
           DATABASE_URL: postgresql+psycopg://ci:ci@localhost/ci
+          AGENITH_TEST_DATABASE_URL: postgresql+psycopg://ci:ci@localhost/ci
           REDIS_URL: redis://localhost:6379/0
           RUSTFS_ENDPOINT: http://localhost:9000
           RUSTFS_BUCKET: ci
           RUSTFS_ACCESS_KEY: ci
           RUSTFS_SECRET_KEY: ci
+          SMTP_HOST: localhost
+          SMTP_PORT: '1025'
+          SMTP_FROM_ADDRESS: noreply@agenith.test
 
   web:
     runs-on: ubuntu-latest

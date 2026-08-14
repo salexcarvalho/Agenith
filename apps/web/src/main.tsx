@@ -4,6 +4,8 @@ import './styles.css';
 import { useLocale } from './i18n/useLocale';
 import { useTheme } from './theme/useTheme';
 import { fetchLiveness, type LivenessStatus } from './api/health';
+import { AuthShell } from './auth/AuthShell';
+import { authMessages, type AuthLocale } from './auth/i18n/messages';
 
 function App() {
   const { locale, setLocale, t } = useLocale();
@@ -36,6 +38,7 @@ function App() {
         <small>{t.foundationNote}</small>
         <p className="api-status">{apiStatusLabel}</p>
       </section>
+      <AuthShell t={authMessages[locale as AuthLocale]} />
     </main>
   );
 }

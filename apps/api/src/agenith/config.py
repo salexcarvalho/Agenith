@@ -13,6 +13,17 @@ class Settings(BaseSettings):
     RUSTFS_ACCESS_KEY: str
     RUSTFS_SECRET_KEY: str
 
+    SMTP_HOST: str
+    SMTP_PORT: int
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str
+    SMTP_USE_TLS: bool = True
+
+    SESSION_COOKIE_NAME: str = "agenith_session"
+    SESSION_IDLE_TIMEOUT_SECONDS: int = 24 * 60 * 60
+    SESSION_COOKIE_SECURE: bool = True
+
     @field_validator("RUSTFS_ENDPOINT")
     @classmethod
     def _rustfs_endpoint_must_be_http(cls, value: str) -> str:

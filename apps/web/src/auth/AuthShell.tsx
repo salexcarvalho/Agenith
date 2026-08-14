@@ -1,0 +1,260 @@
+import { useEffect, useState } from 'react';
+import type { AuthMessages } from './i18n/messages';
+import { authErrorMessageKey } from './i18n/messages';
+import {
+  AuthApiError,
+  confirmPasswordReset,
+  listSessions,
+  login,
+  logout,
+  register,
+  requestPasswordReset,
+  revokeSession,
+  verifyEmail,
+  type SessionInfo,
+} from './api/authClient';
+
+type View =
+  | 'register'
+  | 'verify'
+  | 'login'
+  | 'forgot-password'
+  | 'reset-password'
+  | 'sessions';
+
+interface AuthShellProps {
+  t: AuthMessages;
+}
+
+export function AuthShell({ t }: AuthShellProps) {
+  const [view, setView] = useState<View>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [token, setToken] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<SessionInfo[]>([]);
+
+  function handleError(error: unknown) {
+    if (error instanceof AuthApiError) {
+      setMessage(t[authErrorMessageKey(error.code)]);
+    } else {
+      setMessage(t.errorGeneric);
+    }
+  }
+
+  async function loadSessions() {
+    try {
+      setSessions(await listSessions());
+      setView('sessions');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  useEffect(() => {
+    if (view === 'sessions') {
+      loadSessions();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
+  async function onRegisterSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await register(email, password);
+      setMessage(t.registerSuccess);
+      setView('verify');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  async function onVerifySubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await verifyEmail(token);
+      setMessage(t.verifySuccess);
+      setView('login');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  async function onLoginSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await login(email, password);
+      await loadSessions();
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  async function onLogout() {
+    setMessage(null);
+    try {
+      await logout();
+      setView('login');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  async function onForgotPasswordSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await requestPasswordReset(email);
+      setMessage(t.forgotPasswordSuccess);
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  async function onResetPasswordSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await confirmPasswordReset(token, password);
+      setMessage(t.resetPasswordSuccess);
+      setView('login');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  async function onRevoke(sessionId: string) {
+    setMessage(null);
+    try {
+      await revokeSession(sessionId);
+      await loadSessions();
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  return (
+    <section className="auth-shell">
+      {message && <p role="status">{message}</p>}
+
+      {view === 'register' && (
+        <form onSubmit={onRegisterSubmit}>
+          <h2>{t.registerTitle}</h2>
+          <label>
+            {t.registerEmailLabel}
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <label>
+            {t.registerPasswordLabel}
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          <button type="submit">{t.registerSubmit}</button>
+          <button type="button" onClick={() => setView('login')}>
+            {t.loginTitle}
+          </button>
+        </form>
+      )}
+
+      {view === 'verify' && (
+        <form onSubmit={onVerifySubmit}>
+          <h2>{t.verifyTitle}</h2>
+          <label>
+            Token
+            <input value={token} onChange={(e) => setToken(e.target.value)} required />
+          </label>
+          <button type="submit">{t.verifySubmit}</button>
+        </form>
+      )}
+
+      {view === 'login' && (
+        <form onSubmit={onLoginSubmit}>
+          <h2>{t.loginTitle}</h2>
+          <label>
+            {t.registerEmailLabel}
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <label>
+            {t.registerPasswordLabel}
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          <button type="submit">{t.loginSubmit}</button>
+          <button type="button" onClick={() => setView('register')}>
+            {t.registerTitle}
+          </button>
+          <button type="button" onClick={() => setView('forgot-password')}>
+            {t.forgotPasswordLink}
+          </button>
+        </form>
+      )}
+
+      {view === 'forgot-password' && (
+        <form onSubmit={onForgotPasswordSubmit}>
+          <h2>{t.forgotPasswordTitle}</h2>
+          <label>
+            {t.registerEmailLabel}
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <button type="submit">{t.forgotPasswordSubmit}</button>
+          <button type="button" onClick={() => setView('reset-password')}>
+            {t.resetPasswordTitle}
+          </button>
+        </form>
+      )}
+
+      {view === 'reset-password' && (
+        <form onSubmit={onResetPasswordSubmit}>
+          <h2>{t.resetPasswordTitle}</h2>
+          <label>
+            Token
+            <input value={token} onChange={(e) => setToken(e.target.value)} required />
+          </label>
+          <label>
+            {t.registerPasswordLabel}
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          <button type="submit">{t.resetPasswordSubmit}</button>
+        </form>
+      )}
+
+      {view === 'sessions' && (
+        <div>
+          <h2>{t.sessionsTitle}</h2>
+          <ul>
+            {sessions.map((session) => (
+              <li key={session.id}>
+                {session.client_descriptor ?? session.id}
+                {session.is_current && ` (${t.sessionsCurrent})`}
+                {!session.is_current && (
+                  <button type="button" onClick={() => onRevoke(session.id)}>
+                    {t.sessionsRevoke}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={onLogout}>
+            {t.logoutSubmit}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

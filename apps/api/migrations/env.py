@@ -5,6 +5,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import create_engine
 
 from agenith.config import get_settings
+from agenith.identity.infrastructure.models import Base as IdentityBase
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -15,9 +16,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# No domain models exist yet in this feature; later specs add their
-# declarative Base metadata here for autogenerate support.
-target_metadata = None
+target_metadata = IdentityBase.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

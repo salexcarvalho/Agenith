@@ -14,7 +14,9 @@ dependencies = [
   "boto3>=1.37,<2.0",
   "httpx>=0.28,<1.0",
   "apprise>=1.9,<2.0",
-  "structlog>=25.1,<26.0"
+  "structlog>=25.1,<26.0",
+  "argon2-cffi>=23.1,<24.0",
+  "email-validator>=2.2,<3.0"
 ]
 
 [project.optional-dependencies]
@@ -22,7 +24,8 @@ dev = [
   "pytest>=8.3,<9.0",
   "pytest-asyncio>=0.25,<1.0",
   "ruff>=0.11,<1.0",
-  "mypy>=1.15,<2.0"
+  "mypy>=1.15,<2.0",
+  "fakeredis>=2.26,<3.0"
 ]
 
 [build-system]
@@ -34,6 +37,11 @@ packages = ["src/agenith"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint]
+# B008: FastAPI's `Depends(...)` in a function default is the framework's documented
+# dependency-injection pattern, not the "mutable default" bug this rule targets elsewhere.
+ignore = ["B008"]
 
 [tool.mypy]
 python_version = "3.13"

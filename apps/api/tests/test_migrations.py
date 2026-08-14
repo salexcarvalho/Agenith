@@ -4,8 +4,17 @@ import sys
 from pathlib import Path
 
 import pytest
+from sqlalchemy import create_engine, inspect
 
 API_ROOT = Path(__file__).resolve().parents[1]
+
+IDENTITY_TABLES = {
+    "users",
+    "email_verification_tokens",
+    "password_reset_tokens",
+    "sessions",
+    "auth_audit_events",
+}
 
 
 def _run_alembic(args: list[str], database_url: str) -> subprocess.CompletedProcess:
@@ -36,5 +45,19 @@ def test_alembic_upgrade_and_downgrade_clean() -> None:
     upgrade = _run_alembic(["upgrade", "head"], database_url)
     assert upgrade.returncode == 0, upgrade.stderr
 
+    engine = create_engine(database_url)
+    try:
+        table_names = set(inspect(engine).get_table_names())
+        assert IDENTITY_TABLES.issubset(table_names)
+    finally:
+        engine.dispose()
+
     downgrade = _run_alembic(["downgrade", "base"], database_url)
     assert downgrade.returncode == 0, downgrade.stderr
+
+    engine = create_engine(database_url)
+    try:
+        table_names = set(inspect(engine).get_table_names())
+        assert not IDENTITY_TABLES.intersection(table_names)
+    finally:
+        engine.dispose()
