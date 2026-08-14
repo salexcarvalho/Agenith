@@ -1,16 +1,38 @@
 from __future__ import annotations
 
+import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Index, String, Text, func
+from sqlalchemy import Enum, ForeignKey, Index, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
+
+from agenith.db.base import Base
+
+__all__ = [
+    "AuthAuditEventModel",
+    "Base",
+    "EmailVerificationTokenModel",
+    "LocaleEnum",
+    "PasswordResetTokenModel",
+    "SessionModel",
+    "ThemeEnum",
+    "UserModel",
+    "UserPreferenceModel",
+]
 
 
-class Base(DeclarativeBase):
-    pass
+class LocaleEnum(str, enum.Enum):
+    EN_US = "en-US"
+    PT_BR = "pt-BR"
+
+
+class ThemeEnum(str, enum.Enum):
+    LIGHT = "light"
+    DARK = "dark"
+    SYSTEM = "system"
 
 
 class UserModel(Base):
@@ -83,3 +105,26 @@ class AuthAuditEventModel(Base):
     event_metadata: Mapped[dict | None] = mapped_column("metadata", JSONB, nullable=True)
 
     __table_args__ = (Index("ix_auth_audit_events_user_id", "user_id"),)
+
+
+class UserPreferenceModel(Base):
+    __tablename__ = "user_preferences"
+
+    id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False, unique=True
+    )
+    locale: Mapped[str] = mapped_column(
+        Enum(LocaleEnum, values_callable=lambda enum_cls: [m.value for m in enum_cls]),
+        nullable=False,
+        default="en-US",
+    )
+    theme: Mapped[str] = mapped_column(
+        Enum(ThemeEnum, values_callable=lambda enum_cls: [m.value for m in enum_cls]),
+        nullable=False,
+        default="system",
+    )
+    created_at: Mapped[datetime] = mapped_column(nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        nullable=False, server_default=func.now(), onupdate=func.now()
+    )

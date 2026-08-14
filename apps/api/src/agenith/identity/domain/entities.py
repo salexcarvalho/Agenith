@@ -59,3 +59,13 @@ class Session:
             return False
         idle_seconds = (now - self.last_used_at).total_seconds()
         return idle_seconds <= idle_timeout_seconds
+
+
+@dataclass
+class UserPreference:
+    id: UUID
+    user_id: UUID
+    locale: str
+    theme: str
+    created_at: datetime
+    updated_at: datetime

@@ -1,9 +1,6 @@
 from __future__ import annotations
 
 import os
-import subprocess
-import sys
-from pathlib import Path
 
 import fakeredis
 import pytest
@@ -11,31 +8,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-API_ROOT = Path(__file__).resolve().parents[2]
-
 pytestmark = pytest.mark.skipif(
     "AGENITH_TEST_DATABASE_URL" not in os.environ,
     reason="Requires a disposable PostgreSQL database via AGENITH_TEST_DATABASE_URL",
 )
-
-
-def _run_alembic(args: list[str]) -> None:
-    result = subprocess.run(
-        [sys.executable, "-m", "alembic", *args],
-        cwd=API_ROOT,
-        env=os.environ.copy(),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, result.stderr
-
-
-@pytest.fixture(scope="package", autouse=True)
-def _migrated_schema():
-    _run_alembic(["upgrade", "head"])
-    yield
-    _run_alembic(["downgrade", "base"])
 
 
 @pytest.fixture()
@@ -55,6 +31,7 @@ def _clean_tables(db_engine):
     yield
     with db_engine.begin() as conn:
         for table in (
+            "user_preferences",
             "auth_audit_events",
             "sessions",
             "password_reset_tokens",

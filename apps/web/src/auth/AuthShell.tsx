@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { AuthMessages } from './i18n/messages';
-import { authErrorMessageKey } from './i18n/messages';
+import type { Messages } from '../i18n/messages';
+import { getErrorMessageKey } from '../i18n/messages';
 import {
   AuthApiError,
   confirmPasswordReset,
@@ -23,7 +23,7 @@ type View =
   | 'sessions';
 
 interface AuthShellProps {
-  t: AuthMessages;
+  t: Messages;
 }
 
 export function AuthShell({ t }: AuthShellProps) {
@@ -36,7 +36,7 @@ export function AuthShell({ t }: AuthShellProps) {
 
   function handleError(error: unknown) {
     if (error instanceof AuthApiError) {
-      setMessage(t[authErrorMessageKey(error.code)]);
+      setMessage(t[getErrorMessageKey(error.code)]);
     } else {
       setMessage(t.errorGeneric);
     }

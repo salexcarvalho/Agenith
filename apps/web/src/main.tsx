@@ -1,15 +1,16 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
-import { useLocale } from './i18n/useLocale';
-import { useTheme } from './theme/useTheme';
+import './theme/tokens.css';
+import { LocaleProvider, useLocaleContext } from './i18n/LocaleProvider';
+import { ThemeProvider } from './theme/ThemeProvider';
+import { usePreferences } from './preferences/usePreferences';
 import { fetchLiveness, type LivenessStatus } from './api/health';
 import { AuthShell } from './auth/AuthShell';
-import { authMessages, type AuthLocale } from './auth/i18n/messages';
 
-function App() {
-  const { locale, setLocale, t } = useLocale();
-  const { dark, toggle } = useTheme();
+function AppContent() {
+  const { t } = useLocaleContext();
+  const { locale, setLocale, mode, setMode } = usePreferences();
   const [apiStatus, setApiStatus] = React.useState<LivenessStatus | 'checking'>('checking');
 
   React.useEffect(() => {
@@ -29,7 +30,9 @@ function App() {
         <strong>{t.title}</strong>
         <nav>
           <button onClick={() => setLocale(locale === 'pt-BR' ? 'en-US' : 'pt-BR')}>{locale}</button>
-          <button onClick={toggle}>{dark ? t.themeLight : t.themeDark}</button>
+          <button onClick={() => setMode(mode === 'light' ? 'dark' : mode === 'dark' ? 'system' : 'light')}>
+            {mode === 'system' ? t.themeSystem : mode === 'dark' ? t.themeDark : t.themeLight}
+          </button>
         </nav>
       </header>
       <section className="hero">
@@ -38,8 +41,18 @@ function App() {
         <small>{t.foundationNote}</small>
         <p className="api-status">{apiStatusLabel}</p>
       </section>
-      <AuthShell t={authMessages[locale as AuthLocale]} />
+      <AuthShell t={t} />
     </main>
+  );
+}
+
+function App() {
+  return (
+    <LocaleProvider>
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
+    </LocaleProvider>
   );
 }
 

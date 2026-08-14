@@ -59,6 +59,7 @@ files
 ai
 agents
 approvals
+speckit
 integrations
 notifications
 audit

@@ -1,4 +1,5 @@
 import secrets
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr
@@ -11,6 +12,7 @@ from agenith.identity.api.dependencies import (
     get_login_rate_limiter,
     get_notification_port,
     get_password_reset_token_repository,
+    get_preference_repository,
     get_registration_rate_limiter,
     get_reset_request_rate_limiter,
     get_session_repository,
@@ -19,11 +21,13 @@ from agenith.identity.api.dependencies import (
     get_verification_token_repository,
     verify_csrf,
 )
+from agenith.identity.application.get_preferences import GetPreferencesUseCase
 from agenith.identity.application.login import LoginUseCase
 from agenith.identity.application.logout import LogoutUseCase
 from agenith.identity.application.password_reset import PasswordResetUseCase
 from agenith.identity.application.register import RegisterUseCase
 from agenith.identity.application.sessions import SessionsUseCase
+from agenith.identity.application.update_preferences import UpdatePreferencesUseCase
 from agenith.identity.application.verify_email import VerifyEmailUseCase
 from agenith.identity.domain.errors import (
     AccountNotVerified,
@@ -38,6 +42,7 @@ from agenith.identity.infrastructure.repository import (
     EmailVerificationTokenRepository,
     PasswordResetTokenRepository,
     SessionRepository,
+    UserPreferenceRepository,
     UserRepository,
 )
 from agenith.notifications.port import NotificationPort
@@ -66,6 +71,16 @@ class PasswordResetRequestBody(BaseModel):
 class PasswordResetConfirmBody(BaseModel):
     token: str
     new_password: str
+
+
+class PreferencesResponse(BaseModel):
+    locale: str
+    theme: str
+
+
+class PreferencesRequest(BaseModel):
+    locale: Literal["en-US", "pt-BR"] | None = None
+    theme: Literal["light", "dark", "system"] | None = None
 
 
 def _generic_error(code: str) -> HTTPException:
@@ -285,3 +300,30 @@ def revoke_session(
             status_code=404, detail={"error": {"code": "session_not_found"}}
         ) from exc
     return {"status": "ok"}
+
+
+# Users endpoints (not under /auth prefix)
+users_router = APIRouter(prefix="/users", tags=["identity"])
+
+
+@users_router.get("/me/preferences")
+def get_preferences(
+    session=Depends(get_current_session),
+    preferences: UserPreferenceRepository = Depends(get_preference_repository),
+) -> PreferencesResponse:
+    use_case = GetPreferencesUseCase(preferences)
+    prefs = use_case.execute(session.user_id)
+    return PreferencesResponse(locale=prefs.locale, theme=prefs.theme)
+
+
+@users_router.put("/me/preferences")
+def update_preferences(
+    body: PreferencesRequest,
+    session=Depends(get_current_session),
+    preferences: UserPreferenceRepository = Depends(get_preference_repository),
+) -> PreferencesResponse:
+    use_case = UpdatePreferencesUseCase(preferences)
+    prefs = use_case.execute(session.user_id, locale=body.locale, theme=body.theme)
+    return PreferencesResponse(locale=prefs.locale, theme=prefs.theme)
+
+

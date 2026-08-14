@@ -1,11 +1,17 @@
 from logging.config import fileConfig
 
+# Import all models first so they register with the Base
+import agenith.identity.infrastructure.models  # noqa: F401
+import agenith.organizations.infrastructure.models  # noqa: F401
+import agenith.workspaces.infrastructure.models  # noqa: F401
+import agenith.projects.infrastructure.models  # noqa: F401
+import agenith.memberships.infrastructure.models  # noqa: F401
 from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import create_engine
 
 from agenith.config import get_settings
-from agenith.identity.infrastructure.models import Base as IdentityBase
+from agenith.db.base import Base  # Shared Base for all models
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -16,7 +22,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-target_metadata = IdentityBase.metadata
+target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

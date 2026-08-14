@@ -17,6 +17,7 @@ from agenith.identity.infrastructure.repository import (
     EmailVerificationTokenRepository,
     PasswordResetTokenRepository,
     SessionRepository,
+    UserPreferenceRepository,
     UserRepository,
 )
 from agenith.notifications.port import NotificationPort
@@ -68,6 +69,10 @@ def get_password_reset_token_repository(
 
 def get_session_repository(db: DbSession = Depends(get_db)) -> SessionRepository:
     return SessionRepository(db)
+
+
+def get_preference_repository(db: DbSession = Depends(get_db)) -> UserPreferenceRepository:
+    return UserPreferenceRepository(db)
 
 
 def get_audit_writer(db: DbSession = Depends(get_db)) -> AuditWriter:

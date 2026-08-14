@@ -9,6 +9,14 @@ export default defineConfig({
         target: process.env.AGENITH_API_URL ?? 'http://api:8000',
         changeOrigin: true,
       },
+      '/auth': {
+        target: process.env.AGENITH_API_URL ?? 'http://api:8000',
+        changeOrigin: true,
+      },
+      '/users': {
+        target: process.env.AGENITH_API_URL ?? 'http://api:8000',
+        changeOrigin: true,
+      },
     },
   },
 });

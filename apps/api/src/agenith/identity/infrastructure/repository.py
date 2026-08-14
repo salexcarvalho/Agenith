@@ -5,12 +5,14 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
+from agenith.identity.domain.entities import UserPreference
 from agenith.identity.infrastructure.models import (
     AuthAuditEventModel,
     EmailVerificationTokenModel,
     PasswordResetTokenModel,
     SessionModel,
     UserModel,
+    UserPreferenceModel,
 )
 
 
@@ -120,3 +122,65 @@ class AuthAuditEventRepository:
         self._db.add(event)
         self._db.flush()
         return event
+
+
+class UserPreferenceRepository:
+    def __init__(self, db: DbSession) -> None:
+        self._db = db
+
+    def get_preferences(self, user_id: uuid.UUID) -> UserPreference:
+        """Get user preferences, returning defaults if no row exists."""
+        stmt = select(UserPreferenceModel).where(UserPreferenceModel.user_id == user_id)
+        pref_model = self._db.execute(stmt).scalar_one_or_none()
+
+        if pref_model:
+            return UserPreference(
+                id=pref_model.id,
+                user_id=pref_model.user_id,
+                locale=pref_model.locale,
+                theme=pref_model.theme,
+                created_at=pref_model.created_at,
+                updated_at=pref_model.updated_at,
+            )
+
+        # Return default preferences if no row exists
+        return UserPreference(
+            id=uuid.uuid4(),
+            user_id=user_id,
+            locale="en-US",
+            theme="system",
+            created_at=None,  # type: ignore
+            updated_at=None,  # type: ignore
+        )
+
+    def upsert_preferences(
+        self, user_id: uuid.UUID, locale: str | None = None, theme: str | None = None
+    ) -> UserPreference:
+        """Update user preferences, creating row on first write if needed."""
+        stmt = select(UserPreferenceModel).where(UserPreferenceModel.user_id == user_id)
+        pref_model = self._db.execute(stmt).scalar_one_or_none()
+
+        if pref_model:
+            if locale is not None:
+                pref_model.locale = locale
+            if theme is not None:
+                pref_model.theme = theme
+        else:
+            # Lazy creation on first write
+            pref_model = UserPreferenceModel(
+                user_id=user_id,
+                locale=locale or "en-US",
+                theme=theme or "system",
+            )
+            self._db.add(pref_model)
+
+        self._db.flush()
+
+        return UserPreference(
+            id=pref_model.id,
+            user_id=pref_model.user_id,
+            locale=pref_model.locale,
+            theme=pref_model.theme,
+            created_at=pref_model.created_at,
+            updated_at=pref_model.updated_at,
+        )
