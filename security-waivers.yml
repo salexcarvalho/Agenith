@@ -1,0 +1,22 @@
+# Security scan waivers (feature 022, FR-013, research.md Decision 5).
+#
+# A waiver is an explicit, auditable override for a specific known-critical finding that
+# security-scan.yml would otherwise block on — never a silent bypass. Every entry MUST be added
+# via the same PR review process as any other change (Constitution XII).
+#
+# Fields:
+#   finding_id  — the scanning tool's own identifier (e.g. a CVE ID, or a secret-scan rule ID).
+#   reason      — why this finding is accepted (false positive, accepted risk, fix in progress).
+#   approved_by — a human's name/handle (Constitution II — a human, not the tool, approves this).
+#   expires_at  — optional (YYYY-MM-DD). Omitting it means indefinite — the release checklist
+#                 (docs/operations/RELEASE-CHECKLIST.md) flags any waiver with no expiry for
+#                 periodic re-review rather than letting it persist unreviewed forever (FR-013).
+#
+# Example (do not uncomment without a real reason/approver):
+# waivers:
+#   - finding_id: CVE-2025-00000
+#     reason: "False positive — vulnerable code path is unreachable in our usage."
+#     approved_by: "jane.doe"
+#     expires_at: "2026-12-31"
+
+waivers: []

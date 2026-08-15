@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: agenith
+    orgId: 1
+    folder: Agenith
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

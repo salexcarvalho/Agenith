@@ -27,7 +27,7 @@ Extends the existing `apps/api/src/agenith/agents/{api,application,domain,infras
 **Purpose**: Extend existing module with new subdirectory awareness (no new directories needed —
 same module).
 
-- [ ] T001 [P] Create `apps/api/tests/agents/test_memory.py`, `test_memory_isolation.py`, `test_grants.py`, `test_retention.py` scaffolds (empty test files, imports only).
+- [X] T001 [P] Create `apps/api/tests/agents/test_memory.py`, `test_memory_isolation.py`, `test_grants.py`, `test_retention.py` scaffolds (empty test files, imports only).
 
 **Checkpoint**: Test scaffolds exist.
 
@@ -40,16 +40,16 @@ depends on.
 
 **⚠️ CRITICAL**: Blocks all of Phase 3–6.
 
-- [ ] T002 Extend SQLAlchemy ORM models in `apps/api/src/agenith/agents/infrastructure/models.py` — add `MemoryRecord`, `MemoryAccessGrant` (partial unique index on `(source_project_id, target_project_id) WHERE revoked_at IS NULL`), `MemoryAccessLog`, `MemoryRetentionPolicy` per data-model.md.
-- [ ] T003 Generate the Alembic migration `apps/api/migrations/versions/<rev>_agents_memory_tables.py` creating all 4 tables from T002 (depends on T002).
-- [ ] T004 [P] Implement `apps/api/src/agenith/agents/domain/entities.py` additions (MemoryRecord, MemoryAccessGrant, MemoryRetentionPolicy dataclasses) and `errors.py` additions (`NoActiveGrant`, `CrossProjectWriteRejected`), framework-free (Constitution VII).
-- [ ] T005 Implement `apps/api/src/agenith/agents/infrastructure/repository.py` additions — `get_project_memory(project_id)` (same-Project only, no other-project parameter, FR-004/FR-005) and `get_granted_cross_project_memory(target_project_id, source_project_id)` (internally requires an active `MemoryAccessGrant`, research.md Decision 1) as the ONLY two read methods (depends on T002).
-- [ ] T006 [P] Implement `apps/api/src/agenith/agents/infrastructure/repository.py` additions — grant CRUD, retention policy CRUD, `write_memory_record(project_id, ...)` (no cross-project write parameter exists, FR-013) (depends on T002).
+- [X] T002 Extend SQLAlchemy ORM models in `apps/api/src/agenith/agents/infrastructure/models.py` — add `MemoryRecord`, `MemoryAccessGrant` (partial unique index on `(source_project_id, target_project_id) WHERE revoked_at IS NULL`), `MemoryAccessLog`, `MemoryRetentionPolicy` per data-model.md.
+- [X] T003 Generate the Alembic migration `apps/api/migrations/versions/<rev>_agents_memory_tables.py` creating all 4 tables from T002 (depends on T002).
+- [X] T004 [P] Implement `apps/api/src/agenith/agents/domain/entities.py` additions (MemoryRecord, MemoryAccessGrant, MemoryRetentionPolicy dataclasses) and `errors.py` additions (`NoActiveGrant`, `CrossProjectWriteRejected`), framework-free (Constitution VII).
+- [X] T005 Implement `apps/api/src/agenith/agents/infrastructure/repository.py` additions — `get_project_memory(project_id)` (same-Project only, no other-project parameter, FR-004/FR-005) and `get_granted_cross_project_memory(target_project_id, source_project_id)` (internally requires an active `MemoryAccessGrant`, research.md Decision 1) as the ONLY two read methods (depends on T002).
+- [X] T006 [P] Implement `apps/api/src/agenith/agents/infrastructure/repository.py` additions — grant CRUD, retention policy CRUD, `write_memory_record(project_id, ...)` (no cross-project write parameter exists, FR-013) (depends on T002).
 
 ### Foundational tests
 
-- [ ] T007 [P] Code-structure test in `apps/api/tests/agents/test_memory_isolation.py` — reflects over `repository.py` and asserts exactly two memory-read methods exist, confirming no unchecked cross-project read path (FR-005, CHK001).
-- [ ] T008 Migration test in `apps/api/tests/test_migrations.py` (extends 002-013's pattern) asserting all 4 tables exist with correct constraints (including the partial unique index), downgrade cleanly reverses (depends on T003).
+- [X] T007 [P] Code-structure test in `apps/api/tests/agents/test_memory_isolation.py` — reflects over `repository.py` and asserts exactly two memory-read methods exist, confirming no unchecked cross-project read path (FR-005, CHK001).
+- [X] T008 Migration test in `apps/api/tests/test_migrations.py` (extends 002-013's pattern) asserting all 4 tables exist with correct constraints (including the partial unique index), downgrade cleanly reverses (depends on T003).
 
 **Checkpoint**: Foundation ready — structural isolation repository layer testable in isolation,
 user story implementation can begin.
@@ -65,18 +65,18 @@ and retrievable within its own Project.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T009 [P] [US1] Integration test: run produces memory → `MemoryRecord` with `source_run_id`/`source_agent_id`/`created_at` populated (FR-001) — `apps/api/tests/agents/test_memory.py`.
-- [ ] T010 [P] [US1] Integration test: retrieval includes full provenance, never omitted (FR-002, SC-002) — `apps/api/tests/agents/test_memory.py`.
-- [ ] T011 [P] [US1] Integration test: memory read/write during a run appears in that run's `Step` history (FR-003) — `apps/api/tests/agents/test_memory.py`.
-- [ ] T011a [P] [US1] Code-structure/integration test confirming `write_memory_record` has no parameter accepting a Project other than the run's own executing Project — a run cannot write cross-project memory (FR-013, Edge Cases) — `apps/api/tests/agents/test_memory_isolation.py`.
-- [ ] T012 [P] [US1] Integration test (negative path — tenant isolation): non-member memory GET → 404 (FR-014) — `apps/api/tests/agents/test_tenant_isolation.py`.
+- [X] T009 [P] [US1] Integration test: run produces memory → `MemoryRecord` with `source_run_id`/`source_agent_id`/`created_at` populated (FR-001) — `apps/api/tests/agents/test_memory.py`.
+- [X] T010 [P] [US1] Integration test: retrieval includes full provenance, never omitted (FR-002, SC-002) — `apps/api/tests/agents/test_memory.py`.
+- [X] T011 [P] [US1] Integration test: memory read/write during a run appears in that run's `Step` history (FR-003) — `apps/api/tests/agents/test_memory.py`.
+- [X] T011a [P] [US1] Code-structure/integration test confirming `write_memory_record` has no parameter accepting a Project other than the run's own executing Project — a run cannot write cross-project memory (FR-013, Edge Cases) — `apps/api/tests/agents/test_memory_isolation.py`.
+- [X] T012 [P] [US1] Integration test (negative path — tenant isolation): non-member memory GET → 404 (FR-014) — `apps/api/tests/agents/test_tenant_isolation.py`.
 
 ### Implementation for User Story 1
 
-- [ ] T013 [US1] Implement `apps/api/src/agenith/agents/application/record_memory.py` — writes via T006's `write_memory_record`, links to the calling `Step` (FR-003) (depends on T006).
-- [ ] T014 [US1] Implement `apps/api/src/agenith/agents/application/retrieve_memory.py` — wraps T005's `get_project_memory`, filters expired/deleted (depends on T005).
-- [ ] T015 [US1] Implement API route (GET same-Project memory) in `apps/api/src/agenith/agents/api/routes.py` (depends on T014).
-- [ ] T016 [US1] Extend 012's `build_project_context.py` to call `retrieve_memory.py` instead of its own minimal inline read (depends on T014).
+- [X] T013 [US1] Implement `apps/api/src/agenith/agents/application/record_memory.py` — writes via T006's `write_memory_record`, links to the calling `Step` (FR-003) (depends on T006).
+- [X] T014 [US1] Implement `apps/api/src/agenith/agents/application/retrieve_memory.py` — wraps T005's `get_project_memory`, filters expired/deleted (depends on T005).
+- [X] T015 [US1] Implement API route (GET same-Project memory) in `apps/api/src/agenith/agents/api/routes.py` (depends on T014).
+- [X] T016 [US1] Extend 012's `build_project_context.py` to call `retrieve_memory.py` instead of its own minimal inline read (depends on T014).
 
 **Checkpoint**: Memory recording and retrieval independently functional and testable.
 
@@ -91,12 +91,12 @@ Project B without a grant.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T017 [P] [US2] Integration test: multi-Project fixture, no grant → Project B retrieval of Project A's memory returns `[]`, not an error (FR-005, SC-001) — `apps/api/tests/agents/test_memory_isolation.py`.
-- [ ] T018 [P] [US2] Integration test: default same-Project retrieval requires zero configuration (FR-004) — `apps/api/tests/agents/test_memory_isolation.py`.
+- [X] T017 [P] [US2] Integration test: multi-Project fixture, no grant → Project B retrieval of Project A's memory returns `[]`, not an error (FR-005, SC-001) — `apps/api/tests/agents/test_memory_isolation.py`.
+- [X] T018 [P] [US2] Integration test: default same-Project retrieval requires zero configuration (FR-004) — `apps/api/tests/agents/test_memory_isolation.py`.
 
 ### Implementation for User Story 2
 
-- [ ] T019 [US2] Implement API route (GET cross-project memory, always calling T005's grant-checked method) in `apps/api/src/agenith/agents/api/routes.py` (depends on T005, T015).
+- [X] T019 [US2] Implement API route (GET cross-project memory, always calling T005's grant-checked method) in `apps/api/src/agenith/agents/api/routes.py` (depends on T005, T015).
 
 **Checkpoint**: Default isolation independently verified — no implementation beyond Phase 2's
 repository layer is needed for isolation itself to hold (this phase mainly adds the route and its
@@ -113,18 +113,18 @@ confirm immediate denial.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T020 [P] [US3] Integration test: create grant → 201, subsequent cross-project read succeeds and produces a `MemoryAccessLog` entry (FR-006, FR-007, SC-003) — `apps/api/tests/agents/test_grants.py`.
-- [ ] T021 [P] [US3] Integration test: revoke grant → subsequent cross-project read immediately returns `[]` again, no grace period (FR-008, SC-004, CHK003) — `apps/api/tests/agents/test_grants.py`.
-- [ ] T022 [P] [US3] Integration test (negative path): grant creation by an administrator lacking dual-scope authority → 403 (FR-009) — `apps/api/tests/agents/test_grants.py`.
-- [ ] T023 [P] [US3] Integration test (negative path): grant creation by a non-administrator → 403 (User Story 3 scenario 4) — `apps/api/tests/agents/test_tenant_isolation.py`.
+- [X] T020 [P] [US3] Integration test: create grant → 201, subsequent cross-project read succeeds and produces a `MemoryAccessLog` entry (FR-006, FR-007, SC-003) — `apps/api/tests/agents/test_grants.py`.
+- [X] T021 [P] [US3] Integration test: revoke grant → subsequent cross-project read immediately returns `[]` again, no grace period (FR-008, SC-004, CHK003) — `apps/api/tests/agents/test_grants.py`.
+- [X] T022 [P] [US3] Integration test (negative path): grant creation by an administrator lacking dual-scope authority → 403 (FR-009) — `apps/api/tests/agents/test_grants.py`.
+- [X] T023 [P] [US3] Integration test (negative path): grant creation by a non-administrator → 403 (User Story 3 scenario 4) — `apps/api/tests/agents/test_tenant_isolation.py`.
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] Implement `apps/api/src/agenith/agents/application/create_grant.py` — validates dual-scope administrator authority (FR-009) (depends on T006).
-- [ ] T025 [US3] Implement `apps/api/src/agenith/agents/application/revoke_grant.py` — sets `revoked_at`, not a hard delete (depends on T006).
-- [ ] T026 [US3] Wire `get_granted_cross_project_memory` (T005) to write a `MemoryAccessLog` row on every successful cross-project read (FR-007) (depends on T005, T019).
-- [ ] T027 [US3] Implement API routes (POST/DELETE/GET grants) in `apps/api/src/agenith/agents/api/routes.py` (depends on T024, T025, T019).
-- [ ] T028 [P] [US3] Implement `apps/web/src/features/agents/MemoryGrantPanel.tsx`.
+- [X] T024 [US3] Implement `apps/api/src/agenith/agents/application/create_grant.py` — validates dual-scope administrator authority (FR-009) (depends on T006).
+- [X] T025 [US3] Implement `apps/api/src/agenith/agents/application/revoke_grant.py` — sets `revoked_at`, not a hard delete (depends on T006).
+- [X] T026 [US3] Wire `get_granted_cross_project_memory` (T005) to write a `MemoryAccessLog` row on every successful cross-project read (FR-007) (depends on T005, T019).
+- [X] T027 [US3] Implement API routes (POST/DELETE/GET grants) in `apps/api/src/agenith/agents/api/routes.py` (depends on T024, T025, T019).
+- [X] T028 [P] [US3] Implement `apps/web/src/features/agents/MemoryGrantPanel.tsx`.
 
 **Checkpoint**: Grant lifecycle independently functional and testable, layered on Phase 4's
 isolation foundation.
@@ -140,17 +140,17 @@ everywhere; delete a record, confirm immediately gone.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T029 [P] [US4] Integration test: set retention policy → expired record excluded from same-Project retrieval (FR-011, SC-005) — `apps/api/tests/agents/test_retention.py`.
-- [ ] T030 [P] [US4] Integration test: expired record also excluded from grant-mediated cross-project retrieval (FR-011, User Story 4 scenario 3, CHK005) — `apps/api/tests/agents/test_retention.py`.
-- [ ] T031 [P] [US4] Integration test: explicit deletion → immediately unretrievable everywhere, auditable (FR-012, SC-005) — `apps/api/tests/agents/test_retention.py`.
+- [X] T029 [P] [US4] Integration test: set retention policy → expired record excluded from same-Project retrieval (FR-011, SC-005) — `apps/api/tests/agents/test_retention.py`.
+- [X] T030 [P] [US4] Integration test: expired record also excluded from grant-mediated cross-project retrieval (FR-011, User Story 4 scenario 3, CHK005) — `apps/api/tests/agents/test_retention.py`.
+- [X] T031 [P] [US4] Integration test: explicit deletion → immediately unretrievable everywhere, auditable (FR-012, SC-005) — `apps/api/tests/agents/test_retention.py`.
 
 ### Implementation for User Story 4
 
-- [ ] T032 [US4] Implement `apps/api/src/agenith/agents/application/set_retention_policy.py` (depends on T006).
-- [ ] T033 [US4] Implement `apps/api/src/agenith/agents/application/delete_memory_record.py` — sets `deleted_at`, writes audit entry (depends on T006).
-- [ ] T034 [US4] Wire T005's both read methods to filter on `deleted_at IS NULL` AND retention-window evaluation uniformly (single shared filter function, CHK006) (depends on T005, T032, T033).
-- [ ] T035 [US4] Implement API routes (PUT retention-policy, DELETE record) in `apps/api/src/agenith/agents/api/routes.py` (depends on T032, T033, T027).
-- [ ] T036 [P] [US4] Implement `apps/web/src/features/agents/RetentionPolicyForm.tsx`.
+- [X] T032 [US4] Implement `apps/api/src/agenith/agents/application/set_retention_policy.py` (depends on T006).
+- [X] T033 [US4] Implement `apps/api/src/agenith/agents/application/delete_memory_record.py` — sets `deleted_at`, writes audit entry (depends on T006).
+- [X] T034 [US4] Wire T005's both read methods to filter on `deleted_at IS NULL` AND retention-window evaluation uniformly (single shared filter function, CHK006) (depends on T005, T032, T033).
+- [X] T035 [US4] Implement API routes (PUT retention-policy, DELETE record) in `apps/api/src/agenith/agents/api/routes.py` (depends on T032, T033, T027).
+- [X] T036 [P] [US4] Implement `apps/web/src/features/agents/RetentionPolicyForm.tsx`.
 
 **Checkpoint**: Retention and deletion independently functional and testable.
 
@@ -158,9 +158,9 @@ everywhere; delete a record, confirm immediately gone.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T037 [P] Add pt-BR/en-US translation keys for grant/retention UI strings in `apps/web/src/features/agents/i18n/messages.ts` (Constitution XIII).
+- [X] T037 [P] Add pt-BR/en-US translation keys for grant/retention UI strings in `apps/web/src/features/agents/i18n/messages.ts` (Constitution XIII).
 - [ ] T038 Full quickstart.md validation run (all 3 scenarios) against a local environment.
-- [ ] T039 [P] API documentation review: confirm `contracts/project-memory-api.md` matches final route implementations exactly.
+- [X] T039 [P] API documentation review: confirm `contracts/project-memory-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.
 

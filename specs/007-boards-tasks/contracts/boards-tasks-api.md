@@ -17,6 +17,24 @@ Error responses: `{"error": {"code": "...", "message": "..."}}`.
 
 **Response 200**: `{"boards": [{"id": string, "name": string}]}`
 
+## `GET /boards/{id}`
+
+**Response 200**: `{"id": string, "name": string, "columns": [...]}` — same shape as the creation
+response. Added during 019-mobile-project-work: no route let a client re-read a Board's columns
+after creation (`POST` was the only place they were ever returned) — a gap affecting Web equally,
+not a mobile-specific addition.
+
+**Response 404**: Board does not exist, or caller lacks Project membership.
+
+## `GET /boards/{id}/tasks`
+
+**Response 200**: `[...]` — list of full Task detail objects (same shape as `GET /tasks/{id}`),
+ordered by position. Added during 019-mobile-project-work alongside `GET /boards/{id}` for the
+same reason — no endpoint listed a Board's Tasks together; only single-Task `GET /tasks/{id}`
+existed.
+
+**Response 404**: Board does not exist, or caller lacks Project membership.
+
 ## `PATCH /boards/{id}/columns`
 
 **Request**: `{"columns": [{"id"?: string, "name": string, "position"?: string, "wip_limit"?:

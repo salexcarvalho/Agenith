@@ -1,47 +1,84 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import './styles.css';
 import './theme/tokens.css';
 import { LocaleProvider, useLocaleContext } from './i18n/LocaleProvider';
 import { ThemeProvider } from './theme/ThemeProvider';
-import { usePreferences } from './preferences/usePreferences';
 import { fetchLiveness, type LivenessStatus } from './api/health';
 import { AuthShell } from './auth/AuthShell';
+import { listSessions, logout } from './auth/api/authClient';
+import { IdeaDetail } from './features/ideas/IdeaDetail';
+import { AppShell } from './shell/AppShell';
+import { FeaturePage } from './shell/FeaturePage';
+import { NAV_ITEMS } from './shell/routes';
+
+type AuthStatus = 'checking' | 'authenticated' | 'unauthenticated';
 
 function AppContent() {
   const { t } = useLocaleContext();
-  const { locale, setLocale, mode, setMode } = usePreferences();
   const [apiStatus, setApiStatus] = React.useState<LivenessStatus | 'checking'>('checking');
+  const [authStatus, setAuthStatus] = React.useState<AuthStatus>('checking');
 
   React.useEffect(() => {
     fetchLiveness().then(setApiStatus);
   }, []);
+
+  React.useEffect(() => {
+    listSessions()
+      .then(() => setAuthStatus('authenticated'))
+      .catch(() => setAuthStatus('unauthenticated'));
+  }, []);
+
+  async function handleLogout() {
+    try {
+      await logout();
+    } finally {
+      setAuthStatus('unauthenticated');
+    }
+  }
+
+  if (authStatus === 'checking') {
+    return (
+      <main className="shell">
+        <p className="api-status">…</p>
+      </main>
+    );
+  }
+
+  if (authStatus === 'authenticated') {
+    return (
+      <AppShell onLogout={handleLogout}>
+        <Routes>
+          <Route path="/" element={<Navigate to={NAV_ITEMS[0].path} replace />} />
+          {NAV_ITEMS.map((item) => (
+            <Route key={item.path} path={item.path} element={<FeaturePage item={item} />} />
+          ))}
+          <Route path="/ideas/:ideaId" element={<IdeaDetail />} />
+          <Route path="*" element={<Navigate to={NAV_ITEMS[0].path} replace />} />
+        </Routes>
+      </AppShell>
+    );
+  }
 
   const apiStatusLabels: Record<LivenessStatus | 'checking', string> = {
     checking: '…',
     ok: t.apiOk,
     unavailable: t.apiUnavailable,
   };
-  const apiStatusLabel = apiStatusLabels[apiStatus];
 
   return (
     <main className="shell">
       <header>
         <strong>{t.title}</strong>
-        <nav>
-          <button onClick={() => setLocale(locale === 'pt-BR' ? 'en-US' : 'pt-BR')}>{locale}</button>
-          <button onClick={() => setMode(mode === 'light' ? 'dark' : mode === 'dark' ? 'system' : 'light')}>
-            {mode === 'system' ? t.themeSystem : mode === 'dark' ? t.themeDark : t.themeLight}
-          </button>
-        </nav>
       </header>
       <section className="hero">
         <h1>{t.title}</h1>
         <p>{t.subtitle}</p>
         <small>{t.foundationNote}</small>
-        <p className="api-status">{apiStatusLabel}</p>
+        <p className="api-status">{apiStatusLabels[apiStatus]}</p>
       </section>
-      <AuthShell t={t} />
+      <AuthShell t={t} onAuthenticated={() => setAuthStatus('authenticated')} />
     </main>
   );
 }
@@ -50,7 +87,9 @@ function App() {
   return (
     <LocaleProvider>
       <ThemeProvider>
-        <AppContent />
+        <BrowserRouter>
+          <AppContent />
+        </BrowserRouter>
       </ThemeProvider>
     </LocaleProvider>
   );

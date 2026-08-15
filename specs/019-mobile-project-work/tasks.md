@@ -25,9 +25,9 @@ Extends `apps/mobile/` (018). Tests in `apps/mobile/__tests__/{ideas,tasks,appro
 
 **Purpose**: New route/source directories within the existing mobile app.
 
-- [ ] T001 [P] Create route directory scaffolds under `apps/mobile/app/(tabs)/.../projects/[projectId]/{ideas,boards,approvals,activity}/`.
-- [ ] T002 [P] Create source directory scaffolds `apps/mobile/src/{ideas,tasks,approvals,activity,ai-assist}/`.
-- [ ] T003 [P] Create test directory scaffolds `apps/mobile/__tests__/{ideas,tasks,approvals,activity}/`.
+- [x] T001 [P] Create route directory scaffolds under `apps/mobile/app/(tabs)/.../projects/[projectId]/{ideas,boards,approvals,activity}/`.
+- [x] T002 [P] Create source directory scaffolds `apps/mobile/src/{ideas,tasks,approvals,activity,ai-assist}/`.
+- [x] T003 [P] Create test directory scaffolds `apps/mobile/__tests__/{ideas,tasks,approvals,activity}/`.
 
 **Checkpoint**: Directory structure exists.
 
@@ -40,16 +40,16 @@ every user story depends on.
 
 **⚠️ CRITICAL**: Blocks all of Phase 3–6.
 
-- [ ] T004 [P] Implement `apps/mobile/src/ideas/api.ts` — calls 006's list/get/create/update/comment endpoints via 018's `client.ts` (contracts/mobile-consumed-api.md).
-- [ ] T005 [P] Implement `apps/mobile/src/tasks/api.ts` — calls 007's list/get/update/move endpoints via 018's `client.ts`.
-- [ ] T006 [P] Implement `apps/mobile/src/approvals/api.ts` — calls 013's list/get/decide endpoints via 018's `client.ts`.
-- [ ] T007 [P] Implement `apps/mobile/src/activity/api.ts` — calls 006/007's activity-history endpoints via 018's `client.ts`.
-- [ ] T008 Implement `apps/mobile/src/ai-assist/AiAssistTrigger.tsx` and a corresponding hook — the single shared "request → suggestion → accept/decline" component (research.md Decision 2), calling 012's GENERATE-only run-start endpoint.
+- [x] T004 [P] Implement `apps/mobile/src/ideas/api.ts` — calls 006's list/get/create/update/comment endpoints via 018's `client.ts` (contracts/mobile-consumed-api.md).
+- [x] T005 [P] Implement `apps/mobile/src/tasks/api.ts` — calls 007's list/get/update/move endpoints via 018's `client.ts`.
+- [x] T006 [P] Implement `apps/mobile/src/approvals/api.ts` — calls 013's list/get/decide endpoints via 018's `client.ts`.
+- [x] T007 [P] Implement `apps/mobile/src/activity/api.ts` — calls 006/007's activity-history endpoints via 018's `client.ts`.
+- [x] T008 Implement `apps/mobile/src/ai-assist/AiAssistTrigger.tsx` and a corresponding hook — the single shared "request → suggestion → accept/decline" component (research.md Decision 2), calling 012's GENERATE-only run-start endpoint.
 
 ### Foundational tests
 
-- [ ] T009 [P] Code-structure test confirming `ideas/api.ts`, `tasks/api.ts`, `approvals/api.ts`, `activity/api.ts` call only pre-existing 006/007/012/013 routes — no new route path introduced (FR-017, SC-005) — `apps/mobile/__tests__/noNewEndpoints.test.ts`.
-- [ ] T010 [P] Unit test for `AiAssistTrigger.tsx` confirming suggested content is held in local component state, never written to the target field without an explicit accept action (FR-013, CHK006) — `apps/mobile/__tests__/aiAssist.test.ts`.
+- [x] T009 [P] Code-structure test confirming `ideas/api.ts`, `tasks/api.ts`, `approvals/api.ts`, `activity/api.ts` call only pre-existing 006/007/012/013 routes — no new route path introduced (FR-017, SC-005) — `apps/mobile/__tests__/noNewEndpoints.test.ts`.
+- [x] T010 [P] Unit test for `AiAssistTrigger.tsx` confirming suggested content is held in local component state, never written to the target field without an explicit accept action (FR-013, CHK006) — `apps/mobile/__tests__/aiAssist.test.ts`.
 
 **Checkpoint**: Foundation ready — all API-call modules and the shared AI-assist component
 testable in isolation, user story implementation can begin.
@@ -65,18 +65,18 @@ behavior including RBAC denial.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T011 [P] [US1] Test: Ideas list matches account's Web view (FR-001) — `apps/mobile/__tests__/ideas/list.test.ts`.
-- [ ] T012 [P] [US1] Test: Idea detail shows content/state/comments (FR-002) — `apps/mobile/__tests__/ideas/detail.test.ts`.
-- [ ] T013 [P] [US1] Test: create/edit submitted through existing API, RBAC enforced server-side (FR-003, SC-001, CHK001) — `apps/mobile/__tests__/ideas/mutate.test.ts`.
-- [ ] T014 [P] [US1] Test: add comment appears in thread (FR-004) — `apps/mobile/__tests__/ideas/comments.test.ts`.
-- [ ] T015 [P] [US1] Test (negative path): member without edit permission → same denial as Web (User Story 1 scenario 5) — `apps/mobile/__tests__/ideas/rbac.test.ts`.
+- [x] T011 [P] [US1] Test: Ideas list matches account's Web view (FR-001) — `apps/mobile/__tests__/ideas/list.test.ts`.
+- [x] T012 [P] [US1] Test: Idea detail shows content/state/comments (FR-002) — `apps/mobile/__tests__/ideas/detail.test.ts`.
+- [x] T013 [P] [US1] Test: create/edit submitted through existing API, RBAC enforced server-side (FR-003, SC-001, CHK001) — `apps/mobile/__tests__/ideas/mutate.test.ts`.
+- [x] T014 [P] [US1] Test: add comment appears in thread (FR-004) — `apps/mobile/__tests__/ideas/comments.test.ts`.
+- [x] T015 [P] [US1] Test (negative path): member without edit permission → same denial as Web (User Story 1 scenario 5) — `apps/mobile/__tests__/ideas/rbac.test.ts`.
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Implement `apps/mobile/app/.../ideas/index.tsx` (list) (depends on T004).
-- [ ] T017 [US1] Implement `apps/mobile/app/.../ideas/[ideaId].tsx` (detail + comments) (depends on T004).
-- [ ] T018 [US1] Implement `apps/mobile/app/.../ideas/new.tsx` (create) and edit flow within detail (depends on T004).
-- [ ] T019 [US1] Wire `AiAssistTrigger.tsx` (T008) into the Idea editor (FR-013 entry point) (depends on T008, T018).
+- [x] T016 [US1] Implement `apps/mobile/app/.../ideas/index.tsx` (list) (depends on T004).
+- [x] T017 [US1] Implement `apps/mobile/app/.../ideas/[ideaId].tsx` (detail + comments) (depends on T004).
+- [x] T018 [US1] Implement `apps/mobile/app/.../ideas/new.tsx` (create) and edit flow within detail (depends on T004).
+- [x] T019 [US1] Wire `AiAssistTrigger.tsx` (T008) into the Idea editor (FR-013 entry point) (depends on T008, T018).
 
 **Checkpoint**: Idea management independently functional and testable.
 
@@ -91,18 +91,18 @@ atomic/WIP-limit server behavior as Web.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T020 [P] [US2] Test: Board Task/column view matches Web (FR-005) — `apps/mobile/__tests__/tasks/list.test.ts`.
-- [ ] T021 [P] [US2] Test: Task detail shows content/checklist/comments/dependencies (FR-006) — `apps/mobile/__tests__/tasks/detail.test.ts`.
-- [ ] T022 [P] [US2] Test: edit submitted through existing API (FR-007) — `apps/mobile/__tests__/tasks/mutate.test.ts`.
-- [ ] T023 [P] [US2] Test: move via action-sheet picker → same atomic check-and-move result as Web (FR-008, SC-002, CHK001) — `apps/mobile/__tests__/tasks/move.test.ts`.
-- [ ] T024 [P] [US2] Test (negative path): move exceeding WIP limit → clear rejection, not silent allow (FR-008 scenario 5) — `apps/mobile/__tests__/tasks/move.test.ts`.
+- [x] T020 [P] [US2] Test: Board Task/column view matches Web (FR-005) — `apps/mobile/__tests__/tasks/list.test.ts`.
+- [x] T021 [P] [US2] Test: Task detail shows content/checklist/comments/dependencies (FR-006) — `apps/mobile/__tests__/tasks/detail.test.ts`.
+- [x] T022 [P] [US2] Test: edit submitted through existing API (FR-007) — `apps/mobile/__tests__/tasks/mutate.test.ts`.
+- [x] T023 [P] [US2] Test: move via action-sheet picker → same atomic check-and-move result as Web (FR-008, SC-002, CHK001) — `apps/mobile/__tests__/tasks/move.test.ts`.
+- [x] T024 [P] [US2] Test (negative path): move exceeding WIP limit → clear rejection, not silent allow (FR-008 scenario 5) — `apps/mobile/__tests__/tasks/move.test.ts`.
 
 ### Implementation for User Story 2
 
-- [ ] T025 [US2] Implement `apps/mobile/app/.../boards/[boardId]/index.tsx` (depends on T005).
-- [ ] T026 [US2] Implement `apps/mobile/app/.../boards/[boardId]/tasks/[taskId].tsx` (detail + edit) (depends on T005).
-- [ ] T027 [US2] Implement the move action-sheet/picker component (research.md Decision 1) (depends on T005, T026).
-- [ ] T028 [US2] Wire `AiAssistTrigger.tsx` (T008) into the Task editor (depends on T008, T026).
+- [x] T025 [US2] Implement `apps/mobile/app/.../boards/[boardId]/index.tsx` (depends on T005).
+- [x] T026 [US2] Implement `apps/mobile/app/.../boards/[boardId]/tasks/[taskId].tsx` (detail + edit) (depends on T005).
+- [x] T027 [US2] Implement the move action-sheet/picker component (research.md Decision 1) (depends on T005, T026).
+- [x] T028 [US2] Wire `AiAssistTrigger.tsx` (T008) into the Task editor (depends on T008, T026).
 
 **Checkpoint**: Task management and movement independently functional and testable, layered on
 Phase 3's shared foundation.
@@ -118,14 +118,14 @@ self-approval enforcement as Web.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T029 [P] [US3] Test: inbox matches 013's existing API response for the account (FR-009) — `apps/mobile/__tests__/approvals/inbox.test.ts`.
-- [ ] T030 [P] [US3] Test: approve/reject with rationale → same 013 endpoint called, same audit entry (FR-010, SC-003) — `apps/mobile/__tests__/approvals/decide.test.ts`.
-- [ ] T031 [P] [US3] Test (negative path): self-approval attempt → same server-side rejection as Web, no separate client check (FR-011, CHK002) — `apps/mobile/__tests__/approvals/decide.test.ts`.
-- [ ] T032 [P] [US3] Test: decided request's outcome/rationale remain visible (User Story 3 scenario 4) — `apps/mobile/__tests__/approvals/history.test.ts`.
+- [x] T029 [P] [US3] Test: inbox matches 013's existing API response for the account (FR-009) — `apps/mobile/__tests__/approvals/inbox.test.ts`.
+- [x] T030 [P] [US3] Test: approve/reject with rationale → same 013 endpoint called, same audit entry (FR-010, SC-003) — `apps/mobile/__tests__/approvals/decide.test.ts`.
+- [x] T031 [P] [US3] Test (negative path): self-approval attempt → same server-side rejection as Web, no separate client check (FR-011, CHK002) — `apps/mobile/__tests__/approvals/decide.test.ts`.
+- [x] T032 [P] [US3] Test: decided request's outcome/rationale remain visible (User Story 3 scenario 4) — `apps/mobile/__tests__/approvals/history.test.ts`.
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] Implement `apps/mobile/app/.../approvals/index.tsx` (inbox + decision UI) (depends on T006).
+- [x] T033 [US3] Implement `apps/mobile/app/.../approvals/index.tsx` (inbox + decision UI) (depends on T006).
 
 **Checkpoint**: Approval inbox independently functional and testable.
 
@@ -140,13 +140,13 @@ requirement and failure resilience.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T034 [P] [US4] Test: activity summary reflects recent Idea/Task/approval events (FR-012) — `apps/mobile/__tests__/activity/summary.test.ts`.
-- [ ] T035 [P] [US4] Test: AI suggestion on Idea editor requires explicit acceptance (FR-013, SC-004) — `apps/mobile/__tests__/aiAssist.test.ts` (extends T010).
-- [ ] T036 [P] [US4] Test: simulated gateway (011) failure during assistance → manual editing still works (FR-014) — `apps/mobile/__tests__/aiAssist.test.ts`.
+- [x] T034 [P] [US4] Test: activity summary reflects recent Idea/Task/approval events (FR-012) — `apps/mobile/__tests__/activity/summary.test.ts`.
+- [x] T035 [P] [US4] Test: AI suggestion on Idea editor requires explicit acceptance (FR-013, SC-004) — `apps/mobile/__tests__/aiAssist.test.ts` (extends T010).
+- [x] T036 [P] [US4] Test: simulated gateway (011) failure during assistance → manual editing still works (FR-014) — `apps/mobile/__tests__/aiAssist.test.ts`.
 
 ### Implementation for User Story 4
 
-- [ ] T037 [US4] Implement `apps/mobile/app/.../activity/index.tsx` (depends on T007).
+- [x] T037 [US4] Implement `apps/mobile/app/.../activity/index.tsx` (depends on T007).
 
 **Checkpoint**: Activity summary and AI-assistance flow independently verified (AI-assist trigger
 itself was already implemented in Phase 2, T008, and wired in Phases 3-4).
@@ -155,9 +155,9 @@ itself was already implemented in Phase 2, T008, and wired in Phases 3-4).
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T038 [P] Scope-boundary test confirming no Board-administration UI (column create, WIP-limit config) exists anywhere in the mobile app (FR-015) — `apps/mobile/__tests__/scopeBoundaries.test.ts`.
-- [ ] T039 [P] Scope-boundary test confirming no spatial brainstorm-canvas UI exists anywhere in the mobile app (FR-016) — `apps/mobile/__tests__/scopeBoundaries.test.ts`.
-- [ ] T040 Touch-target/small-screen layout review across all new screens (FR-018).
+- [x] T038 [P] Scope-boundary test confirming no Board-administration UI (column create, WIP-limit config) exists anywhere in the mobile app (FR-015) — `apps/mobile/__tests__/scopeBoundaries.test.ts`.
+- [x] T039 [P] Scope-boundary test confirming no spatial brainstorm-canvas UI exists anywhere in the mobile app (FR-016) — `apps/mobile/__tests__/scopeBoundaries.test.ts`.
+- [x] T040 Touch-target/small-screen layout review across all new screens (FR-018).
 - [ ] T041 Full quickstart.md validation run (all 4 scenarios) against a local/simulated device.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

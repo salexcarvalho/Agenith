@@ -7,7 +7,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 
-from agenith.identity.api.dependencies import get_current_session, get_db, get_notification_port
+from agenith.config import Settings
+from agenith.identity.api.dependencies import get_current_session, get_db, get_settings_dep
 from agenith.identity.domain.entities import Session as SessionEntity
 from agenith.memberships.application.accept_invitation import accept_invitation
 from agenith.memberships.application.approve_invitation import approve_invitation
@@ -32,7 +33,6 @@ from agenith.memberships.domain.errors import (
     NotFound,
 )
 from agenith.memberships.infrastructure.repository import MembershipRepository
-from agenith.notifications.port import NotificationPort
 from agenith.organizations.application.assign_organization_role import assign_organization_role
 from agenith.projects.application.assign_project_role import assign_project_role
 from agenith.workspaces.application.assign_workspace_role import assign_workspace_role
@@ -231,6 +231,7 @@ def propose_invitation_route(
     body: ProposeInvitationRequest,
     session: SessionEntity = Depends(get_current_session),
     db=Depends(get_db),
+    settings: Settings = Depends(get_settings_dep),
 ) -> InvitationResponse:
     membership_repo = MembershipRepository(db)
 
@@ -248,6 +249,7 @@ def propose_invitation_route(
             project_id=project_id,
             invitee_user_id=body.invitee_user_id,
             suggested_role=body.suggested_role,
+            settings=settings,
         )
     except AlreadyMember:
         raise HTTPException(
@@ -299,7 +301,7 @@ def approve_invitation_route(
     invitation_id: UUID,
     session: SessionEntity = Depends(get_current_session),
     db=Depends(get_db),
-    notifications: NotificationPort = Depends(get_notification_port),
+    settings: Settings = Depends(get_settings_dep),
 ) -> InvitationDecisionResponse:
     membership_repo = MembershipRepository(db)
     _require_project_manager(membership_repo, session.user_id, project_id)
@@ -310,7 +312,7 @@ def approve_invitation_route(
 
     try:
         decided_at = approve_invitation(
-            db=db, actor_user_id=session.user_id, invitation_id=invitation_id, notifications=notifications,
+            db=db, actor_user_id=session.user_id, invitation_id=invitation_id, settings=settings,
         )
     except InvitationNotPending:
         raise HTTPException(

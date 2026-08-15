@@ -43,7 +43,8 @@ jobs:
           RUSTFS_SECRET_KEY: ci
           SMTP_HOST: localhost
           SMTP_PORT: '1025'
-          SMTP_FROM_ADDRESS: noreply@agenith.test
+          SMTP_FROM: noreply@agenith.test
+          AI_CREDENTIAL_ENCRYPTION_KEY: 28_60gcf4fVI5-8KDQtaEFDH2X6ZnZiQ3InKOEcAxbw=
 
   web:
     runs-on: ubuntu-latest
@@ -60,3 +61,32 @@ jobs:
       # fails the job on type errors — no separate `tsc --noEmit` step needed.
       - run: npm run build
       # TODO(005+): add web test runner and component-level test for health status fetch/render.
+
+  compose-prod-lint:
+    # feature 022, FR-002, T014 — structural check that the merged production Compose config has
+    # zero source bind mounts (running containers execute only versioned, built images).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render merged compose.prod.yml config
+        run: |
+          docker compose -f compose.yml -f compose.prod.yml config > /tmp/merged-prod-config.yml
+        env:
+          POSTGRES_PASSWORD: ci
+          RUSTFS_ACCESS_KEY: ci
+          RUSTFS_SECRET_KEY: ci
+          DATABASE_URL: postgresql://ci
+          REDIS_URL: redis://ci
+          RUSTFS_ENDPOINT: http://ci
+          RUSTFS_BUCKET: ci
+          AGENITH_API_IMAGE: ghcr.io/example/agenith-api
+          AGENITH_WEB_IMAGE: ghcr.io/example/agenith-web
+          AGENITH_VERSION: v0.0.0-ci-check
+      - name: Fail if any bind mount is present
+        run: |
+          if grep -q "type: bind" /tmp/merged-prod-config.yml; then
+            echo "Production Compose config contains a source bind mount:" >&2
+            grep -B3 "type: bind" /tmp/merged-prod-config.yml >&2
+            exit 1
+          fi
+          echo "No source bind mounts in the merged production Compose config."

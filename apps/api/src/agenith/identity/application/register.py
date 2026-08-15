@@ -4,6 +4,9 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy.orm import Session as DbSession
+
+from agenith.config import Settings
 from agenith.identity.domain.errors import InvalidPassword
 from agenith.identity.domain.password_policy import validate_password
 from agenith.identity.infrastructure.audit import AuditWriter
@@ -14,7 +17,7 @@ from agenith.identity.infrastructure.repository import (
     UserRepository,
 )
 from agenith.identity.infrastructure.token_generator import generate_token
-from agenith.notifications.port import NotificationPort
+from agenith.notifications.application.create_notification import create_notification
 
 VERIFICATION_TOKEN_TTL = timedelta(hours=1)
 
@@ -30,12 +33,14 @@ class RegisterUseCase:
         self,
         users: UserRepository,
         verification_tokens: EmailVerificationTokenRepository,
-        notifications: NotificationPort,
+        db: DbSession,
+        settings: Settings,
         audit: AuditWriter,
     ) -> None:
         self._users = users
         self._verification_tokens = verification_tokens
-        self._notifications = notifications
+        self._db = db
+        self._settings = settings
         self._audit = audit
 
     def execute(self, email: str, password: str) -> RegisterResult:
@@ -72,10 +77,14 @@ class RegisterUseCase:
         )
         self._verification_tokens.create(verification_token)
 
-        self._notifications.send_email(
-            to=user.email,
-            subject="Verify your Agenith account",
-            body=f"Use this code to verify your account: {raw_token}",
+        create_notification(
+            self._db,
+            self._settings,
+            recipient_user_id=user.id,
+            event_type="email_verification_requested",
+            content_snapshot={"email": user.email},
+            dedup_key=str(verification_token.id),
+            template_context={"token": raw_token},
         )
 
         self._audit.record("registration", user.id)

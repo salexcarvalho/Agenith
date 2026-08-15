@@ -26,10 +26,10 @@ New `scripts/backup/`, `scripts/restore/`, `.github/workflows/{security-scan,rel
 
 **Purpose**: New directories and file scaffolding.
 
-- [ ] T001 [P] Create `scripts/{backup,restore}/` directory scaffolds.
-- [ ] T002 [P] Create `docs/operations/` directory scaffold.
-- [ ] T003 [P] Create `.github/workflows/{security-scan.yml,release.yml}` empty scaffolds.
-- [ ] T004 [P] Create `security-waivers.yml` scaffold (empty list) at repository root (data-model.md).
+- [x] T001 [P] Create `scripts/{backup,restore}/` directory scaffolds.
+- [x] T002 [P] Create `docs/operations/` directory scaffold.
+- [x] T003 [P] Create `.github/workflows/{security-scan.yml,release.yml}` empty scaffolds.
+- [x] T004 [P] Create `security-waivers.yml` scaffold (empty list) at repository root (data-model.md).
 
 **Checkpoint**: Directory structure exists.
 
@@ -41,18 +41,18 @@ New `scripts/backup/`, `scripts/restore/`, `.github/workflows/{security-scan,rel
 
 **⚠️ CRITICAL**: Blocks all of Phase 3–5.
 
-- [ ] T005 [P] Implement `scripts/backup/backup_postgres.sh` — `pg_dump -Fc`, fails clean on interruption, no partial artifact left (FR-005, FR-009a, research.md Decision 1, depends on T001).
-- [ ] T006 [P] Implement `scripts/restore/restore_postgres.sh` — `pg_restore`, refuses non-empty target without `--force` (FR-006, depends on T001).
-- [ ] T007 [P] Implement `scripts/restore/verify_restore.sh` — row-count + representative entity spot-check comparison (FR-009, depends on T001).
-- [ ] T008 [P] Implement `scripts/backup/backup_rustfs.sh` — S3-compatible sync (FR-007, research.md Decision 2, depends on T001).
-- [ ] T009 [P] Implement `scripts/restore/restore_rustfs.sh` (FR-007, depends on T001).
-- [ ] T010 Author `.github/workflows/security-scan.yml` — dependency (`pip-audit`, `npm audit`), secret, container scan jobs, reads `security-waivers.yml` (FR-012, FR-013, research.md Decision 3/5, depends on T003, T004).
+- [x] T005 [P] Implement `scripts/backup/backup_postgres.sh` — `pg_dump -Fc`, fails clean on interruption, no partial artifact left (FR-005, FR-009a, research.md Decision 1, depends on T001).
+- [x] T006 [P] Implement `scripts/restore/restore_postgres.sh` — `pg_restore`, refuses non-empty target without `--force` (FR-006, depends on T001).
+- [x] T007 [P] Implement `scripts/restore/verify_restore.sh` — row-count + representative entity spot-check comparison (FR-009, depends on T001).
+- [x] T008 [P] Implement `scripts/backup/backup_rustfs.sh` — S3-compatible sync (FR-007, research.md Decision 2, depends on T001).
+- [x] T009 [P] Implement `scripts/restore/restore_rustfs.sh` (FR-007, depends on T001).
+- [x] T010 Author `.github/workflows/security-scan.yml` — dependency (`pip-audit`, `npm audit`), secret, container scan jobs, reads `security-waivers.yml` (FR-012, FR-013, research.md Decision 3/5, depends on T003, T004).
 
 ### Foundational tests
 
-- [ ] T011 [P] Test: `backup_postgres.sh` + `restore_postgres.sh` + `verify_restore.sh` round-trip against a seeded test database passes (FR-006, FR-009, SC-002) — CI job in `security-scan.yml` or a dedicated `backup-drill.yml`.
+- [x] T011 [P] Test: `backup_postgres.sh` + `restore_postgres.sh` + `verify_restore.sh` round-trip against a seeded test database passes (FR-006, FR-009, SC-002) — CI job in `security-scan.yml` or a dedicated `backup-drill.yml`.
 - [ ] T012 [P] Test: `backup_postgres.sh` run against a database under simulated concurrent write load produces a consistent snapshot (FR-005, research.md Decision 1).
-- [ ] T013 [P] Test: an interrupted backup run leaves no artifact usable as a valid restore source (FR-009a).
+- [x] T013 [P] Test: an interrupted backup run leaves no artifact usable as a valid restore source (FR-009a).
 
 **Checkpoint**: Foundation ready — backup/restore round-trip and scanning tooling testable in
 isolation, user story implementation can begin.
@@ -68,16 +68,16 @@ reachable over HTTPS.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T014 [P] [US1] Test: structural lint over `compose.prod.yml` confirming zero source bind mounts (FR-002) — CI job.
+- [x] T014 [P] [US1] Test: structural lint over `compose.prod.yml` confirming zero source bind mounts (FR-002) — CI job.
 - [ ] T015 [P] [US1] Test: migration job/step completes before `api` healthcheck can pass (FR-003) — a Compose-based integration test.
 - [ ] T016 [P] [US1] Test: clean-server install completes with zero source edits, following only published documentation (FR-001, SC-001) — manual/documented drill, scripted where feasible.
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] Extend `compose.prod.yml` with a dedicated migration job/step (`alembic upgrade head`) gating `api` startup (FR-003, depends on T001).
-- [ ] T018 [US1] Confirm/tighten `compose.prod.yml` restart policies and healthcheck coverage across all services (FR-004, depends on T017).
-- [ ] T019 [US1] Document reverse-proxy/HTTPS and minimum-exposed-ports guidance in `docs/architecture/DEPLOYMENT.md` (FR-004, depends on T018).
-- [ ] T020 [US1] Document the clean-install procedure (clone/pull versioned images, environment configuration, one Compose command) in `docs/architecture/DEPLOYMENT.md` (FR-001).
+- [x] T017 [US1] Extend `compose.prod.yml` with a dedicated migration job/step (`alembic upgrade head`) gating `api` startup (FR-003, depends on T001).
+- [x] T018 [US1] Confirm/tighten `compose.prod.yml` restart policies and healthcheck coverage across all services (FR-004, depends on T017).
+- [x] T019 [US1] Document reverse-proxy/HTTPS and minimum-exposed-ports guidance in `docs/architecture/DEPLOYMENT.md` (FR-004, depends on T018).
+- [x] T020 [US1] Document the clean-install procedure (clone/pull versioned images, environment configuration, one Compose command) in `docs/architecture/DEPLOYMENT.md` (FR-001).
 
 **Checkpoint**: Clean-server install hardening independently functional and testable.
 
@@ -91,13 +91,13 @@ reachable over HTTPS.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T021 [P] [US2] Test: full backup/restore drill (Postgres + RustFS) against representative seeded data passes `verify_restore.sh`'s row-count + spot-check comparison (FR-006, FR-007, FR-009, SC-002) — extends T011.
-- [ ] T022 [P] [US2] Test: RustFS backup/restore round-trip byte-for-byte equivalence across all PRD §20 object types (FR-007).
+- [x] T021 [P] [US2] Test: full backup/restore drill (Postgres + RustFS) against representative seeded data passes `verify_restore.sh`'s row-count + spot-check comparison (FR-006, FR-007, FR-009, SC-002) — extends T011.
+- [x] T022 [P] [US2] Test: RustFS backup/restore round-trip byte-for-byte equivalence across all PRD §20 object types (FR-007).
 
 ### Implementation for User Story 2
 
-- [ ] T023 [US2] Author `docs/operations/BACKUP-RESTORE-RUNBOOK.md` — full documented procedure covering Postgres (FR-005, FR-006), RustFS (FR-007), Redis recovery posture (FR-008), cross-store consistency boundary (FR-010) (depends on T005-T009).
-- [ ] T024 [US2] Add Redis-non-authoritative recovery note to `docs/architecture/DEPLOYMENT.md`/`SECURITY.md` cross-reference (FR-008, depends on T023).
+- [x] T023 [US2] Author `docs/operations/BACKUP-RESTORE-RUNBOOK.md` — full documented procedure covering Postgres (FR-005, FR-006), RustFS (FR-007), Redis recovery posture (FR-008), cross-store consistency boundary (FR-010) (depends on T005-T009).
+- [x] T024 [US2] Add Redis-non-authoritative recovery note to `docs/architecture/DEPLOYMENT.md`/`SECURITY.md` cross-reference (FR-008, depends on T023).
 
 **Checkpoint**: Backup/restore procedures independently functional, tested, and documented.
 
@@ -121,11 +121,11 @@ all function end-to-end.
 
 ### Implementation for User Story 3
 
-- [ ] T031 [US3] Complete `.github/workflows/release.yml` — tag-triggered build, invoke `security-scan.yml`, publish to ghcr.io on pass (FR-011, FR-012, research.md Decision 4, depends on T010).
-- [ ] T032 [US3] Implement release-checklist gate as a required manual-approval workflow step (FR-014, depends on T031).
-- [ ] T033 [US3] Author `docs/operations/RELEASE-CHECKLIST.md` — migration reversibility classification, pre-promotion backup, post-deploy health verification, rollback-plan confirmation, waiver-expiry review item (FR-014, FR-015, CHK005, depends on T032).
-- [ ] T034 [US3] Author `docs/operations/ROLLBACK-PROCEDURE.md` — redeploy previous image, migration reversal/accepted-irreversibility handling, post-promotion-writes data-loss-risk acknowledgment (FR-015, FR-015a, depends on T033).
-- [ ] T035 [US3] Extend `docs/architecture/SECURITY.md` with the waiver procedure reference (FR-013, depends on T010).
+- [x] T031 [US3] Complete `.github/workflows/release.yml` — tag-triggered build, invoke `security-scan.yml`, publish to ghcr.io on pass (FR-011, FR-012, research.md Decision 4, depends on T010).
+- [x] T032 [US3] Implement release-checklist gate as a required manual-approval workflow step (FR-014, depends on T031).
+- [x] T033 [US3] Author `docs/operations/RELEASE-CHECKLIST.md` — migration reversibility classification, pre-promotion backup, post-deploy health verification, rollback-plan confirmation, waiver-expiry review item (FR-014, FR-015, CHK005, depends on T032).
+- [x] T034 [US3] Author `docs/operations/ROLLBACK-PROCEDURE.md` — redeploy previous image, migration reversal/accepted-irreversibility handling, post-promotion-writes data-loss-risk acknowledgment (FR-015, FR-015a, depends on T033).
+- [x] T035 [US3] Extend `docs/architecture/SECURITY.md` with the waiver procedure reference (FR-013, depends on T010).
 
 **Checkpoint**: Release pipeline, checklist, and rollback independently functional and testable.
 
@@ -133,8 +133,8 @@ all function end-to-end.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T036 [P] Cross-link `DEPLOYMENT.md`/`SECURITY.md`/`docs/operations/*` for discoverability (FR-012's documentation completeness).
-- [ ] T037 [P] Confirm existing `.github/workflows/ci.yml` (lint/typecheck/test) is unaffected by new workflows (plan.md Assumptions — additive, not replacing).
+- [x] T036 [P] Cross-link `DEPLOYMENT.md`/`SECURITY.md`/`docs/operations/*` for discoverability (FR-012's documentation completeness).
+- [x] T037 [P] Confirm existing `.github/workflows/ci.yml` (lint/typecheck/test) is unaffected by new workflows (plan.md Assumptions — additive, not replacing).
 - [ ] T038 Full quickstart.md validation run (all 3 scenarios) against a disposable test environment.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

@@ -3,14 +3,15 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr
+from sqlalchemy.orm import Session as DbSession
 
 from agenith.config import Settings
 from agenith.identity.api.dependencies import (
     client_descriptor_from_request,
     get_audit_writer,
     get_current_session,
+    get_db,
     get_login_rate_limiter,
-    get_notification_port,
     get_password_reset_token_repository,
     get_preference_repository,
     get_registration_rate_limiter,
@@ -45,7 +46,6 @@ from agenith.identity.infrastructure.repository import (
     UserPreferenceRepository,
     UserRepository,
 )
-from agenith.notifications.port import NotificationPort
 
 router = APIRouter(prefix="/auth", tags=["identity"])
 
@@ -95,7 +95,8 @@ def register(
     verification_tokens: EmailVerificationTokenRepository = Depends(
         get_verification_token_repository
     ),
-    notifications: NotificationPort = Depends(get_notification_port),
+    db: DbSession = Depends(get_db),
+    settings: Settings = Depends(get_settings_dep),
     audit: AuditWriter = Depends(get_audit_writer),
     rate_limiter: RateLimiter = Depends(get_registration_rate_limiter),
 ) -> dict:
@@ -108,7 +109,7 @@ def register(
             headers={"Retry-After": str(retry_after)},
         )
 
-    use_case = RegisterUseCase(users, verification_tokens, notifications, audit)
+    use_case = RegisterUseCase(users, verification_tokens, db, settings, audit)
     try:
         result = use_case.execute(body.email, body.password)
     except InvalidPassword as exc:
@@ -222,7 +223,8 @@ def password_reset_request(
     body: PasswordResetRequestBody,
     users: UserRepository = Depends(get_user_repository),
     reset_tokens: PasswordResetTokenRepository = Depends(get_password_reset_token_repository),
-    notifications: NotificationPort = Depends(get_notification_port),
+    db: DbSession = Depends(get_db),
+    settings: Settings = Depends(get_settings_dep),
     audit: AuditWriter = Depends(get_audit_writer),
     rate_limiter: RateLimiter = Depends(get_reset_request_rate_limiter),
 ) -> dict:
@@ -235,7 +237,7 @@ def password_reset_request(
         )
 
     use_case = PasswordResetUseCase(
-        users, reset_tokens, sessions=None, notifications=notifications, audit=audit
+        users, reset_tokens, sessions=None, db=db, settings=settings, audit=audit
     )
     use_case.request_reset(body.email)
     return {"status": "ok"}
@@ -250,7 +252,7 @@ def password_reset_confirm(
     audit: AuditWriter = Depends(get_audit_writer),
 ) -> dict:
     use_case = PasswordResetUseCase(
-        users, reset_tokens, sessions=sessions, notifications=None, audit=audit
+        users, reset_tokens, sessions=sessions, db=None, settings=None, audit=audit
     )
     try:
         use_case.confirm_reset(body.token, body.new_password)

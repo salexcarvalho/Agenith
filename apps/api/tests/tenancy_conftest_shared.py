@@ -33,6 +33,51 @@ def _clean_tenancy_tables(db_engine):
     yield
     with db_engine.begin() as conn:
         for table in (
+            "notification_deliveries",
+            "device_registrations",
+            "notifications",
+            "notification_preferences",
+            "speckit_exports",
+            "speckit_draft_suggestions",
+            "speckit_contexts",
+            "memory_access_logs",
+            "memory_access_grants",
+            "memory_records",
+            "memory_retention_policies",
+            "approval_decisions",
+            "approval_requests",
+            "approval_policies",
+            "agent_run_artifacts",
+            "agent_run_steps",
+            "agent_runs",
+            "agent_enablements",
+            "ai_usage_records",
+            "ai_pricing_metadata",
+            "ai_workspace_model_overrides",
+            "ai_workspace_override_permissions",
+            "ai_model_catalog_entries",
+            "ai_provider_credentials",
+            "brainstorm_edges",
+            "brainstorm_cards",
+            "brainstorm_canvases",
+            "file_attachments",
+            "task_attachment_refs",
+            "task_github_refs",
+            "github_repository_links",
+            "github_connections",
+            "task_spec_refs",
+            "task_dependencies",
+            "task_comments",
+            "task_checklist_items",
+            "task_assignees",
+            "task_move_log",
+            "tasks",
+            "columns",
+            "boards",
+            "idea_validation_artifacts",
+            "idea_comments",
+            "idea_transitions",
+            "ideas",
             "project_invitations",
             "authorization_audit_events",
             "project_memberships",
@@ -45,6 +90,7 @@ def _clean_tenancy_tables(db_engine):
             "sessions",
             "password_reset_tokens",
             "email_verification_tokens",
+            "user_preferences",
             "users",
         ):
             conn.exec_driver_sql(f"DELETE FROM {table}")
@@ -55,8 +101,24 @@ def sent_emails() -> list[dict]:
     return []
 
 
+class SentPushes(list):
+    """Records fake push sends (feature 020) — every device's push_token defaults to "sent"
+    unless a test pre-seeds `.fail_tokens`/`.invalid_tokens` before triggering the send,
+    mirroring `sent_emails`'s always-succeeds default with an opt-in failure path."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.fail_tokens: set[str] = set()
+        self.invalid_tokens: set[str] = set()
+
+
 @pytest.fixture()
-def client(monkeypatch, sent_emails) -> TestClient:
+def sent_pushes() -> SentPushes:
+    return SentPushes()
+
+
+@pytest.fixture()
+def client(monkeypatch, sent_emails, sent_pushes) -> TestClient:
     from agenith.identity.api import dependencies as deps_module
     from agenith.main import app
 
@@ -70,6 +132,21 @@ def client(monkeypatch, sent_emails) -> TestClient:
     monkeypatch.setattr(
         "agenith.notifications.smtp_adapter.SmtpNotificationAdapter.send_email",
         _fake_send_email,
+    )
+
+    from agenith.notifications.push_port import PushSendResult
+
+    def _fake_send_push(self, push_token, title, body, deep_link) -> PushSendResult:
+        sent_pushes.append({"push_token": push_token, "title": title, "body": body, "deep_link": deep_link})
+        if push_token in sent_pushes.invalid_tokens:
+            return PushSendResult.INVALID_TOKEN
+        if push_token in sent_pushes.fail_tokens:
+            return PushSendResult.FAILED
+        return PushSendResult.SENT
+
+    monkeypatch.setattr(
+        "agenith.notifications.apprise_push_adapter.AppriseNotificationAdapter.send_push",
+        _fake_send_push,
     )
 
     return TestClient(app, base_url="https://testserver")

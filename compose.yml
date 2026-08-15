@@ -60,6 +60,10 @@ services:
       RUSTFS_BUCKET: ${RUSTFS_BUCKET}
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      # Optional (feature 021) — unset by default, so core start/health/function is identical
+      # whether the `observability` profile is enabled or not (FR-006/FR-011). Set to the
+      # profile's OTel Collector endpoint (compose.observability.yml) to enable OTLP export.
+      OTEL_EXPORTER_ENDPOINT: ${OTEL_EXPORTER_ENDPOINT:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -83,6 +87,7 @@ services:
       AGENITH_ENV: ${AGENITH_ENV:-development}
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: ${REDIS_URL}
+      OTEL_EXPORTER_ENDPOINT: ${OTEL_EXPORTER_ENDPOINT:-}
     depends_on:
       postgres:
         condition: service_healthy

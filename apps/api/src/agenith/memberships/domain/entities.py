@@ -72,6 +72,46 @@ class AuthorizationAuditEventType(str, Enum):
     INVITATION_CANCELED = "invitation_canceled"
     MEMBERSHIP_REVOKED = "membership_revoked"
 
+    # AI provider/catalog audit events (feature 010, additive)
+    AI_CREDENTIAL_CONFIGURED = "ai_credential_configured"
+    AI_CREDENTIAL_ROTATED = "ai_credential_rotated"
+    AI_CREDENTIAL_REMOVED = "ai_credential_removed"
+    AI_MODEL_REGISTERED = "ai_model_registered"
+    AI_MODEL_ENABLED = "ai_model_enabled"
+    AI_MODEL_DISABLED = "ai_model_disabled"
+    AI_WORKSPACE_OVERRIDE_PERMISSION_CHANGED = "ai_workspace_override_permission_changed"
+    AI_WORKSPACE_OVERRIDE_SET = "ai_workspace_override_set"
+    AI_WORKSPACE_OVERRIDE_REMOVED = "ai_workspace_override_removed"
+
+    # Agent/Skill/Run audit events (feature 012, additive)
+    AGENT_ENABLED = "agent_enabled"
+    AGENT_DISABLED = "agent_disabled"
+    AGENT_RUN_STARTED = "agent_run_started"
+
+    # Approval Engine audit events (feature 013, additive)
+    APPROVAL_POLICY_SET = "approval_policy_set"
+    APPROVAL_REQUEST_CREATED = "approval_request_created"
+    APPROVAL_SUPERVISED_ACTION_LOGGED = "approval_supervised_action_logged"
+    APPROVAL_DECISION_RECORDED = "approval_decision_recorded"
+    APPROVAL_REQUEST_CANCELLED = "approval_request_cancelled"
+
+    # Project Memory audit events (feature 014, additive)
+    MEMORY_GRANT_CREATED = "memory_grant_created"
+    MEMORY_GRANT_REVOKED = "memory_grant_revoked"
+    MEMORY_RETENTION_POLICY_SET = "memory_retention_policy_set"
+    MEMORY_RECORD_DELETED = "memory_record_deleted"
+
+    # SpecKit Product Integration audit events (feature 015, additive)
+    SPECKIT_CONTEXT_ASSEMBLED = "speckit_context_assembled"
+    SPECKIT_EXPORT_REQUESTED = "speckit_export_requested"
+    SPECKIT_EXPORT_FINALIZED = "speckit_export_finalized"
+
+    # GitHub Integration audit events (feature 016, additive)
+    GITHUB_CONNECTION_CREATED = "github_connection_created"
+    GITHUB_CONNECTION_REVOKED = "github_connection_revoked"
+    GITHUB_REPOSITORY_LINKED = "github_repository_linked"
+    GITHUB_ISSUE_CREATED = "github_issue_created"
+
 
 @dataclass(frozen=True)
 class WorkspaceMembership:

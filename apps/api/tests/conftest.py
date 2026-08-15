@@ -30,6 +30,7 @@ def pytest_configure(config) -> None:
     os.environ.setdefault("SMTP_HOST", "localhost")
     os.environ.setdefault("SMTP_PORT", "1025")
     os.environ.setdefault("SMTP_FROM", "noreply@agenith.test")
+    os.environ.setdefault("AI_CREDENTIAL_ENCRYPTION_KEY", "WMN9QxatbmH1nnSqSeujCQMaXQww4JZwhdscfFgSypE=")
 
 
 def _run_alembic(args: list[str]) -> None:

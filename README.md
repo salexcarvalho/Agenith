@@ -16,4 +16,21 @@ The AI layer is **assistive, not autonomous**: it validates ideas, identifies ri
 - Docker Compose across development, staging, homologation and production
 - GitHub Spec Kit + Claude Code for development
 
+## Running
+
+```
+docker compose up
+```
+
+Core services (API, worker, web, Postgres, Redis, RustFS) run fully functional with no further
+setup. Optional metrics/tracing/dashboards (Prometheus, Grafana, OpenTelemetry Collector, Loki,
+Tempo) can be added with zero application code changes:
+
+```
+docker compose -f compose.yml -f compose.observability.yml --profile observability up
+```
+
+See [`docs/architecture/OBSERVABILITY.md`](docs/architecture/OBSERVABILITY.md) for what each
+component does and the sensitive-data guarantees that apply either way.
+
 See [`README.pt-BR.md`](README.pt-BR.md) and [`docs/START-HERE.md`](docs/START-HERE.md).

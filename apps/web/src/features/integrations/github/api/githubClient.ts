@@ -1,0 +1,118 @@
+export interface ConnectionDto {
+  id: string;
+  masked_display: string;
+  github_account_login: string;
+  connected_by: string;
+  created_at: string;
+}
+
+export interface RepositoryLinkDto {
+  id: string;
+  repository_owner: string;
+  repository_name: string;
+  linked_by: string;
+  created_at: string;
+}
+
+export interface DraftDto {
+  task_id?: string;
+  title?: string;
+  body?: string;
+  status: string;
+}
+
+export interface IssueCreateResultDto {
+  external_id?: string;
+  external_url?: string;
+  status: string;
+  approval_request_id?: string;
+}
+
+export interface IssueStatusDto {
+  external_id: string | null;
+  external_url: string | null;
+  status: string | null;
+  repository_link_id: string | null;
+}
+
+async function handle<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    const code = body?.detail?.error?.code ?? response.statusText;
+    throw new Error(`GitHub integration request failed: ${code}`);
+  }
+  return response.json();
+}
+
+export async function connectAccount(orgId: string, accessToken: string): Promise<ConnectionDto> {
+  const response = await fetch(`/organizations/${orgId}/integrations/github/connection`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ access_token: accessToken }),
+  });
+  return handle<ConnectionDto>(response);
+}
+
+export async function revokeConnection(orgId: string): Promise<void> {
+  const response = await fetch(`/organizations/${orgId}/integrations/github/connection`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  return handle<void>(response);
+}
+
+export async function linkRepository(
+  projectId: string,
+  repositoryOwner: string,
+  repositoryName: string,
+): Promise<RepositoryLinkDto> {
+  const response = await fetch(`/projects/${projectId}/integrations/github/repositories`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ repository_owner: repositoryOwner, repository_name: repositoryName }),
+  });
+  return handle<RepositoryLinkDto>(response);
+}
+
+export async function listRepositoryLinks(projectId: string): Promise<RepositoryLinkDto[]> {
+  const response = await fetch(`/projects/${projectId}/integrations/github/repositories`, { credentials: 'include' });
+  return handle<RepositoryLinkDto[]>(response);
+}
+
+export async function requestDraft(taskId: string, instruction: string): Promise<DraftDto> {
+  const response = await fetch(`/tasks/${taskId}/integrations/github/draft`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ instruction }),
+  });
+  return handle<DraftDto>(response);
+}
+
+export async function submitManualDraft(taskId: string, title: string, body: string): Promise<DraftDto> {
+  const response = await fetch(`/tasks/${taskId}/integrations/github/draft`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, body }),
+  });
+  return handle<DraftDto>(response);
+}
+
+export async function createIssue(taskId: string, title: string, body: string): Promise<IssueCreateResultDto> {
+  const response = await fetch(`/tasks/${taskId}/integrations/github/issue`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, body }),
+  });
+  return handle<IssueCreateResultDto>(response);
+}
+
+export async function getIssueStatus(taskId: string): Promise<IssueStatusDto | null> {
+  const response = await fetch(`/tasks/${taskId}/integrations/github/issue`, { credentials: 'include' });
+  if (response.status === 404) return null;
+  return handle<IssueStatusDto>(response);
+}

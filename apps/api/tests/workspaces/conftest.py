@@ -3,4 +3,5 @@ from tests.tenancy_conftest_shared import (  # noqa: F401
     client,
     db_engine,
     sent_emails,
+    sent_pushes,
 )

@@ -1,0 +1,133 @@
+name: Security Scan
+
+# feature 022, FR-012/FR-013, research.md Decision 3/5. Additive to ci.yml (plan.md Assumptions)
+# — does not replace or modify the existing lint/typecheck/test job.
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_call:
+    inputs:
+      image_ref_api:
+        description: "Built api image ref to container-scan (release.yml only)."
+        required: false
+        type: string
+      image_ref_worker:
+        description: "Built worker image ref to container-scan (release.yml only)."
+        required: false
+        type: string
+      image_ref_web:
+        description: "Built web image ref to container-scan (release.yml only)."
+        required: false
+        type: string
+    outputs:
+      blocked:
+        description: "'true' if any unwaived known-critical finding was detected."
+        value: ${{ jobs.summary.outputs.blocked }}
+
+jobs:
+  dependency-scan-python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pip-audit
+      - run: pip install -e '.[dev]'
+      - run: pip-audit --format json > pip-audit-findings.json || true
+      - run: pip install -r ../../scripts/ci/requirements.txt
+      - run: python3 ../../scripts/ci/check_scan_findings.py dependency-python pip-audit-findings.json --waivers ../../security-waivers.yml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pip-audit-findings
+          path: apps/api/pip-audit-findings.json
+
+  dependency-scan-node:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [web, mobile]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm audit --json > npm-audit-findings.json || true
+      - run: pip install -r ../../scripts/ci/requirements.txt --break-system-packages
+      - run: python3 ../../scripts/ci/check_scan_findings.py dependency-node npm-audit-findings.json --waivers ../../security-waivers.yml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npm-audit-findings-${{ matrix.app }}
+          path: apps/${{ matrix.app }}/npm-audit-findings.json
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "true"
+          GITLEAKS_ENABLE_SUMMARY: "true"
+        continue-on-error: true
+      # gitleaks-action fails the job itself on any finding by default; this repo's waiver flow
+      # (research.md Decision 5) instead reads gitleaks' own JSON report through the same checker
+      # used for the other scan types, so a waived secret-scan finding does not block release.
+      - run: pip install -r scripts/ci/requirements.txt --break-system-packages
+      - run: python3 scripts/ci/check_scan_findings.py secret results.sarif.json --waivers security-waivers.yml
+        if: always()
+
+  container-scan:
+    runs-on: ubuntu-latest
+    if: ${{ inputs.image_ref_api != '' }}
+    strategy:
+      matrix:
+        include:
+          - name: api
+            image_ref: ${{ inputs.image_ref_api }}
+          - name: worker
+            image_ref: ${{ inputs.image_ref_worker }}
+          - name: web
+            image_ref: ${{ inputs.image_ref_web }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ matrix.image_ref }}
+          format: json
+          output: trivy-${{ matrix.name }}.json
+      - run: pip install -r scripts/ci/requirements.txt --break-system-packages
+      - run: python3 scripts/ci/check_scan_findings.py container trivy-${{ matrix.name }}.json --waivers security-waivers.yml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-findings-${{ matrix.name }}
+          path: trivy-${{ matrix.name }}.json
+
+  summary:
+    runs-on: ubuntu-latest
+    needs: [dependency-scan-python, dependency-scan-node, secret-scan, container-scan]
+    if: always()
+    outputs:
+      blocked: ${{ steps.decide.outputs.blocked }}
+    steps:
+      - id: decide
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') }}" = "true" ]; then
+            echo "blocked=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "blocked=false" >> "$GITHUB_OUTPUT"
+          fi

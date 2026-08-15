@@ -58,6 +58,23 @@ agenith/
 └── scripts/              # bootstrap e validações
 ```
 
+## Executando
+
+```
+docker compose up
+```
+
+Os serviços centrais (API, worker, web, Postgres, Redis, RustFS) rodam totalmente funcionais sem
+configuração adicional. Métricas/tracing/dashboards opcionais (Prometheus, Grafana, OpenTelemetry
+Collector, Loki, Tempo) podem ser adicionados sem nenhuma mudança de código:
+
+```
+docker compose -f compose.yml -f compose.observability.yml --profile observability up
+```
+
+Veja [`docs/architecture/OBSERVABILITY.md`](docs/architecture/OBSERVABILITY.md) para o que cada
+componente faz e as garantias sobre dados sensíveis que valem em ambos os casos.
+
 ## Licenciamento
 
 A estratégia aprovada é **GPLv3 + licença comercial separada (dual licensing)**. O arquivo `LICENSE` cobre a distribuição GPL. Os termos comerciais definitivos exigem revisão jurídica antes do lançamento público; veja `docs/licensing/LICENSING-STRATEGY.md`.

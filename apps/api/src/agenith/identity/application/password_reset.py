@@ -3,6 +3,9 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy.orm import Session as DbSession
+
+from agenith.config import Settings
 from agenith.identity.domain.errors import InvalidPassword, TokenInvalid
 from agenith.identity.domain.password_policy import validate_password
 from agenith.identity.infrastructure.audit import AuditWriter
@@ -14,7 +17,7 @@ from agenith.identity.infrastructure.repository import (
     UserRepository,
 )
 from agenith.identity.infrastructure.token_generator import generate_token, hash_token
-from agenith.notifications.port import NotificationPort
+from agenith.notifications.application.create_notification import create_notification
 
 RESET_TOKEN_TTL = timedelta(hours=1)
 
@@ -25,13 +28,15 @@ class PasswordResetUseCase:
         users: UserRepository,
         reset_tokens: PasswordResetTokenRepository,
         sessions: SessionRepository | None,
-        notifications: NotificationPort | None,
+        db: DbSession | None,
+        settings: Settings | None,
         audit: AuditWriter,
     ) -> None:
         self._users = users
         self._reset_tokens = reset_tokens
         self._sessions = sessions
-        self._notifications = notifications
+        self._db = db
+        self._settings = settings
         self._audit = audit
 
     def request_reset(self, email: str) -> None:
@@ -52,11 +57,15 @@ class PasswordResetUseCase:
         )
         self._reset_tokens.create(reset_token)
 
-        if self._notifications is not None:
-            self._notifications.send_email(
-                to=user.email,
-                subject="Reset your Agenith password",
-                body=f"Use this code to reset your password: {raw_token}",
+        if self._db is not None and self._settings is not None:
+            create_notification(
+                self._db,
+                self._settings,
+                recipient_user_id=user.id,
+                event_type="password_reset_requested",
+                content_snapshot={"email": user.email},
+                dedup_key=str(reset_token.id),
+                template_context={"token": raw_token},
             )
 
         self._audit.record("password_reset_requested", user.id)

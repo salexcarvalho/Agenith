@@ -27,10 +27,10 @@ Organization-OWNER-only tier.
 
 **Purpose**: New module skeleton, new dependency.
 
-- [ ] T001 Add `cryptography>=42.0,<43.0` to `apps/api/pyproject.toml` dependencies (research.md Decision 4).
-- [ ] T002 [P] Create module skeleton `apps/api/src/agenith/ai/{api,application,domain,infrastructure}/__init__.py`.
-- [ ] T003 [P] Create test directory `apps/api/tests/ai/__init__.py`.
-- [ ] T004 [P] Create frontend feature directory `apps/web/src/features/ai-admin/` with `i18n/messages.ts` scaffold (pt-BR/en-US keys empty, per 005's catalog pattern).
+- [X] T001 Add `cryptography>=42.0,<43.0` to `apps/api/pyproject.toml` dependencies (research.md Decision 4).
+- [X] T002 [P] Create module skeleton `apps/api/src/agenith/ai/{api,application,domain,infrastructure}/__init__.py`.
+- [X] T003 [P] Create test directory `apps/api/tests/ai/__init__.py`.
+- [X] T004 [P] Create frontend feature directory `apps/web/src/features/ai-admin/` with `i18n/messages.ts` scaffold (pt-BR/en-US keys empty, per 005's catalog pattern).
 
 **Checkpoint**: Module trees and dependency exist.
 
@@ -43,20 +43,20 @@ user story depends on.
 
 **⚠️ CRITICAL**: Blocks all of Phase 3–5.
 
-- [ ] T005 Define SQLAlchemy ORM models for `AiProviderCredential`, `AiModelCatalogEntry`, `AiWorkspaceModelOverride`, `WorkspaceOverridePermission` in `apps/api/src/agenith/ai/infrastructure/models.py` per data-model.md, including the `(organization_id, provider)` and `(organization_id, provider_credential_id, model_id)` unique constraints.
-- [ ] T006 Generate the Alembic migration `apps/api/migrations/versions/<rev>_ai_provider_catalog_tables.py` creating all 4 tables from T005 (depends on T005).
-- [ ] T007 [P] Implement `apps/api/src/agenith/ai/infrastructure/encryption.py` — Fernet encrypt/decrypt wrapper, key sourced from app config (research.md Decision 1), plus a `mask(value) -> str` helper (last-4-chars display, FR-003).
-- [ ] T008 [P] Implement `apps/api/src/agenith/ai/domain/provider_registry.py` — adapter interface + OpenAI/Anthropic/Google/NVIDIA identifiers and format-validation regexes (FR-001, FR-015, research.md Decision 2), no live API calls.
-- [ ] T009 [P] Implement `apps/api/src/agenith/ai/domain/entities.py` (dataclasses for all 4 entities) and `apps/api/src/agenith/ai/domain/errors.py` (`NoCredentialForProvider`, `OverrideNotPermitted`, `InvalidKeyFormat`), framework-free (Constitution VII).
-- [ ] T010 Extend `apps/api/src/agenith/memberships/domain/capability_matrix.py` (004, following 006/007/008/009's precedent) with an Organization-OWNER-only `ai:credential:manage` capability and standard-membership `ai:catalog:view`/`ai:override:manage` capabilities — additive only.
-- [ ] T011 Implement `apps/api/src/agenith/ai/infrastructure/repository.py` — CRUD for all 4 entities, `get_effective_catalog(workspace_id)` implementing data-model.md's computed read-model (depends on T005).
+- [X] T005 Define SQLAlchemy ORM models for `AiProviderCredential`, `AiModelCatalogEntry`, `AiWorkspaceModelOverride`, `WorkspaceOverridePermission` in `apps/api/src/agenith/ai/infrastructure/models.py` per data-model.md, including the `(organization_id, provider)` and `(organization_id, provider_credential_id, model_id)` unique constraints.
+- [X] T006 Generate the Alembic migration `apps/api/migrations/versions/<rev>_ai_provider_catalog_tables.py` creating all 4 tables from T005 (depends on T005).
+- [X] T007 [P] Implement `apps/api/src/agenith/ai/infrastructure/encryption.py` — Fernet encrypt/decrypt wrapper, key sourced from app config (research.md Decision 1), plus a `mask(value) -> str` helper (last-4-chars display, FR-003).
+- [X] T008 [P] Implement `apps/api/src/agenith/ai/domain/provider_registry.py` — adapter interface + OpenAI/Anthropic/Google/NVIDIA identifiers and format-validation regexes (FR-001, FR-015, research.md Decision 2), no live API calls.
+- [X] T009 [P] Implement `apps/api/src/agenith/ai/domain/entities.py` (dataclasses for all 4 entities) and `apps/api/src/agenith/ai/domain/errors.py` (`NoCredentialForProvider`, `OverrideNotPermitted`, `InvalidKeyFormat`), framework-free (Constitution VII).
+- [X] T010 Extend `apps/api/src/agenith/memberships/domain/capability_matrix.py` (004, following 006/007/008/009's precedent) with an Organization-OWNER-only `ai:credential:manage` capability and standard-membership `ai:catalog:view`/`ai:override:manage` capabilities — additive only.
+- [X] T011 Implement `apps/api/src/agenith/ai/infrastructure/repository.py` — CRUD for all 4 entities, `get_effective_catalog(workspace_id)` implementing data-model.md's computed read-model (depends on T005).
 
 ### Foundational tests
 
-- [ ] T012 [P] Unit tests for `encryption.py` in `apps/api/tests/ai/test_encryption.py` — encrypt→store→decrypt round-trip returns original plaintext; masked display never contains full value.
-- [ ] T013 [P] Unit tests for `provider_registry.py` format validation in `apps/api/tests/ai/test_provider_registry.py` — valid formats accepted, malformed rejected per provider (FR-015).
-- [ ] T014 [P] Unit tests for capability matrix extension in `apps/api/tests/ai/test_capabilities.py` — non-OWNER denied `ai:credential:manage` regardless of any other role/capability held.
-- [ ] T015 Migration test in `apps/api/tests/test_migrations.py` (extends 002-009's pattern) asserting all 4 tables exist with correct constraints, downgrade cleanly reverses (depends on T006).
+- [X] T012 [P] Unit tests for `encryption.py` in `apps/api/tests/ai/test_encryption.py` — encrypt→store→decrypt round-trip returns original plaintext; masked display never contains full value.
+- [X] T013 [P] Unit tests for `provider_registry.py` format validation in `apps/api/tests/ai/test_provider_registry.py` — valid formats accepted, malformed rejected per provider (FR-015).
+- [X] T014 [P] Unit tests for capability matrix extension in `apps/api/tests/ai/test_capabilities.py` — non-OWNER denied `ai:credential:manage` regardless of any other role/capability held.
+- [X] T015 Migration test in `apps/api/tests/test_migrations.py` (extends 002-009's pattern) asserting all 4 tables exist with correct constraints, downgrade cleanly reverses (depends on T006).
 
 **Checkpoint**: Foundation ready — encryption, provider registry, capability extension, and
 repository testable in isolation, user story implementation can begin.
@@ -73,20 +73,20 @@ denial.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T016 [P] [US1] Integration test: OWNER configures a provider credential → 201, masked response only, raw value absent from body/logs (FR-003, SC-001) — `apps/api/tests/ai/test_configure_credential.py`.
-- [ ] T017 [P] [US1] Integration test: rotate credential → 200, old key unusable, new masked display shown (FR-004) — `apps/api/tests/ai/test_rotate_credential.py`.
-- [ ] T018 [P] [US1] Integration test (negative path): non-OWNER attempts configure/view → 403 (FR-005, SC-003) — `apps/api/tests/ai/test_role_restriction.py`.
-- [ ] T019 [P] [US1] Integration test (negative path): malformed API key format → 400, no record persisted (FR-015) — `apps/api/tests/ai/test_configure_credential.py`.
-- [ ] T020 [P] [US1] Integration test (negative path — tenant isolation): non-member GET providers → 404 (FR-016) — `apps/api/tests/ai/test_tenant_isolation.py`.
-- [ ] T021 [P] [US1] Integration test: every credential mutation (configure/rotate/delete) produces an audit entry with no credential value present (FR-014, SC-004) — `apps/api/tests/ai/test_audit_trail.py`.
+- [X] T016 [P] [US1] Integration test: OWNER configures a provider credential → 201, masked response only, raw value absent from body/logs (FR-003, SC-001) — `apps/api/tests/ai/test_configure_credential.py`.
+- [X] T017 [P] [US1] Integration test: rotate credential → 200, old key unusable, new masked display shown (FR-004) — `apps/api/tests/ai/test_rotate_credential.py`.
+- [X] T018 [P] [US1] Integration test (negative path): non-OWNER attempts configure/view → 403 (FR-005, SC-003) — `apps/api/tests/ai/test_role_restriction.py`.
+- [X] T019 [P] [US1] Integration test (negative path): malformed API key format → 400, no record persisted (FR-015) — `apps/api/tests/ai/test_configure_credential.py`.
+- [X] T020 [P] [US1] Integration test (negative path — tenant isolation): non-member GET providers → 404 (FR-016) — `apps/api/tests/ai/test_tenant_isolation.py`.
+- [X] T021 [P] [US1] Integration test: every credential mutation (configure/rotate/delete) produces an audit entry with no credential value present (FR-014, SC-004) — `apps/api/tests/ai/test_audit_trail.py`.
 
 ### Implementation for User Story 1
 
-- [ ] T022 [US1] Implement `apps/api/src/agenith/ai/application/configure_provider_credential.py` — validates format (T008), encrypts (T007), writes audit entry (depends on T007, T008, T011).
-- [ ] T023 [US1] Implement `apps/api/src/agenith/ai/application/rotate_provider_credential.py` — replaces encrypted value, does NOT cascade-disable dependents (FR-010 exemption) (depends on T007, T011).
-- [ ] T024 [US1] Implement `apps/api/src/agenith/ai/application/remove_provider_credential.py` — cascades disable to dependent catalog entries (FR-010) (depends on T011).
-- [ ] T025 [US1] Implement API routes (POST/GET/DELETE credential) in `apps/api/src/agenith/ai/api/routes.py`, wired to `get_current_session` + `ai:credential:manage` capability check (depends on T022-T024, T010).
-- [ ] T026 [P] [US1] Implement `apps/web/src/features/ai-admin/ProviderCredentialForm.tsx` — configure/rotate form, displays masked value only, never echoes submitted plaintext back after save.
+- [X] T022 [US1] Implement `apps/api/src/agenith/ai/application/configure_provider_credential.py` — validates format (T008), encrypts (T007), writes audit entry (depends on T007, T008, T011).
+- [X] T023 [US1] Implement `apps/api/src/agenith/ai/application/rotate_provider_credential.py` — replaces encrypted value, does NOT cascade-disable dependents (FR-010 exemption) (depends on T007, T011).
+- [X] T024 [US1] Implement `apps/api/src/agenith/ai/application/remove_provider_credential.py` — cascades disable to dependent catalog entries (FR-010) (depends on T011).
+- [X] T025 [US1] Implement API routes (POST/GET/DELETE credential) in `apps/api/src/agenith/ai/api/routes.py`, wired to `get_current_session` + `ai:credential:manage` capability check (depends on T022-T024, T010).
+- [X] T026 [P] [US1] Implement `apps/web/src/features/ai-admin/ProviderCredentialForm.tsx` — configure/rotate form, displays masked value only, never echoes submitted plaintext back after save.
 
 **Checkpoint**: Credential management independently functional and testable.
 
@@ -101,19 +101,19 @@ selectable; disables it, confirms not selectable.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T027 [P] [US2] Integration test: register model → 201, `enabled: false` by default (FR-007) — `apps/api/tests/ai/test_register_model.py`.
-- [ ] T028 [P] [US2] Integration test: enable model → 200, appears in effective catalog (FR-009) — `apps/api/tests/ai/test_enable_model.py`.
-- [ ] T029 [P] [US2] Integration test (negative path): register/enable against a provider with no credential → 400 `no_credential_for_provider` (FR-008, SC-002) — `apps/api/tests/ai/test_fail_closed.py`.
-- [ ] T030 [P] [US2] Integration test: removing a credential cascades to disable its catalog entries (FR-010) — `apps/api/tests/ai/test_fail_closed.py`.
-- [ ] T031 [P] [US2] Integration test: rotating a credential does NOT cascade-disable (FR-010 exemption) — `apps/api/tests/ai/test_fail_closed.py`.
+- [X] T027 [P] [US2] Integration test: register model → 201, `enabled: false` by default (FR-007) — `apps/api/tests/ai/test_register_model.py`.
+- [X] T028 [P] [US2] Integration test: enable model → 200, appears in effective catalog (FR-009) — `apps/api/tests/ai/test_enable_model.py`.
+- [X] T029 [P] [US2] Integration test (negative path): register/enable against a provider with no credential → 400 `no_credential_for_provider` (FR-008, SC-002) — `apps/api/tests/ai/test_fail_closed.py`.
+- [X] T030 [P] [US2] Integration test: removing a credential cascades to disable its catalog entries (FR-010) — `apps/api/tests/ai/test_fail_closed.py`.
+- [X] T031 [P] [US2] Integration test: rotating a credential does NOT cascade-disable (FR-010 exemption) — `apps/api/tests/ai/test_fail_closed.py`.
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] Implement `apps/api/src/agenith/ai/application/register_model.py` — validates live credential exists (FR-008) (depends on T011).
-- [ ] T033 [US2] Implement `apps/api/src/agenith/ai/application/enable_model.py` and `disable_model.py` (depends on T011).
-- [ ] T034 [US2] Implement `apps/api/src/agenith/ai/application/get_effective_catalog.py` wrapping T011's repository method (depends on T011).
-- [ ] T035 [US2] Implement API routes (POST/PATCH/GET catalog, GET effective-catalog) in `apps/api/src/agenith/ai/api/routes.py` (depends on T032-T034, T025).
-- [ ] T036 [P] [US2] Implement `apps/web/src/features/ai-admin/ModelCatalogList.tsx` — register/enable/disable list.
+- [X] T032 [US2] Implement `apps/api/src/agenith/ai/application/register_model.py` — validates live credential exists (FR-008) (depends on T011).
+- [X] T033 [US2] Implement `apps/api/src/agenith/ai/application/enable_model.py` and `disable_model.py` (depends on T011).
+- [X] T034 [US2] Implement `apps/api/src/agenith/ai/application/get_effective_catalog.py` wrapping T011's repository method (depends on T011).
+- [X] T035 [US2] Implement API routes (POST/PATCH/GET catalog, GET effective-catalog) in `apps/api/src/agenith/ai/api/routes.py` (depends on T032-T034, T025).
+- [X] T036 [P] [US2] Implement `apps/web/src/features/ai-admin/ModelCatalogList.tsx` — register/enable/disable list.
 
 **Checkpoint**: Catalog management independently functional and testable, layered on Phase 3's
 credential foundation.
@@ -129,17 +129,17 @@ Workspaces unaffected.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T037 [P] [US3] Integration test (negative path): override attempt without granted permission → 403 `override_not_permitted` (FR-013) — `apps/api/tests/ai/test_workspace_override.py`.
-- [ ] T038 [P] [US3] Integration test: grant permission → 200; subsequent override → 201 (FR-011, FR-012) — `apps/api/tests/ai/test_workspace_override.py`.
-- [ ] T039 [P] [US3] Integration test: override in one Workspace does not affect another Workspace's effective catalog in the same Organization (FR-012, SC-005) — `apps/api/tests/ai/test_workspace_override.py`.
-- [ ] T040 [P] [US3] Integration test: removing an override restores the model to the Workspace's effective catalog (re-widening the override, not the Organization's catalog) — `apps/api/tests/ai/test_workspace_override.py`.
+- [X] T037 [P] [US3] Integration test (negative path): override attempt without granted permission → 403 `override_not_permitted` (FR-013) — `apps/api/tests/ai/test_workspace_override.py`.
+- [X] T038 [P] [US3] Integration test: grant permission → 200; subsequent override → 201 (FR-011, FR-012) — `apps/api/tests/ai/test_workspace_override.py`.
+- [X] T039 [P] [US3] Integration test: override in one Workspace does not affect another Workspace's effective catalog in the same Organization (FR-012, SC-005) — `apps/api/tests/ai/test_workspace_override.py`.
+- [X] T040 [P] [US3] Integration test: removing an override restores the model to the Workspace's effective catalog (re-widening the override, not the Organization's catalog) — `apps/api/tests/ai/test_workspace_override.py`.
 
 ### Implementation for User Story 3
 
-- [ ] T041 [US3] Implement `apps/api/src/agenith/ai/application/grant_workspace_override_permission.py` (depends on T011).
-- [ ] T042 [US3] Implement `apps/api/src/agenith/ai/application/set_workspace_override.py` and a corresponding remove function — enforces `override_permitted` check (FR-013) (depends on T011).
-- [ ] T043 [US3] Implement API routes (PATCH override-permission, PUT/DELETE overrides) in `apps/api/src/agenith/ai/api/routes.py` (depends on T041, T042, T035).
-- [ ] T044 [P] [US3] Implement `apps/web/src/features/ai-admin/WorkspaceOverridePanel.tsx` — grant permission + narrow catalog UI.
+- [X] T041 [US3] Implement `apps/api/src/agenith/ai/application/grant_workspace_override_permission.py` (depends on T011).
+- [X] T042 [US3] Implement `apps/api/src/agenith/ai/application/set_workspace_override.py` and a corresponding remove function — enforces `override_permitted` check (FR-013) (depends on T011).
+- [X] T043 [US3] Implement API routes (PATCH override-permission, PUT/DELETE overrides) in `apps/api/src/agenith/ai/api/routes.py` (depends on T041, T042, T035).
+- [X] T044 [P] [US3] Implement `apps/web/src/features/ai-admin/WorkspaceOverridePanel.tsx` — grant permission + narrow catalog UI.
 
 **Checkpoint**: Workspace overrides independently functional and testable.
 
@@ -147,10 +147,10 @@ Workspaces unaffected.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T045 [P] Add pt-BR/en-US translation keys for all ai-admin UI strings in `apps/web/src/features/ai-admin/i18n/messages.ts` (Constitution XIII).
-- [ ] T046 [P] Log-scrubbing review: confirm no code path logs the raw credential value at any log level, including debug (FR-003 extended to logs, CHK001).
+- [X] T045 [P] Add pt-BR/en-US translation keys for all ai-admin UI strings in `apps/web/src/features/ai-admin/i18n/messages.ts` (Constitution XIII).
+- [X] T046 [P] Log-scrubbing review: confirm no code path logs the raw credential value at any log level, including debug (FR-003 extended to logs, CHK001).
 - [ ] T047 Full quickstart.md validation run (all 3 scenarios) against a local environment.
-- [ ] T048 [P] API documentation review: confirm `contracts/ai-provider-catalog-api.md` matches final route implementations exactly.
+- [X] T048 [P] API documentation review: confirm `contracts/ai-provider-catalog-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.
 

@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session as DbSession
 
+from agenith.config import Settings
 from agenith.identity.infrastructure.repository import UserRepository
 from agenith.memberships.application.record_audit_event import record_audit_event
 from agenith.memberships.domain.entities import AuthorizationAuditEventType, InvitationState
@@ -14,14 +15,14 @@ from agenith.memberships.domain.errors import (
 )
 from agenith.memberships.domain.invitation_state_machine import validate_transition
 from agenith.memberships.infrastructure.repository import MembershipRepository
-from agenith.notifications.port import NotificationPort
+from agenith.notifications.application.create_notification import create_notification
 
 
 def approve_invitation(
     db: DbSession,
     actor_user_id: uuid.UUID,
     invitation_id: uuid.UUID,
-    notifications: NotificationPort,
+    settings: Settings,
 ) -> datetime:
     """Approve a pending Project invitation.
 
@@ -29,7 +30,7 @@ def approve_invitation(
         db: Database session
         actor_user_id: User approving (must be PROJECT_MANAGER of the Project)
         invitation_id: Invitation to approve
-        notifications: Port used to notify the invitee
+        settings: Used to notify the invitee via 017's centralized notification entry point
 
     Returns:
         decided_at timestamp (as stored)
@@ -74,10 +75,13 @@ def approve_invitation(
 
     invitee = UserRepository(db).get_by_id(invitation.invitee_user_id)
     if invitee is not None:
-        notifications.send_email(
-            to=invitee.email,
-            subject="Your project invitation was approved",
-            body="Your invitation to join the project has been approved. You may now accept it.",
+        create_notification(
+            db,
+            settings,
+            recipient_user_id=invitee.id,
+            event_type="invitation_approved",
+            content_snapshot={"invitation_id": str(invitation_id), "project_id": str(invitation.project_id)},
+            dedup_key=str(invitation_id),
         )
 
     return updated.decided_at

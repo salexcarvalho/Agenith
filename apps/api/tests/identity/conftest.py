@@ -31,6 +31,9 @@ def _clean_tables(db_engine):
     yield
     with db_engine.begin() as conn:
         for table in (
+            "notification_deliveries",
+            "notifications",
+            "notification_preferences",
             "user_preferences",
             "auth_audit_events",
             "sessions",

@@ -13,20 +13,28 @@ export function usePreferences() {
   const { mode, setMode } = useThemeContext();
   const isAuthenticatedRef = useRef(false);
 
-  // Detect if user is authenticated (simple check - could be extended)
+  // Hydrate from the server on first load: an authenticated user's saved preference
+  // (once loaded) takes precedence over the browser/OS default (FR-003, FR-008).
   useEffect(() => {
-    const checkAuth = async () => {
+    const hydrate = async () => {
       try {
         const response = await fetch('/users/me/preferences', {
           credentials: 'include',
         });
         isAuthenticatedRef.current = response.ok;
+
+        if (response.ok) {
+          const body = await response.json();
+          if (body.locale) setLocale(body.locale);
+          if (body.theme) setMode(body.theme);
+        }
       } catch {
         isAuthenticatedRef.current = false;
       }
     };
 
-    checkAuth();
+    hydrate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Persist locale changes

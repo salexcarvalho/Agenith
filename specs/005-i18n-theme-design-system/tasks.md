@@ -76,16 +76,16 @@ immediately with no navigation state lost; preference persists across sessions.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T019 [P] [US1] Component test: switching locale via `LocaleProvider` re-renders all consuming text without unmounting the tree (no navigation state loss) — `apps/web/tests/i18n/locale-switch.test.tsx`.
-- [ ] T020 [P] [US1] Component test: a newly loaded app with no saved preference applies browser-language detection with the FR-003 default fallback — `apps/web/tests/i18n/locale-default.test.tsx`.
-- [ ] T021 [P] [US1] Integration test: an authenticated user's locale preference persists across a simulated reload (mocked `GET /users/me/preferences` returning the previously set value) — `apps/web/tests/i18n/locale-persistence.test.tsx`.
-- [ ] T022 [P] [US1] Component test: user-generated content (e.g., a Project name matching a translation key string) is never altered by a locale switch (FR-004) — `apps/web/tests/i18n/user-content-protection.test.tsx`.
-- [ ] T023 [P] [US1] Integration test: unauthenticated visitor's locale choice is session-scoped only (no persistence call attempted) per FR-003's unauthenticated handling — `apps/web/tests/i18n/locale-unauthenticated.test.tsx`.
+- [X] T019 [P] [US1] Component test: switching locale via `LocaleProvider` re-renders all consuming text without unmounting the tree (no navigation state loss) — `apps/web/tests/i18n/locale-switch.test.tsx`.
+- [X] T020 [P] [US1] Component test: a newly loaded app with no saved preference applies browser-language detection with the FR-003 default fallback — `apps/web/tests/i18n/locale-default.test.tsx`.
+- [X] T021 [P] [US1] Integration test: an authenticated user's locale preference persists across a simulated reload (mocked `GET /users/me/preferences` returning the previously set value) — `apps/web/tests/i18n/locale-persistence.test.tsx`.
+- [X] T022 [P] [US1] Component test: user-generated content (e.g., a Project name matching a translation key string) is never altered by a locale switch (FR-004) — `apps/web/tests/i18n/user-content-protection.test.tsx`.
+- [X] T023 [P] [US1] Integration test: unauthenticated visitor's locale choice is session-scoped only (no persistence call attempted) per FR-003's unauthenticated handling — `apps/web/tests/i18n/locale-unauthenticated.test.tsx`.
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] Wire `LocaleProvider` (T008) into `apps/web/src/main.tsx`, replacing the current inline `useLocale()` call in `App` (depends on T008).
-- [ ] T025 [US1] Implement the language-switcher UI control (consuming `LocaleProvider`), calling `usePreferences` (T014) to persist on change when authenticated, session-only otherwise (depends on T014, T024).
+- [X] T024 [US1] Wire `LocaleProvider` (T008) into `apps/web/src/main.tsx`, replacing the current inline `useLocale()` call in `App` (depends on T008).
+- [X] T025 [US1] Implement the language-switcher UI control (consuming `LocaleProvider`), calling `usePreferences` (T014) to persist on change when authenticated, session-only otherwise (depends on T014, T024).
 - [X] T026 [US1] Add `GET /users/me/preferences` and `PUT /users/me/preferences` routes to `apps/api/src/agenith/identity/api/router.py` per contracts/preferences-api.md, wired to T013 (depends on T013).
 
 **Checkpoint**: User Story 1 independently functional — language switching + persistence complete
@@ -103,17 +103,17 @@ explicit selection does not; focus indicators visible in both themes.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T027 [P] [US2] Component test: no saved preference → app defaults to following `prefers-color-scheme` (FR-006) — `apps/web/tests/theme/theme-default.test.tsx`.
-- [ ] T028 [P] [US2] Component test: explicit "Dark" selection persists through a simulated OS `prefers-color-scheme` change event (FR-007) — `apps/web/tests/theme/theme-explicit.test.tsx`.
-- [ ] T029 [P] [US2] Component test: "System" mode reflects a simulated OS theme-change event live, no reload (FR-007) — `apps/web/tests/theme/theme-system-live.test.tsx`.
-- [ ] T030 [P] [US2] Integration test: authenticated user's theme preference persists across a simulated reload — `apps/web/tests/theme/theme-persistence.test.tsx`.
-- [ ] T031 [P] [US2] Accessibility test: every interactive element in a rendered sample (button, nav link, input) shows a visible focus indicator meeting the WCAG 2.1 AA 3:1 ratio in both themes (FR-012) — `apps/web/tests/theme/focus-visibility.test.tsx`.
+- [X] T027 [P] [US2] Component test: no saved preference → app defaults to following `prefers-color-scheme` (FR-006) — `apps/web/tests/theme/theme-default.test.tsx`.
+- [X] T028 [P] [US2] Component test: explicit "Dark" selection persists through a simulated OS `prefers-color-scheme` change event (FR-007) — `apps/web/tests/theme/theme-explicit.test.tsx`.
+- [X] T029 [P] [US2] Component test: "System" mode reflects a simulated OS theme-change event live, no reload (FR-007) — `apps/web/tests/theme/theme-system-live.test.tsx`.
+- [X] T030 [P] [US2] Integration test: authenticated user's theme preference persists across a simulated reload — `apps/web/tests/theme/theme-persistence.test.tsx`.
+- [X] T031 [P] [US2] Accessibility test: every interactive element in a rendered sample (button, nav link, input) shows a visible focus indicator meeting the WCAG 2.1 AA 3:1 ratio in both themes (FR-012) — `apps/web/tests/theme/focus-visibility.test.tsx`.
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] Wire `ThemeProvider` (T009) into `apps/web/src/main.tsx`, replacing the current inline `useTheme()` call in `App` (depends on T009).
-- [ ] T033 [US2] Implement the theme-switcher UI control (light/dark/system 3-way choice, not the current 001 placeholder's binary toggle), calling `usePreferences` (T014) to persist when authenticated (depends on T014, T032).
-- [ ] T034 [US2] Add `:focus-visible` styles to `tokens.css` (T007) using `--color-focus-ring`, applied consistently across shell and primitive components (depends on T007).
+- [X] T032 [US2] Wire `ThemeProvider` (T009) into `apps/web/src/main.tsx`, replacing the current inline `useTheme()` call in `App` (depends on T009).
+- [X] T033 [US2] Implement the theme-switcher UI control (light/dark/system 3-way choice, not the current 001 placeholder's binary toggle), calling `usePreferences` (T014) to persist when authenticated (depends on T014, T032).
+- [X] T034 [US2] Add `:focus-visible` styles to `tokens.css` (T007) using `--color-focus-ring`, applied consistently across shell and primitive components (depends on T007).
 
 **Checkpoint**: User Stories 1 AND 2 independently functional — the two Constitution-mandated
 baseline requirements (XIII, XIV) are complete and tested. MVP reached.
@@ -151,18 +151,18 @@ context and all PRD §5 nav items, reachable at desktop and tablet widths.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T038 [P] [US3] Component test: `AppShell` renders all 11 PRD §5 navigation items with correct translation-catalog-sourced labels (not hardcoded strings) — `apps/web/tests/shell/nav-items.test.tsx`.
-- [ ] T039 [P] [US3] Component test: nav items for unimplemented features (e.g., Boards, Tasks) render with a visible "not yet available" indicator, not a broken link (FR-011) — `apps/web/tests/shell/nav-availability.test.tsx`.
-- [ ] T040 [P] [US3] Component test: `AppShell` at a tablet-width viewport adapts layout (collapsible sidebar) while every nav item remains reachable — `apps/web/tests/shell/responsive.test.tsx`.
-- [ ] T041 [P] [US3] Accessibility test: tabbing through `AppShell` reaches every nav item in an order matching visual layout, each with visible focus (FR-012 tab-order) — `apps/web/tests/shell/keyboard-nav.test.tsx`.
-- [ ] T042 [P] [US3] Static scan test: no literal string JSX children in `shell/` components outside the translation catalog (SC-003) — `apps/web/tests/shell/no-hardcoded-strings.test.ts`.
+- [X] T038 [P] [US3] Component test: `AppShell` renders all 11 PRD §5 navigation items with correct translation-catalog-sourced labels (not hardcoded strings) — `apps/web/tests/shell/nav-items.test.tsx`.
+- [X] T039 [P] [US3] Component test: nav items for unimplemented features (e.g., Boards, Tasks) render with a visible "not yet available" indicator, not a broken link (FR-011) — `apps/web/tests/shell/nav-availability.test.tsx`.
+- [X] T040 [P] [US3] Component test: `AppShell` at a tablet-width viewport adapts layout (collapsible sidebar) while every nav item remains reachable — `apps/web/tests/shell/responsive.test.tsx`.
+- [X] T041 [P] [US3] Accessibility test: tabbing through `AppShell` reaches every nav item in an order matching visual layout, each with visible focus (FR-012 tab-order) — `apps/web/tests/shell/keyboard-nav.test.tsx`.
+- [X] T042 [P] [US3] Static scan test: no literal string JSX children in `shell/` components outside the translation catalog (SC-003) — `apps/web/tests/shell/no-hardcoded-strings.test.ts`.
 
 ### Implementation for User Story 3
 
-- [ ] T043 [US3] Implement `apps/web/src/shell/routes.tsx` — static `NavItem[]` config per data-model.md (PRD §5's 11 items, `available` flags reflecting actual roadmap state — Overview/Members available now via 003/004 data, Brainstorm/Ideas/Boards/Tasks/AI/Runs/Integrations/Files marked unavailable until their respective features ship).
-- [ ] T044 [US3] Implement `apps/web/src/shell/Sidebar.tsx` and `apps/web/src/shell/Topbar.tsx` — render `NavItem[]` (T043) via `react-router` `Link`s, topbar shows current Organization/Workspace/Project context (consumes 003's `GET /organizations`/`GET /workspaces`/`GET /projects/switcher`) (depends on T001, T043).
-- [ ] T045 [US3] Implement `apps/web/src/shell/AppShell.tsx` — composes Sidebar/Topbar/routed content area, responsive breakpoint at ~768px (data-model.md), applies `tokens.css` (T007) (depends on T007, T044).
-- [ ] T046 [US3] Update `apps/web/src/main.tsx` to wrap `App` in a `react-router` `BrowserRouter` and render `AppShell` as the authenticated-route layout (depends on T001, T045).
+- [X] T043 [US3] Implement `apps/web/src/shell/routes.tsx` — static `NavItem[]` config per data-model.md (PRD §5's 11 items, `available` flags reflecting actual roadmap state — Overview/Members available now via 003/004 data, Brainstorm/Ideas/Boards/Tasks/AI/Runs/Integrations/Files marked unavailable until their respective features ship).
+- [X] T044 [US3] Implement `apps/web/src/shell/Sidebar.tsx` and `apps/web/src/shell/Topbar.tsx` — render `NavItem[]` (T043) via `react-router` `Link`s, topbar shows current Organization/Workspace/Project context (consumes 003's `GET /organizations`/`GET /workspaces`/`GET /projects/switcher`) (depends on T001, T043).
+- [X] T045 [US3] Implement `apps/web/src/shell/AppShell.tsx` — composes Sidebar/Topbar/routed content area, responsive breakpoint at ~768px (data-model.md), applies `tokens.css` (T007) (depends on T007, T044).
+- [X] T046 [US3] Update `apps/web/src/main.tsx` to wrap `App` in a `react-router` `BrowserRouter` and render `AppShell` as the authenticated-route layout (depends on T001, T045).
 
 **Checkpoint**: All 4 user stories independently functional — full i18n/theme/shell/token system
 complete and tested.
@@ -173,9 +173,9 @@ complete and tested.
 
 **Purpose**: Improvements that affect multiple user stories.
 
-- [ ] T047 Run `eslint`/`tsc --noEmit` (or equivalent web lint/typecheck) and `ruff`/`mypy` for the backend addition, fix findings.
+- [X] T047 Run `eslint`/`tsc --noEmit` (or equivalent web lint/typecheck) and `ruff`/`mypy` for the backend addition, fix findings.
 - [ ] T048 Run quickstart.md validation end-to-end against `make dev-up` (all 4 scenario groups).
-- [ ] T049 [P] Confirm `apps/web/src/auth/i18n/` is fully removed (no leftover file) and no import references it (FR-013 verification).
+- [X] T049 [P] Confirm `apps/web/src/auth/i18n/` is fully removed (no leftover file) and no import references it (FR-013 verification).
 
 ---
 

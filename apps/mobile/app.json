@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Agenith",
+    "slug": "agenith-mobile",
+    "scheme": "agenith",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "plugins": ["expo-router", "expo-notifications"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.agenith.mobile"
+    },
+    "android": {
+      "package": "com.agenith.mobile"
+    }
+  }
+}

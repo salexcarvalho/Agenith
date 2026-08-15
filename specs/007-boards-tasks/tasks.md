@@ -27,9 +27,9 @@ Two new modules: `apps/api/src/agenith/boards/{api,application,domain,infrastruc
 
 **Purpose**: New module skeletons.
 
-- [ ] T001 [P] Create module skeleton `apps/api/src/agenith/boards/{api,application,domain,infrastructure}/__init__.py`.
-- [ ] T002 [P] Create module skeleton `apps/api/src/agenith/tasks/{api,application,domain,infrastructure}/__init__.py`.
-- [ ] T003 [P] Create test directories `apps/api/tests/{boards,tasks}/__init__.py`.
+- [X] T001 [P] Create module skeleton `apps/api/src/agenith/boards/{api,application,domain,infrastructure}/__init__.py`.
+- [X] T002 [P] Create module skeleton `apps/api/src/agenith/tasks/{api,application,domain,infrastructure}/__init__.py`.
+- [X] T003 [P] Create test directories `apps/api/tests/{boards,tasks}/__init__.py`.
 
 **Checkpoint**: Module trees exist.
 
@@ -42,23 +42,23 @@ story depends on.
 
 **⚠️ CRITICAL**: Blocks all of Phase 3–7.
 
-- [ ] T004 Define SQLAlchemy ORM models for `Board`, `Column` in `apps/api/src/agenith/boards/infrastructure/models.py` per data-model.md.
-- [ ] T005 Define SQLAlchemy ORM models for `Task`, `TaskAssignee`, `TaskChecklistItem`, `TaskComment`, `TaskDependency`, `TaskAttachmentRef`, `TaskGithubRef`, `TaskSpecRef` in `apps/api/src/agenith/tasks/infrastructure/models.py` per data-model.md.
-- [ ] T006 Generate the Alembic migration `apps/api/migrations/versions/<rev>_boards_tasks_tables.py` creating all tables from T004/T005 (depends on T004, T005).
-- [ ] T007 [P] Implement `apps/api/src/agenith/tasks/domain/ordering.py` — fractional-position rank helper (`rank_between(a, b) -> str`) shared by Task-in-column and checklist-item ordering (research.md Decision 1).
-- [ ] T008 [P] Implement `apps/api/src/agenith/boards/domain/entities.py` (Board, Column) and `apps/api/src/agenith/boards/domain/errors.py` (`ColumnHasTasks`, etc.), framework-free (Constitution VII).
-- [ ] T009 [P] Implement `apps/api/src/agenith/tasks/domain/entities.py` (Task, TaskChecklistItem, TaskComment, TaskDependency dataclasses) and `apps/api/src/agenith/tasks/domain/errors.py` (`WipLimitExceeded`, `StalePosition`, `DependencyCycle`, `CrossProjectIdeaLink`).
-- [ ] T010 [P] Implement `apps/api/src/agenith/tasks/domain/dependency_graph.py` — cycle-detection traversal over a Project's `TaskDependency` edges (research.md Decision 3), pure function, no DB access.
-- [ ] T011 Extend `apps/api/src/agenith/memberships/domain/capability_matrix.py` (004, following 006's precedent) with Board/Task capabilities (`board:create`, `board:edit`, `task:create`, `task:edit`, `task:move`, `task:comment`) mapped onto existing Project roles — additive only.
-- [ ] T012 Implement `apps/api/src/agenith/boards/infrastructure/repository.py` — Board/Column CRUD, `count_tasks_in_column(column_id)` (depends on T004).
-- [ ] T013 Implement `apps/api/src/agenith/tasks/infrastructure/repository.py` — CRUD for all Task-related models, `move_task_with_optimistic_lock(task_id, expected_position, expected_column_id, new_column_id, new_position)` implementing FR-008/FR-009's atomic check-and-move (depends on T005, T007).
+- [X] T004 Define SQLAlchemy ORM models for `Board`, `Column` in `apps/api/src/agenith/boards/infrastructure/models.py` per data-model.md.
+- [X] T005 Define SQLAlchemy ORM models for `Task`, `TaskAssignee`, `TaskChecklistItem`, `TaskComment`, `TaskDependency`, `TaskAttachmentRef`, `TaskGithubRef`, `TaskSpecRef` in `apps/api/src/agenith/tasks/infrastructure/models.py` per data-model.md.
+- [X] T006 Generate the Alembic migration `apps/api/migrations/versions/<rev>_boards_tasks_tables.py` creating all tables from T004/T005 (depends on T004, T005).
+- [X] T007 [P] Implement `apps/api/src/agenith/tasks/domain/ordering.py` — fractional-position rank helper (`rank_between(a, b) -> str`) shared by Task-in-column and checklist-item ordering (research.md Decision 1).
+- [X] T008 [P] Implement `apps/api/src/agenith/boards/domain/entities.py` (Board, Column) and `apps/api/src/agenith/boards/domain/errors.py` (`ColumnHasTasks`, etc.), framework-free (Constitution VII).
+- [X] T009 [P] Implement `apps/api/src/agenith/tasks/domain/entities.py` (Task, TaskChecklistItem, TaskComment, TaskDependency dataclasses) and `apps/api/src/agenith/tasks/domain/errors.py` (`WipLimitExceeded`, `StalePosition`, `DependencyCycle`, `CrossProjectIdeaLink`).
+- [X] T010 [P] Implement `apps/api/src/agenith/tasks/domain/dependency_graph.py` — cycle-detection traversal over a Project's `TaskDependency` edges (research.md Decision 3), pure function, no DB access.
+- [X] T011 Extend `apps/api/src/agenith/memberships/domain/capability_matrix.py` (004, following 006's precedent) with Board/Task capabilities (`board:create`, `board:edit`, `task:create`, `task:edit`, `task:move`, `task:comment`) mapped onto existing Project roles — additive only.
+- [X] T012 Implement `apps/api/src/agenith/boards/infrastructure/repository.py` — Board/Column CRUD, `count_tasks_in_column(column_id)` (depends on T004).
+- [X] T013 Implement `apps/api/src/agenith/tasks/infrastructure/repository.py` — CRUD for all Task-related models, `move_task_with_optimistic_lock(task_id, expected_position, expected_column_id, new_column_id, new_position)` implementing FR-008/FR-009's atomic check-and-move (depends on T005, T007).
 
 ### Foundational tests
 
-- [ ] T014 [P] Unit tests for `ordering.py` in `apps/api/tests/tasks/test_ordering.py` — rank-between produces correctly-sortable values across repeated insertions.
-- [ ] T015 [P] Unit tests for `dependency_graph.py` in `apps/api/tests/tasks/test_dependency_graph.py` — direct 2-node cycles rejected, longer N-node cycles rejected (FR-012's any-length requirement), non-cyclic graphs accepted.
-- [ ] T016 [P] Unit tests for capability matrix extension in `apps/api/tests/boards/test_capabilities.py` and `apps/api/tests/tasks/test_capabilities.py`.
-- [ ] T017 Migration test in `apps/api/tests/test_migrations.py` (extends 002-006's pattern) asserting all Board/Task tables exist with correct constraints, downgrade cleanly reverses (depends on T006).
+- [X] T014 [P] Unit tests for `ordering.py` in `apps/api/tests/tasks/test_ordering.py` — rank-between produces correctly-sortable values across repeated insertions.
+- [X] T015 [P] Unit tests for `dependency_graph.py` in `apps/api/tests/tasks/test_dependency_graph.py` — direct 2-node cycles rejected, longer N-node cycles rejected (FR-012's any-length requirement), non-cyclic graphs accepted.
+- [X] T016 [P] Unit tests for capability matrix extension in `apps/api/tests/boards/test_capabilities.py` and `apps/api/tests/tasks/test_capabilities.py`.
+- [X] T017 Migration test in `apps/api/tests/test_migrations.py` (extends 002-006's pattern) asserting all Board/Task tables exist with correct constraints, downgrade cleanly reverses (depends on T006).
 
 **Checkpoint**: Foundation ready — ordering, cycle detection, and capability extension testable in
 isolation, user story implementation can begin.
@@ -73,17 +73,17 @@ isolation, user story implementation can begin.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T018 [P] [US1] Integration test: create Board → 201, 5 default columns in order — `apps/api/tests/boards/test_create_board.py`.
-- [ ] T019 [P] [US1] Integration test: rename/reorder columns, set WIP limit → 200, persisted — `apps/api/tests/boards/test_manage_columns.py`.
-- [ ] T020 [P] [US1] Integration test: two Boards in the same Project are independent — a Task query on Board A never returns Board B's Tasks (SC-001) — `apps/api/tests/boards/test_multi_board_isolation.py`.
-- [ ] T021 [P] [US1] Integration test (negative path): delete a Column containing Tasks → 409 `column_has_tasks` with count — `apps/api/tests/boards/test_manage_columns.py`.
-- [ ] T022 [P] [US1] Integration test (negative path — tenant isolation): non-member attempts Board create → 404 — `apps/api/tests/boards/test_tenant_isolation.py`.
+- [X] T018 [P] [US1] Integration test: create Board → 201, 5 default columns in order — `apps/api/tests/boards/test_create_board.py`.
+- [X] T019 [P] [US1] Integration test: rename/reorder columns, set WIP limit → 200, persisted — `apps/api/tests/boards/test_manage_columns.py`.
+- [X] T020 [P] [US1] Integration test: two Boards in the same Project are independent — a Task query on Board A never returns Board B's Tasks (SC-001) — `apps/api/tests/boards/test_multi_board_isolation.py`.
+- [X] T021 [P] [US1] Integration test (negative path): delete a Column containing Tasks → 409 `column_has_tasks` with count — `apps/api/tests/boards/test_manage_columns.py`.
+- [X] T022 [P] [US1] Integration test (negative path — tenant isolation): non-member attempts Board create → 404 — `apps/api/tests/boards/test_tenant_isolation.py`.
 
 ### Implementation for User Story 1
 
-- [ ] T023 [US1] Implement `apps/api/src/agenith/boards/application/create_board.py` — validates `board:create` capability, creates Board + 5 default Columns transactionally (depends on T011, T012).
-- [ ] T024 [US1] Implement `apps/api/src/agenith/boards/application/manage_columns.py` — rename/reorder/WIP-limit update, delete with `count_tasks_in_column` block (T012) (depends on T011, T012).
-- [ ] T025 [US1] Add `POST /projects/{project_id}/boards`, `GET /projects/{project_id}/boards`, `PATCH /boards/{id}/columns`, `DELETE /boards/{id}/columns/{column_id}` routes per contracts/boards-tasks-api.md, wired to T023/T024 (depends on T023, T024).
+- [X] T023 [US1] Implement `apps/api/src/agenith/boards/application/create_board.py` — validates `board:create` capability, creates Board + 5 default Columns transactionally (depends on T011, T012).
+- [X] T024 [US1] Implement `apps/api/src/agenith/boards/application/manage_columns.py` — rename/reorder/WIP-limit update, delete with `count_tasks_in_column` block (T012) (depends on T011, T012).
+- [X] T025 [US1] Add `POST /projects/{project_id}/boards`, `GET /projects/{project_id}/boards`, `PATCH /boards/{id}/columns`, `DELETE /boards/{id}/columns/{column_id}` routes per contracts/boards-tasks-api.md, wired to T023/T024 (depends on T023, T024).
 
 **Checkpoint**: User Story 1 independently functional — Board/column management complete and tested.
 
@@ -97,17 +97,17 @@ isolation, user story implementation can begin.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T026 [P] [US2] Integration test: create Task → 201, DRAFT column placement, reporter/timestamps recorded — `apps/api/tests/tasks/test_create_task.py`.
-- [ ] T027 [P] [US2] Integration test: edit title/description/priority/assignees/due_date/labels → 200, persisted — `apps/api/tests/tasks/test_update_task.py`.
-- [ ] T028 [P] [US2] Integration test (negative path): empty/over-max title → 422 — `apps/api/tests/tasks/test_create_task.py`.
-- [ ] T029 [P] [US2] Integration test: assignee's Project membership revoked (004) → Task retains historical assignee attribution, revoked user cannot act on it — `apps/api/tests/tasks/test_revoked_assignee_retention.py`.
-- [ ] T030 [P] [US2] Integration test (negative path — human reporter, SC-005): no code path exists to create a Task without an authenticated reporter — `apps/api/tests/tasks/test_create_task.py`.
+- [X] T026 [P] [US2] Integration test: create Task → 201, DRAFT column placement, reporter/timestamps recorded — `apps/api/tests/tasks/test_create_task.py`.
+- [X] T027 [P] [US2] Integration test: edit title/description/priority/assignees/due_date/labels → 200, persisted — `apps/api/tests/tasks/test_update_task.py`.
+- [X] T028 [P] [US2] Integration test (negative path): empty/over-max title → 422 — `apps/api/tests/tasks/test_create_task.py`.
+- [X] T029 [P] [US2] Integration test: assignee's Project membership revoked (004) → Task retains historical assignee attribution, revoked user cannot act on it — `apps/api/tests/tasks/test_revoked_assignee_retention.py`.
+- [X] T030 [P] [US2] Integration test (negative path — human reporter, SC-005): no code path exists to create a Task without an authenticated reporter — `apps/api/tests/tasks/test_create_task.py`.
 
 ### Implementation for User Story 2
 
-- [ ] T031 [US2] Implement `apps/api/src/agenith/tasks/application/create_task.py` — validates `task:create` capability, validates title, creates Task with `reporter_id` = caller, assigns initial position via `ordering.py` (T007) (depends on T007, T011, T013).
-- [ ] T032 [US2] Implement `apps/api/src/agenith/tasks/application/update_task.py` — validates `task:edit` capability, updates attributes and `TaskAssignee` rows (depends on T011, T013).
-- [ ] T033 [US2] Add `POST /boards/{id}/tasks`, `GET /tasks/{id}`, `PATCH /tasks/{id}` routes per contracts/boards-tasks-api.md, wired to T031/T032 (depends on T031, T032).
+- [X] T031 [US2] Implement `apps/api/src/agenith/tasks/application/create_task.py` — validates `task:create` capability, validates title, creates Task with `reporter_id` = caller, assigns initial position via `ordering.py` (T007) (depends on T007, T011, T013).
+- [X] T032 [US2] Implement `apps/api/src/agenith/tasks/application/update_task.py` — validates `task:edit` capability, updates attributes and `TaskAssignee` rows (depends on T011, T013).
+- [X] T033 [US2] Add `POST /boards/{id}/tasks`, `GET /tasks/{id}`, `PATCH /tasks/{id}` routes per contracts/boards-tasks-api.md, wired to T031/T032 (depends on T031, T032).
 
 **Checkpoint**: User Stories 1 AND 2 independently functional.
 
@@ -122,16 +122,16 @@ resolve deterministically without data loss.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T034 [P] [US3] Integration test: move Task to a different column → 200, position updated — `apps/api/tests/tasks/test_move_task.py`.
-- [ ] T035 [P] [US3] Integration test: reorder Tasks within a column → new relative order persisted and correctly sorted (SC-002) — `apps/api/tests/tasks/test_move_task.py`.
-- [ ] T036 [P] [US3] Integration test (negative path — WIP limit, FR-008 atomicity): move into an at-capacity column → 409 `wip_limit_exceeded`; two simultaneous moves into a limit-1 column — exactly one succeeds — `apps/api/tests/tasks/test_wip_limit.py`.
-- [ ] T037 [P] [US3] Integration test (negative path — concurrency, FR-009/SC-003): two simultaneous conflicting move requests on the same Task — one succeeds, the other is rejected as stale (not silently overwritten or merged) — `apps/api/tests/tasks/test_concurrent_moves.py`.
-- [ ] T038 [P] [US3] Integration test: lowering a column's WIP limit below its current Task count does not force any correction on existing Tasks — `apps/api/tests/tasks/test_wip_limit.py`.
+- [X] T034 [P] [US3] Integration test: move Task to a different column → 200, position updated — `apps/api/tests/tasks/test_move_task.py`.
+- [X] T035 [P] [US3] Integration test: reorder Tasks within a column → new relative order persisted and correctly sorted (SC-002) — `apps/api/tests/tasks/test_move_task.py`.
+- [X] T036 [P] [US3] Integration test (negative path — WIP limit, FR-008 atomicity): move into an at-capacity column → 409 `wip_limit_exceeded`; two simultaneous moves into a limit-1 column — exactly one succeeds — `apps/api/tests/tasks/test_wip_limit.py`.
+- [X] T037 [P] [US3] Integration test (negative path — concurrency, FR-009/SC-003): two simultaneous conflicting move requests on the same Task — one succeeds, the other is rejected as stale (not silently overwritten or merged) — `apps/api/tests/tasks/test_concurrent_moves.py`.
+- [X] T038 [P] [US3] Integration test: lowering a column's WIP limit below its current Task count does not force any correction on existing Tasks — `apps/api/tests/tasks/test_wip_limit.py`.
 
 ### Implementation for User Story 3
 
-- [ ] T039 [US3] Implement `apps/api/src/agenith/tasks/application/move_task.py` — validates `task:move` capability, atomically checks WIP limit + moves via `move_task_with_optimistic_lock` (T013), raising `WipLimitExceeded`/`StalePosition` on failure (depends on T007, T011, T013).
-- [ ] T040 [US3] Add `POST /tasks/{id}/move` route per contracts/boards-tasks-api.md, wired to T039 (depends on T039).
+- [X] T039 [US3] Implement `apps/api/src/agenith/tasks/application/move_task.py` — validates `task:move` capability, atomically checks WIP limit + moves via `move_task_with_optimistic_lock` (T013), raising `WipLimitExceeded`/`StalePosition` on failure (depends on T007, T011, T013).
+- [X] T040 [US3] Add `POST /tasks/{id}/move` route per contracts/boards-tasks-api.md, wired to T039 (depends on T039).
 
 **Checkpoint**: User Stories 1, 2 AND 3 independently functional — MVP reached (Board/Task/movement
 core complete and tested).
@@ -148,20 +148,20 @@ shows all chronologically.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T041 [P] [US4] Integration test: add/complete checklist item → 200/201, persisted — `apps/api/tests/tasks/test_checklist.py`.
-- [ ] T042 [P] [US4] Integration test: add/edit/delete comment (flat, author-only edit/delete) — `apps/api/tests/tasks/test_comments.py`.
-- [ ] T043 [P] [US4] Integration test: declare a valid dependency → 201, visible on both Tasks — `apps/api/tests/tasks/test_dependencies.py`.
-- [ ] T044 [P] [US4] Integration test (negative path — cycle): declare a dependency that would create a direct or N-node cycle → 409 `dependency_cycle` — `apps/api/tests/tasks/test_dependencies.py`.
-- [ ] T045 [P] [US4] Integration test: activity history merges moves, checklist changes, comments, and dependencies into one chronological timeline — `apps/api/tests/tasks/test_activity_history.py`.
-- [ ] T046 [P] [US4] Integration test (negative path — tenant isolation): non-member → 404 on checklist/comment/dependency/history access — `apps/api/tests/tasks/test_tenant_isolation.py`.
+- [X] T041 [P] [US4] Integration test: add/complete checklist item → 200/201, persisted — `apps/api/tests/tasks/test_checklist.py`.
+- [X] T042 [P] [US4] Integration test: add/edit/delete comment (flat, author-only edit/delete) — `apps/api/tests/tasks/test_comments.py`.
+- [X] T043 [P] [US4] Integration test: declare a valid dependency → 201, visible on both Tasks — `apps/api/tests/tasks/test_dependencies.py`.
+- [X] T044 [P] [US4] Integration test (negative path — cycle): declare a dependency that would create a direct or N-node cycle → 409 `dependency_cycle` — `apps/api/tests/tasks/test_dependencies.py`.
+- [X] T045 [P] [US4] Integration test: activity history merges moves, checklist changes, comments, and dependencies into one chronological timeline — `apps/api/tests/tasks/test_activity_history.py`.
+- [X] T046 [P] [US4] Integration test (negative path — tenant isolation): non-member → 404 on checklist/comment/dependency/history access — `apps/api/tests/tasks/test_tenant_isolation.py`.
 
 ### Implementation for User Story 4
 
-- [ ] T047 [US4] Implement `apps/api/src/agenith/tasks/application/manage_checklist.py` — add/edit/complete checklist items via `ordering.py` (T007) (depends on T007, T011, T013).
-- [ ] T048 [US4] Implement `apps/api/src/agenith/tasks/application/add_comment.py`, `edit_comment.py`, `delete_comment.py` — mirrors 006's `IdeaComment` application pattern (depends on T011, T013).
-- [ ] T049 [US4] Implement `apps/api/src/agenith/tasks/application/declare_dependency.py` — validates `dependency_graph.py` (T010) before creating a `TaskDependency` row (depends on T010, T011, T013).
-- [ ] T050 [US4] Implement `apps/api/src/agenith/tasks/application/get_activity_history.py` — merges moves/checklist/comments/dependencies sorted by timestamp, mirrors 006's `get_activity_history.py` pattern (depends on T013).
-- [ ] T051 [US4] Add `POST /tasks/{id}/checklist`, `PATCH .../checklist/{item_id}`, comment routes, `POST /tasks/{id}/dependencies`, `GET /tasks/{id}/activity` routes per contracts/boards-tasks-api.md, wired to T047-T050 (depends on T047, T048, T049, T050).
+- [X] T047 [US4] Implement `apps/api/src/agenith/tasks/application/manage_checklist.py` — add/edit/complete checklist items via `ordering.py` (T007) (depends on T007, T011, T013).
+- [X] T048 [US4] Implement `apps/api/src/agenith/tasks/application/add_comment.py`, `edit_comment.py`, `delete_comment.py` — mirrors 006's `IdeaComment` application pattern (depends on T011, T013).
+- [X] T049 [US4] Implement `apps/api/src/agenith/tasks/application/declare_dependency.py` — validates `dependency_graph.py` (T010) before creating a `TaskDependency` row (depends on T010, T011, T013).
+- [X] T050 [US4] Implement `apps/api/src/agenith/tasks/application/get_activity_history.py` — merges moves/checklist/comments/dependencies sorted by timestamp, mirrors 006's `get_activity_history.py` pattern (depends on T013).
+- [X] T051 [US4] Add `POST /tasks/{id}/checklist`, `PATCH .../checklist/{item_id}`, comment routes, `POST /tasks/{id}/dependencies`, `GET /tasks/{id}/activity` routes per contracts/boards-tasks-api.md, wired to T047-T050 (depends on T047, T048, T049, T050).
 
 **Checkpoint**: User Stories 1–4 independently functional — full collaboration layer complete.
 
@@ -176,12 +176,12 @@ attempt rejected.
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T052 [P] [US5] Integration test: create Task with `idea_id` referencing a same-Project Idea → 201, link visible — `apps/api/tests/tasks/test_idea_link.py`.
-- [ ] T053 [P] [US5] Integration test (negative path): `idea_id` referencing an Idea in a different Project → 409 `cross_project_idea_link` — `apps/api/tests/tasks/test_idea_link.py`.
+- [X] T052 [P] [US5] Integration test: create Task with `idea_id` referencing a same-Project Idea → 201, link visible — `apps/api/tests/tasks/test_idea_link.py`.
+- [X] T053 [P] [US5] Integration test (negative path): `idea_id` referencing an Idea in a different Project → 409 `cross_project_idea_link` — `apps/api/tests/tasks/test_idea_link.py`.
 
 ### Implementation for User Story 5
 
-- [ ] T054 [US5] Extend `create_task.py` (T031) to accept and validate `idea_id` (same-`project_id` check, research.md Decision 2) (depends on T031).
+- [X] T054 [US5] Extend `create_task.py` (T031) to accept and validate `idea_id` (same-`project_id` check, research.md Decision 2) (depends on T031).
 
 **Checkpoint**: All 5 user stories independently functional — full Boards & Tasks feature complete.
 
@@ -191,9 +191,9 @@ attempt rejected.
 
 **Purpose**: Improvements that affect multiple user stories.
 
-- [ ] T055 Run `ruff check` and `mypy` across the `boards`/`tasks` modules, fix findings.
+- [X] T055 Run `ruff check` and `mypy` across the `boards`/`tasks` modules, fix findings.
 - [ ] T056 Run quickstart.md validation end-to-end against `make dev-up` (all 5 scenario groups).
-- [ ] T057 [P] Schema test: `TaskAttachmentRef`/`TaskGithubRef`/`TaskSpecRef` tables exist with only `id`/`task_id`/`created_at`, zero rows written by this feature's own code (SC-006 structural review) — `apps/api/tests/tasks/test_structural_refs_schema.py`.
+- [X] T057 [P] Schema test: `TaskAttachmentRef`/`TaskGithubRef`/`TaskSpecRef` tables exist with only `id`/`task_id`/`created_at`, zero rows written by this feature's own code (SC-006 structural review) — `apps/api/tests/tasks/test_structural_refs_schema.py`.
 
 ---
 

@@ -24,9 +24,9 @@ New Expo app at `apps/mobile/` (currently only `.gitkeep`). Tests in `apps/mobil
 
 **Purpose**: Actual Expo project scaffolding — this feature's first real code in `apps/mobile/`.
 
-- [ ] T001 Initialize the Expo + Expo Router project structure in `apps/mobile/` (`package.json`, `app.json`/`app.config.ts`, base `app/_layout.tsx`), removing the placeholder `.gitkeep` (research.md Decision 1, per `docs/architecture/MOBILE.md`'s pre-committed stack).
-- [ ] T002 [P] Add `expo-secure-store` dependency (research.md Decision 2).
-- [ ] T003 [P] Create `apps/mobile/__tests__/` scaffold with the project's chosen test runner configuration (React Native Testing Library or Expo's recommended setup).
+- [x] T001 Initialize the Expo + Expo Router project structure in `apps/mobile/` (`package.json`, `app.json`/`app.config.ts`, base `app/_layout.tsx`), removing the placeholder `.gitkeep` (research.md Decision 1, per `docs/architecture/MOBILE.md`'s pre-committed stack).
+- [x] T002 [P] Add `expo-secure-store` dependency (research.md Decision 2).
+- [x] T003 [P] Create `apps/mobile/__tests__/` scaffold with the project's chosen test runner configuration (React Native Testing Library or Expo's recommended setup).
 
 **Checkpoint**: Expo project boots (blank screen acceptable at this point).
 
@@ -39,16 +39,16 @@ on.
 
 **⚠️ CRITICAL**: Blocks all of Phase 3–6.
 
-- [ ] T004 Implement `apps/mobile/src/auth/secureStore.ts` — thin wrapper around `expo-secure-store`, the ONLY token read/write path in the app (FR-002, research.md Decision 2).
-- [ ] T005 Implement `apps/mobile/src/api/client.ts` — the shared API client calling 002/003's existing endpoints (contracts/mobile-consumed-api.md), attaching the token from T004, handling 401 responses uniformly (feeds FR-004's redirect logic).
-- [ ] T006 [P] Implement `apps/mobile/src/i18n/` — reuses 005's translation-key structure/messages (FR-008), with device-system-locale fallback for pre-auth screens (FR-010).
-- [ ] T007 [P] Implement `apps/mobile/src/theme/` — reuses 005's theme token structure (FR-009), with OS-level theme-change listening for "system" preference (Edge Cases).
+- [x] T004 Implement `apps/mobile/src/auth/secureStore.ts` — thin wrapper around `expo-secure-store`, the ONLY token read/write path in the app (FR-002, research.md Decision 2).
+- [x] T005 Implement `apps/mobile/src/api/client.ts` — the shared API client calling 002/003's existing endpoints (contracts/mobile-consumed-api.md), attaching the token from T004, handling 401 responses uniformly (feeds FR-004's redirect logic).
+- [x] T006 [P] Implement `apps/mobile/src/i18n/` — reuses 005's translation-key structure/messages (FR-008), with device-system-locale fallback for pre-auth screens (FR-010).
+- [x] T007 [P] Implement `apps/mobile/src/theme/` — reuses 005's theme token structure (FR-009), with OS-level theme-change listening for "system" preference (Edge Cases).
 
 ### Foundational tests
 
-- [ ] T008 [P] Test confirming `secureStore.ts` is the only module importing/calling `expo-secure-store` or any storage API for the token — no `AsyncStorage` fallback path exists anywhere in `src/auth/` (FR-002, SC-002, CHK001) — `apps/mobile/__tests__/auth/secureStore.test.ts`.
-- [ ] T009 [P] Test confirming `client.ts` calls only endpoints matching 002/003's documented contracts — no mobile-specific endpoint path (FR-001, FR-013, SC-001) — `apps/mobile/__tests__/api/client.test.ts`.
-- [ ] T010 [P] Test confirming i18n/theme modules import from a structure matching 005's key naming, not a parallel translation set (FR-008, FR-009) — `apps/mobile/__tests__/i18n/theme.test.ts`.
+- [x] T008 [P] Test confirming `secureStore.ts` is the only module importing/calling `expo-secure-store` or any storage API for the token — no `AsyncStorage` fallback path exists anywhere in `src/auth/` (FR-002, SC-002, CHK001) — `apps/mobile/__tests__/auth/secureStore.test.ts`.
+- [x] T009 [P] Test confirming `client.ts` calls only endpoints matching 002/003's documented contracts — no mobile-specific endpoint path (FR-001, FR-013, SC-001) — `apps/mobile/__tests__/api/client.test.ts`.
+- [x] T010 [P] Test confirming i18n/theme modules import from a structure matching 005's key naming, not a parallel translation set (FR-008, FR-009) — `apps/mobile/__tests__/i18n/theme.test.ts`.
 
 **Checkpoint**: Foundation ready — token storage, API client, i18n, and theme testable in
 isolation, user story implementation can begin.
@@ -65,16 +65,16 @@ simulate expired token, confirm redirect.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T011 [P] [US1] Test: sign in with valid credentials → navigates to main app, token persisted via T004 (FR-001) — `apps/mobile/__tests__/auth/signIn.test.ts`.
-- [ ] T012 [P] [US1] Test: sign out → token cleared, server session invalidated via 002's existing logout call (FR-003) — `apps/mobile/__tests__/auth/signOut.test.ts`.
-- [ ] T013 [P] [US1] Test: mocked 401 response on any API call → redirect to sign-in, stored token cleared (FR-004, CHK005) — `apps/mobile/__tests__/auth/authFailure.test.ts`.
-- [ ] T014 [P] [US1] Test: invalid credentials → generic error, no email-existence distinction (User Story 1 scenario 4) — `apps/mobile/__tests__/auth/signIn.test.ts`.
+- [x] T011 [P] [US1] Test: sign in with valid credentials → navigates to main app, token persisted via T004 (FR-001) — `apps/mobile/__tests__/auth/signIn.test.ts`.
+- [x] T012 [P] [US1] Test: sign out → token cleared, server session invalidated via 002's existing logout call (FR-003) — `apps/mobile/__tests__/auth/signOut.test.ts`.
+- [x] T013 [P] [US1] Test: mocked 401 response on any API call → redirect to sign-in, stored token cleared (FR-004, CHK005) — `apps/mobile/__tests__/auth/authFailure.test.ts`.
+- [x] T014 [P] [US1] Test: invalid credentials → generic error, no email-existence distinction (User Story 1 scenario 4) — `apps/mobile/__tests__/auth/signIn.test.ts`.
 
 ### Implementation for User Story 1
 
-- [ ] T015 [US1] Implement `apps/mobile/app/(auth)/sign-in.tsx` (depends on T005, T006, T007).
-- [ ] T016 [US1] Implement sign-out action wired to T004/T005 (depends on T004, T005).
-- [ ] T017 [US1] Implement auth-state routing logic in `apps/mobile/app/_layout.tsx` — redirects based on T004's stored-token presence and T005's 401 detection (depends on T004, T005).
+- [x] T015 [US1] Implement `apps/mobile/app/(auth)/sign-in.tsx` (depends on T005, T006, T007).
+- [x] T016 [US1] Implement sign-out action wired to T004/T005 (depends on T004, T005).
+- [x] T017 [US1] Implement auth-state routing logic in `apps/mobile/app/_layout.tsx` — redirects based on T004's stored-token presence and T005's 401 detection (depends on T004, T005).
 
 **Checkpoint**: Authentication independently functional and testable.
 
@@ -89,16 +89,16 @@ membership exactly; test zero-Organization empty state.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T018 [P] [US2] Test: multi-Organization/Workspace/Project fixture → navigation shows exactly the user's memberships (FR-005, SC-003, CHK004) — `apps/mobile/__tests__/navigation/tenancy.test.ts`.
-- [ ] T019 [P] [US2] Test: opening a Project reaches a minimal overview screen (FR-006) — `apps/mobile/__tests__/navigation/projectOverview.test.ts`.
-- [ ] T020 [P] [US2] Test: zero-Organization account → defined empty state, not blank (FR-007) — `apps/mobile/__tests__/navigation/emptyState.test.ts`.
+- [x] T018 [P] [US2] Test: multi-Organization/Workspace/Project fixture → navigation shows exactly the user's memberships (FR-005, SC-003, CHK004) — `apps/mobile/__tests__/navigation/tenancy.test.ts`.
+- [x] T019 [P] [US2] Test: opening a Project reaches a minimal overview screen (FR-006) — `apps/mobile/__tests__/navigation/projectOverview.test.ts`.
+- [x] T020 [P] [US2] Test: zero-Organization account → defined empty state, not blank (FR-007) — `apps/mobile/__tests__/navigation/emptyState.test.ts`.
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Implement `apps/mobile/app/(tabs)/organizations/index.tsx` (depends on T005).
-- [ ] T022 [US2] Implement `apps/mobile/app/(tabs)/organizations/[orgId]/workspaces/index.tsx` and the Projects-within-Workspace equivalent (depends on T005).
-- [ ] T023 [US2] Implement `apps/mobile/app/(tabs)/.../projects/[projectId]/index.tsx` — minimal overview (depends on T005).
-- [ ] T024 [US2] Implement the zero-Organization empty state component (depends on T021).
+- [x] T021 [US2] Implement `apps/mobile/app/(tabs)/organizations/index.tsx` (depends on T005).
+- [x] T022 [US2] Implement `apps/mobile/app/(tabs)/organizations/[orgId]/workspaces/index.tsx` and the Projects-within-Workspace equivalent (depends on T005).
+- [x] T023 [US2] Implement `apps/mobile/app/(tabs)/.../projects/[projectId]/index.tsx` — minimal overview (depends on T005).
+- [x] T024 [US2] Implement the zero-Organization empty state component (depends on T021).
 
 **Checkpoint**: Navigation independently functional and testable, layered on Phase 3's auth
 foundation.
@@ -114,14 +114,14 @@ fallback to device settings.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T025 [P] [US3] Test: pt-BR account preference → UI text renders in pt-BR (FR-008, SC-005) — `apps/mobile/__tests__/i18n/rendering.test.ts`.
-- [ ] T026 [P] [US3] Test: dark theme account preference → dark theme rendered; light/system also verified (FR-009, SC-005) — `apps/mobile/__tests__/theme/rendering.test.ts`.
-- [ ] T027 [P] [US3] Test: pre-auth sign-in screen falls back to device system language/theme (FR-010) — `apps/mobile/__tests__/i18n/preAuthFallback.test.ts`.
-- [ ] T028 [P] [US3] Test: OS theme change while app running (system-preference account) reflects without restart (Edge Cases) — `apps/mobile/__tests__/theme/systemChange.test.ts`.
+- [x] T025 [P] [US3] Test: pt-BR account preference → UI text renders in pt-BR (FR-008, SC-005) — `apps/mobile/__tests__/i18n/rendering.test.ts`.
+- [x] T026 [P] [US3] Test: dark theme account preference → dark theme rendered; light/system also verified (FR-009, SC-005) — `apps/mobile/__tests__/theme/rendering.test.ts`.
+- [x] T027 [P] [US3] Test: pre-auth sign-in screen falls back to device system language/theme (FR-010) — `apps/mobile/__tests__/i18n/preAuthFallback.test.ts`.
+- [x] T028 [P] [US3] Test: OS theme change while app running (system-preference account) reflects without restart (Edge Cases) — `apps/mobile/__tests__/theme/systemChange.test.ts`.
 
 ### Implementation for User Story 3
 
-- [ ] T029 [US3] Wire T006/T007's i18n/theme modules to load the account's server-side preference on app load, falling back to device settings pre-auth (depends on T006, T007, T005).
+- [x] T029 [US3] Wire T006/T007's i18n/theme modules to load the account's server-side preference on app load, falling back to device settings pre-auth (depends on T006, T007, T005).
 
 **Checkpoint**: Language/theme parity independently verified.
 
@@ -136,14 +136,14 @@ working retry.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T030 [P] [US4] Test: simulated offline → clear connectivity-error indicator, not crash/silent failure (FR-011, SC-004) — `apps/mobile/__tests__/errors/offline.test.ts`.
-- [ ] T031 [P] [US4] Test: mocked 5xx → distinguishable "unexpected error" state; mocked 404 → distinguishable "no access" state (FR-011) — `apps/mobile/__tests__/errors/apiErrors.test.ts`.
-- [ ] T032 [P] [US4] Test: retry after transient error succeeds without app restart (FR-012) — `apps/mobile/__tests__/errors/retry.test.ts`.
+- [x] T030 [P] [US4] Test: simulated offline → clear connectivity-error indicator, not crash/silent failure (FR-011, SC-004) — `apps/mobile/__tests__/errors/offline.test.ts`.
+- [x] T031 [P] [US4] Test: mocked 5xx → distinguishable "unexpected error" state; mocked 404 → distinguishable "no access" state (FR-011) — `apps/mobile/__tests__/errors/apiErrors.test.ts`.
+- [x] T032 [P] [US4] Test: retry after transient error succeeds without app restart (FR-012) — `apps/mobile/__tests__/errors/retry.test.ts`.
 
 ### Implementation for User Story 4
 
-- [ ] T033 [US4] Implement `apps/mobile/src/api/errorHandling.ts` — classifies connectivity/4xx/5xx into distinguishable states, exposes a retry mechanism (depends on T005).
-- [ ] T034 [US4] Wire T033 into navigation/data-fetching screens from Phase 4 (depends on T033, T021-T023).
+- [x] T033 [US4] Implement `apps/mobile/src/api/errorHandling.ts` — classifies connectivity/4xx/5xx into distinguishable states, exposes a retry mechanism (depends on T005).
+- [x] T034 [US4] Wire T033 into navigation/data-fetching screens from Phase 4 (depends on T033, T021-T023).
 
 **Checkpoint**: Error/offline handling independently functional and testable.
 
@@ -152,7 +152,7 @@ working retry.
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [ ] T035 Full quickstart.md validation run (all 4 scenarios) against a local/simulated device.
-- [ ] T036 [P] Documentation review: confirm `contracts/mobile-consumed-api.md` matches the final set of endpoints actually called.
+- [x] T036 [P] Documentation review: confirm `contracts/mobile-consumed-api.md` matches the final set of endpoints actually called.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.
 

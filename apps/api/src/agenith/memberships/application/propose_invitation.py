@@ -4,6 +4,8 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session as DbSession
 
+from agenith.config import Settings
+from agenith.identity.infrastructure.repository import UserRepository
 from agenith.memberships.application.record_audit_event import record_audit_event
 from agenith.memberships.domain.entities import (
     AuthorizationAuditEventType,
@@ -11,6 +13,7 @@ from agenith.memberships.domain.entities import (
 )
 from agenith.memberships.domain.errors import AlreadyMember, InvitationAlreadyPending
 from agenith.memberships.infrastructure.repository import MembershipRepository
+from agenith.notifications.application.create_notification import create_notification
 
 INVITATION_EXPIRY_DAYS = 7
 
@@ -21,6 +24,7 @@ def propose_invitation(
     project_id: uuid.UUID,
     invitee_user_id: uuid.UUID,
     suggested_role: ProjectRole,
+    settings: Settings,
 ) -> uuid.UUID:
     """Propose inviting a user to a project.
 
@@ -76,5 +80,31 @@ def propose_invitation(
             "suggested_role": suggested_role.value,
         },
     )
+
+    # Notify every PROJECT_MANAGER eligible to approve this invitation (017 T021) — 004's own
+    # invitation-approval flow is a dedicated PM-decides mechanism, distinct from 013's generic
+    # approval engine (which this invitation flow does not go through).
+    user_repo = UserRepository(db)
+    inviter = user_repo.get_by_id(actor_user_id)
+    invitee = user_repo.get_by_id(invitee_user_id)
+    approvers = [
+        m for m in membership_repo.list_project_members(project_id) if m.role == ProjectRole.PROJECT_MANAGER
+    ]
+    for approver in approvers:
+        create_notification(
+            db,
+            settings,
+            recipient_user_id=approver.user_id,
+            event_type="invitation_pending_approval",
+            content_snapshot={
+                "invitation_id": str(invitation_id), "project_id": str(project_id),
+                "invitee_user_id": str(invitee_user_id),
+            },
+            dedup_key=f"{invitation_id}:{approver.user_id}",
+            template_context={
+                "inviter_name": inviter.email if inviter else "",
+                "invitee_email": invitee.email if invitee else "",
+            },
+        )
 
     return invitation_id

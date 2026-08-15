@@ -1,0 +1,59 @@
+{
+  "title": "Agenith Infrastructure",
+  "uid": "agenith-infra",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Postgres active connections",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "pg_stat_activity_count", "legendFormat": "connections" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Postgres up",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 4, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "pg_up", "legendFormat": "postgres" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Redis connected clients",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "redis_connected_clients", "legendFormat": "clients" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Redis up",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 4, "x": 20, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "redis_up", "legendFormat": "redis" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "RustFS — see the storage console",
+      "type": "text",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 8 },
+      "options": {
+        "mode": "markdown",
+        "content": "RustFS has no Prometheus exporter in this profile (no standard one exists yet) — monitor it via its own console at http://localhost:9001, or via `GET /health/ready`'s `storage` check."
+      }
+    }
+  ]
+}

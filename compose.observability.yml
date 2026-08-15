@@ -1,0 +1,87 @@
+name: agenith
+# Optional `observability` Compose profile (feature 021, research.md Decision 4). Composed
+# alongside the base compose.yml:
+#   docker compose -f compose.yml -f compose.observability.yml --profile observability up
+# Agenith's core services (api/worker/web + their base dependencies) never depend on anything
+# defined here — this file is purely additive (FR-006/FR-011).
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    profiles: ["observability"]
+    volumes:
+      - ./infra/observability/otel-collector-config.yml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on: [loki, tempo]
+    networks: [agenith]
+
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: ["observability"]
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks: [agenith]
+
+  grafana:
+    image: grafana/grafana:latest
+    profiles: ["observability"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus, loki, tempo]
+    networks: [agenith]
+
+  loki:
+    image: grafana/loki:latest
+    profiles: ["observability"]
+    volumes:
+      - loki_data:/loki
+    ports:
+      - "3100:3100"
+    networks: [agenith]
+
+  tempo:
+    image: grafana/tempo:latest
+    profiles: ["observability"]
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./infra/observability/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    ports:
+      - "3200:3200"
+    networks: [agenith]
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    profiles: ["observability"]
+    environment:
+      DATA_SOURCE_URI: "postgres:5432/${POSTGRES_DB:-agenith}?sslmode=disable"
+      DATA_SOURCE_USER: ${POSTGRES_USER:-agenith}
+      DATA_SOURCE_PASS: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    networks: [agenith]
+
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    profiles: ["observability"]
+    environment:
+      REDIS_ADDR: "redis:6379"
+    networks: [agenith]
+
+networks:
+  agenith:
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  loki_data:
+  tempo_data:

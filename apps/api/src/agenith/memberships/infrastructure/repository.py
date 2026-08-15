@@ -459,6 +459,35 @@ class MembershipRepository:
         )
         return [self._audit_event_model_to_entity_required(model) for model in models]
 
+    # Bulk membership listing (feature 013, read-only, additive — approver-eligibility resolution)
+
+    def list_project_members(self, project_id: uuid.UUID) -> list[ProjectMembership]:
+        """List all ProjectMemberships for a Project (feature 013's eligible-approver resolution)."""
+        models = (
+            self.db.query(ProjectMembershipModel)
+            .filter(ProjectMembershipModel.project_id == project_id)
+            .all()
+        )
+        return [self._project_model_to_entity_required(model) for model in models]
+
+    def list_workspace_members(self, workspace_id: uuid.UUID) -> list[WorkspaceMembership]:
+        """List all WorkspaceMemberships for a Workspace (feature 013's escalation tier)."""
+        models = (
+            self.db.query(WorkspaceMembershipModel)
+            .filter(WorkspaceMembershipModel.workspace_id == workspace_id)
+            .all()
+        )
+        return [self._workspace_model_to_entity_required(model) for model in models]
+
+    def list_organization_members(self, organization_id: uuid.UUID) -> list[OrganizationMembership]:
+        """List all OrganizationMemberships for an Organization (feature 013's escalation tier)."""
+        models = (
+            self.db.query(OrganizationMembershipModel)
+            .filter(OrganizationMembershipModel.organization_id == organization_id)
+            .all()
+        )
+        return [self._org_model_to_entity_required(model) for model in models]
+
     # Entity converters
 
     @staticmethod

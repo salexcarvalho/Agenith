@@ -8,7 +8,12 @@ Organization-membership boundary (FR-016); once membership is established, a rol
 action returns 403 (not 404), since the Organization's/provider's existence is already legitimately
 known to the requester (spec's User Story 1 scenario 4 rationale).
 
-## POST /api/organizations/{org_id}/ai/providers/{provider}/credential
+> **T048 review note**: routes below were corrected to drop the `/api/` prefix this draft
+> originally used — no feature in this codebase (001-009) mounts routers under `/api/`; every
+> router in `main.py` is included at the application root. Verified against the actual
+> `agenith.ai.api.router` implementation, not assumed from precedent.
+
+## POST /organizations/{org_id}/ai/providers/{provider}/credential
 
 Configure (first time) or rotate (subsequent) a provider credential. Body: `{ "api_key": "..." }`.
 
@@ -20,7 +25,7 @@ Configure (first time) or rotate (subsequent) a provider credential. Body: `{ "a
 
 **404** No Organization membership (non-enumerating).
 
-## GET /api/organizations/{org_id}/ai/providers
+## GET /organizations/{org_id}/ai/providers
 
 Lists configured providers for the Organization (masked only).
 
@@ -28,7 +33,7 @@ Lists configured providers for the Organization (masked only).
 
 **404** No Organization membership.
 
-## DELETE /api/organizations/{org_id}/ai/providers/{provider}/credential
+## DELETE /organizations/{org_id}/ai/providers/{provider}/credential
 
 Removes a provider credential; cascades to disable dependent catalog entries (FR-010).
 
@@ -38,7 +43,7 @@ Removes a provider credential; cascades to disable dependent catalog entries (FR
 
 **404** No Organization membership, or provider not configured.
 
-## POST /api/organizations/{org_id}/ai/catalog
+## POST /organizations/{org_id}/ai/catalog
 
 Registers a model. Body: `{ "provider", "model_id", "capabilities": {...} }`.
 
@@ -48,7 +53,7 @@ Registers a model. Body: `{ "provider", "model_id", "capabilities": {...} }`.
 
 **403** Requester is not this Organization's OWNER.
 
-## PATCH /api/organizations/{org_id}/ai/catalog/{entry_id}
+## PATCH /organizations/{org_id}/ai/catalog/{entry_id}
 
 Body: `{ "enabled": true|false }`.
 
@@ -60,7 +65,7 @@ Body: `{ "enabled": true|false }`.
 
 **404** Entry not found in this Organization.
 
-## GET /api/organizations/{org_id}/ai/catalog
+## GET /organizations/{org_id}/ai/catalog
 
 Lists the Organization's full catalog (all entries, any enabled state) — administrator view.
 
@@ -69,7 +74,7 @@ Lists the Organization's full catalog (all entries, any enabled state) — admin
 **403** Requester is not this Organization's OWNER (this is the admin view; the effective-catalog
 view below is the user-facing one).
 
-## GET /api/workspaces/{workspace_id}/ai/effective-catalog
+## GET /workspaces/{workspace_id}/ai/effective-catalog
 
 Lists the *effective* catalog for a Workspace (Organization-enabled minus Workspace-narrowed,
 data-model.md's computed read-model) — this is what any Workspace member sees when selecting a
@@ -80,7 +85,7 @@ entries appear; no `enabled` field needed since only eligible entries are listed
 
 **404** No Workspace membership.
 
-## PATCH /api/workspaces/{workspace_id}/ai/override-permission
+## PATCH /workspaces/{workspace_id}/ai/override-permission
 
 Organization OWNER grants/revokes override permission for a Workspace. Body: `{ "permitted":
 true|false }`.
@@ -89,7 +94,7 @@ true|false }`.
 
 **403** Requester is not the parent Organization's OWNER.
 
-## PUT /api/workspaces/{workspace_id}/ai/overrides/{catalog_entry_id}
+## PUT /workspaces/{workspace_id}/ai/overrides/{catalog_entry_id}
 
 Workspace OWNER/ADMIN disables an Organization-enabled model for this Workspace.
 
@@ -98,7 +103,7 @@ Workspace OWNER/ADMIN disables an Organization-enabled model for this Workspace.
 **403** `override_not_permitted` — Organization has not granted override permission for this
 Workspace (FR-013), or requester is not Workspace OWNER/ADMIN.
 
-## DELETE /api/workspaces/{workspace_id}/ai/overrides/{catalog_entry_id}
+## DELETE /workspaces/{workspace_id}/ai/overrides/{catalog_entry_id}
 
 Removes a Workspace's narrowing of a specific model (re-widens back to Organization's state — this
 is removing the *override*, not widening the Organization's catalog, so it does not violate FR-012's

@@ -24,9 +24,10 @@ type View =
 
 interface AuthShellProps {
   t: Messages;
+  onAuthenticated?: () => void;
 }
 
-export function AuthShell({ t }: AuthShellProps) {
+export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
   const [view, setView] = useState<View>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -88,6 +89,7 @@ export function AuthShell({ t }: AuthShellProps) {
     try {
       await login(email, password);
       await loadSessions();
+      onAuthenticated?.();
     } catch (error) {
       handleError(error);
     }

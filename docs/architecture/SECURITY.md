@@ -54,3 +54,27 @@
 - dependency scanning;
 - secret scanning;
 - container scanning before production releases.
+
+Implemented (feature 022) in [`.github/workflows/security-scan.yml`](../../.github/workflows/security-scan.yml):
+`pip-audit` (Python), `npm audit` (web + mobile), a gitleaks-class secret scanner, and a
+Trivy-class container scanner against built release images. A known-critical finding in any of
+the three blocks release promotion (`.github/workflows/release.yml`'s `scan` job) unless an
+explicit, recorded waiver exists.
+
+**Waiver procedure**: a finding is never silently bypassed. An override requires an entry in
+[`security-waivers.yml`](../../security-waivers.yml) (checked into the repository, reviewed via
+the same PR process as any other change) — `finding_id`, `reason`, `approved_by`, and an optional
+`expires_at`. A waiver with no expiry is flagged for periodic re-review in
+[`docs/operations/RELEASE-CHECKLIST.md`](../operations/RELEASE-CHECKLIST.md) rather than being
+allowed to silently persist unreviewed indefinitely. See
+[`scripts/ci/check_scan_findings.py`](../../scripts/ci/check_scan_findings.py) for exactly how
+each scan type's own severity taxonomy is applied.
+
+### Backup & recovery
+
+PostgreSQL and RustFS are backed up per
+[`docs/operations/BACKUP-RESTORE-RUNBOOK.md`](../operations/BACKUP-RESTORE-RUNBOOK.md); every
+restore is verified (row counts + representative entity spot-check), never assumed correct merely
+because the restore command exited 0. Redis is explicitly **not** a backup target — it holds no
+durable application data ("Redis is not a source of truth") and is rebuildable from
+PostgreSQL/application state after any loss.
