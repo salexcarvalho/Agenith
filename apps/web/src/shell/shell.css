@@ -78,15 +78,73 @@
   background: var(--color-success);
 }
 
-.shell-project-switcher select {
+.shell-project-switcher {
+  position: relative;
+  margin-right: auto;
+}
+
+.shell-project-switcher-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   max-width: 20rem;
-  min-width: 10rem;
   padding: var(--space-2);
   color: var(--color-text-primary);
   background: var(--color-surface-primary);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   font: inherit;
+  font-weight: var(--font-weight-medium);
+}
+
+.shell-project-switcher-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-project-switcher-trigger:hover {
+  background: var(--color-surface-secondary);
+}
+
+.shell-project-switcher-popover {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  min-width: 100%;
+  max-width: 24rem;
+  max-height: 20rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.shell-project-switcher-option {
+  display: block;
+  width: 100%;
+  padding: var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.shell-project-switcher-option:hover {
+  background: var(--color-surface-tertiary);
+}
+
+.shell-project-switcher-option[aria-selected='true'] {
+  background: var(--color-accent-secondary);
+  color: var(--color-accent);
   font-weight: var(--font-weight-medium);
 }
 
@@ -102,25 +160,48 @@
 }
 
 .shell-sidebar {
-  width: 220px;
+  width: var(--sidebar-width-expanded);
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
   background: var(--color-surface-secondary);
   border-right: 1px solid var(--color-border);
+  transition: width var(--transition-base);
+}
+
+.shell-sidebar[data-collapsed='true'] {
+  width: var(--sidebar-width-collapsed);
 }
 
 .shell-sidebar ul {
   list-style: none;
   margin: 0;
   padding: var(--space-2);
+  flex: 1;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+.shell-nav-section-label {
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+}
+
+.shell-nav-divider {
+  height: 1px;
+  margin: var(--space-2) var(--space-1);
+  background: var(--color-border);
+}
+
 .shell-nav-link {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-2);
   border-radius: var(--radius-sm);
@@ -131,14 +212,34 @@
   text-decoration: none;
 }
 
+.shell-nav-icon {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
+}
+
+.shell-nav-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .shell-nav-link:hover {
   background: var(--color-surface-tertiary);
+}
+
+.shell-nav-link:hover .shell-nav-icon {
+  color: var(--color-text-primary);
 }
 
 .shell-nav-link[aria-current='page'] {
   background: var(--color-surface-primary);
   border-left-color: var(--color-accent);
   color: var(--color-text-primary);
+}
+
+.shell-nav-link[aria-current='page'] .shell-nav-icon {
+  color: var(--color-accent);
 }
 
 .shell-nav-link-unavailable {
@@ -159,11 +260,45 @@
   white-space: nowrap;
 }
 
+.shell-sidebar-collapse-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.shell-sidebar-collapse-toggle:hover {
+  background: var(--color-surface-tertiary);
+}
+
+.shell-sidebar[data-collapsed='true'] .shell-nav-label,
+.shell-sidebar[data-collapsed='true'] .shell-nav-section-label,
+.shell-sidebar[data-collapsed='true'] .shell-nav-badge {
+  display: none;
+}
+
+.shell-sidebar[data-collapsed='true'] .shell-nav-link {
+  justify-content: center;
+}
+
 .app-shell-content {
   flex: 1;
   min-width: 0;
   padding: var(--space-4) var(--space-5);
-  max-width: 72rem;
+  max-width: var(--content-max-width);
+}
+
+/* Opt-in cap for single-column/form screens (Settings, dialogs) — dense screens (boards,
+   tables, the brainstorm canvas) use the full --content-max-width instead. */
+.content-narrow {
+  max-width: 44rem;
 }
 
 /* Shared state language. RBAC errors use the semantic error edge; unavailable capability
@@ -260,7 +395,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-3);
-  background: rgb(23 24 28 / 55%);
+  background: rgb(16 18 20 / 55%);
 }
 
 .ds-dialog {
@@ -281,6 +416,153 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-3);
+}
+
+/* Page header — replaces the bare `<h1>` every top-level screen used to open with. Gives
+   each screen a distinct identity marker (icon) instead of the previous undifferentiated
+   accent-underline heading, most visible across the AI Admin/SpecKit/Notifications/Approvals
+   screens that used to share an identical layout. */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.page-header-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.page-header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-secondary);
+  color: var(--color-accent);
+}
+
+.page-header h1 {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-heading-xl);
+  font-weight: var(--font-weight-medium);
+  margin: 0;
+}
+
+.page-header-description {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  max-width: 60ch;
+}
+
+.page-header-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Card header — optional title/icon/actions row for `.ds-card` via the `Card` component. */
+.ds-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.ds-card-header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-medium);
+  margin: 0;
+}
+
+.ds-card-icon {
+  display: inline-flex;
+  color: var(--color-accent);
+}
+
+.ds-card-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Badge — small status label. Outlined for semantic states (never color alone: text carries
+   the meaning), filled for neutral/info. */
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ds-badge-neutral {
+  background: var(--color-surface-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.ds-badge-info {
+  background: var(--color-accent-secondary);
+  color: var(--color-accent);
+}
+
+.ds-badge-success {
+  background: transparent;
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
+}
+
+.ds-badge-warning {
+  background: transparent;
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
+}
+
+.ds-badge-error {
+  background: transparent;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+
+/* Empty state — icon + message + optional action, layered on top of the existing
+   `.state-empty` dashed treatment. */
+.ds-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.ds-empty-state-icon {
+  color: var(--color-text-tertiary);
+}
+
+.ds-empty-state p {
+  margin: 0;
+}
+
+.ds-empty-state-action {
+  margin-top: var(--space-1);
 }
 
 /* Forms outside the pre-auth shell use the same vertical rhythm and native controls. */
@@ -429,7 +711,7 @@
 .github-issue-draft-review { display: grid; gap: var(--space-2); }
 .github-issue-draft-review label { display: grid; gap: var(--space-1); }
 
-.workspace-module-grid { display: grid; gap: var(--space-3); max-width: 56rem; }
+.workspace-module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: var(--space-3); align-items: start; }
 .workspace-module-grid > section { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .workspace-module-grid ul { list-style: none; margin: 0; padding: 0; }
 .workspace-module-grid li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
@@ -471,9 +753,7 @@
   padding: var(--space-2);
 }
 
-.integrations-page {
-  max-width: 40rem;
-}
+/* Width now comes from the shared `.content-narrow` utility (IntegrationsPage.tsx). */
 
 .shell-user-identity {
   display: inline-flex;
@@ -562,7 +842,6 @@
   margin-bottom: var(--space-3);
 }
 
-.overview-intro { max-width: 42rem; }
 
 .overview-grid {
   display: grid;
@@ -692,6 +971,19 @@
   .shell-sidebar ul {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  /* Section grouping and the desktop collapse toggle only make sense in a vertical sidebar —
+     the mobile horizontal chip row keeps every item reachable without them (FR-010). A
+     collapsed desktop choice must not carry over and hide labels here. */
+  .shell-nav-section-label,
+  .shell-nav-divider,
+  .shell-sidebar-collapse-toggle {
+    display: none;
+  }
+
+  .shell-sidebar[data-collapsed='true'] .shell-nav-label {
+    display: block;
   }
 
   .app-shell-content {

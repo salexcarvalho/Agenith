@@ -1,6 +1,8 @@
+import { GitBranch } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../../i18n/LocaleProvider';
 import { Button } from '../../../ui/Button';
+import { EmptyState } from '../../../ui/EmptyState';
 import { linkRepository, listRepositoryLinks, RepositoryLinkDto } from './api/githubClient';
 
 interface RepositoryLinkSelectorProps {
@@ -50,7 +52,7 @@ export function RepositoryLinkSelector({ projectId }: RepositoryLinkSelectorProp
       </Button>
       {error && <p role="alert">{error}</p>}
       {links.length === 0 ? (
-        <p className="state-empty">{t.githubNoRepositoryLinks}</p>
+        <EmptyState icon={GitBranch} message={t.githubNoRepositoryLinks} />
       ) : (
         <ul>
           {links.map((link) => (

@@ -443,6 +443,30 @@ class MembershipRepository:
         )
         return self._invitation_model_to_entity_required(model) if model else None
 
+    def list_pending_invitations_for_invitee(
+        self, invitee_user_id: uuid.UUID, now: datetime
+    ) -> list[tuple[ProjectInvitation, str]]:
+        """List every approved, unexpired ProjectInvitation addressed to `invitee_user_id`,
+        across all Projects, paired with the Project's name (feature 027 — the invitee has no
+        membership yet, so they cannot otherwise resolve a name from project_id alone)."""
+        from agenith.projects.infrastructure.models import ProjectModel
+
+        rows = (
+            self.db.query(ProjectInvitationModel, ProjectModel.name)
+            .join(ProjectModel, ProjectModel.id == ProjectInvitationModel.project_id)
+            .filter(
+                and_(
+                    ProjectInvitationModel.invitee_user_id == invitee_user_id,
+                    ProjectInvitationModel.state == InvitationState.APPROVED,
+                    ProjectInvitationModel.expires_at > now,
+                )
+            )
+            .all()
+        )
+        return [
+            (self._invitation_model_to_entity_required(model), name) for model, name in rows
+        ]
+
     def list_invitations_for_project(
         self, project_id: uuid.UUID
     ) -> list[ProjectInvitation]:

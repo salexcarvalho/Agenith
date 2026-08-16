@@ -25,6 +25,8 @@ from agenith.identity.infrastructure.repository import SessionRepository, UserRe
 from agenith.memberships.application.accept_invitation import accept_invitation
 from agenith.memberships.application.approve_invitation import approve_invitation
 from agenith.memberships.application.cancel_invitation import cancel_invitation
+from agenith.memberships.application.list_my_invitations import list_my_invitations
+from agenith.memberships.application.lookup_invitee_by_email import lookup_invitee_by_email
 from agenith.memberships.application.propose_invitation import propose_invitation
 from agenith.memberships.application.reject_invitation import reject_invitation
 from agenith.memberships.application.revoke_membership import revoke_membership
@@ -409,6 +411,36 @@ class InvitationResponse(BaseModel):
     expires_at: datetime
 
 
+class InviteeLookupResponse(BaseModel):
+    user_id: UUID
+    email: str
+
+
+@router.get("/projects/{project_id}/invitations/lookup")
+def lookup_invitee_by_email_route(
+    project_id: UUID,
+    email: str,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> InviteeLookupResponse:
+    """Resolve a registered account by email (feature 027) — same authorization gate as
+    proposing an invitation by ID; never a general-purpose user directory (spec FR-005)."""
+    membership_repo = MembershipRepository(db)
+
+    caller_membership = membership_repo.get_project_membership(session.user_id, project_id)
+    if caller_membership is None:
+        raise _not_found()
+
+    if not has_capability("project", caller_membership.role, Capability.PROPOSE_INVITATION):
+        raise _forbidden()
+
+    user = lookup_invitee_by_email(db, email)
+    if user is None:
+        raise _not_found()
+
+    return InviteeLookupResponse(user_id=user.id, email=user.email)
+
+
 @router.post("/projects/{project_id}/invitations", status_code=status.HTTP_201_CREATED)
 def propose_invitation_route(
     project_id: UUID,
@@ -592,6 +624,42 @@ class AcceptInvitationResponse(BaseModel):
     project_id: UUID
     role: ProjectRole
     workspace_membership_created: bool
+
+
+class MyInvitationItem(BaseModel):
+    id: UUID
+    project_id: UUID
+    project_name: str
+    suggested_role: ProjectRole
+    proposed_at: datetime
+    expires_at: datetime
+
+
+class MyInvitationsResponse(BaseModel):
+    invitations: list[MyInvitationItem]
+
+
+@router.get("/invitations/mine")
+def list_my_invitations_route(
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> MyInvitationsResponse:
+    """Approved, unexpired invitations addressed to the caller across every Project
+    (feature 027) — closes the "no discovery route" gap from the 024 audit."""
+    items = list_my_invitations(db, session.user_id)
+    return MyInvitationsResponse(
+        invitations=[
+            MyInvitationItem(
+                id=item.invitation.id,
+                project_id=item.invitation.project_id,
+                project_name=item.project_name,
+                suggested_role=item.invitation.suggested_role,
+                proposed_at=item.invitation.proposed_at,
+                expires_at=item.invitation.expires_at,
+            )
+            for item in items
+        ]
+    )
 
 
 @router.post("/invitations/{invitation_id}/accept")

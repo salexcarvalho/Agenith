@@ -21,6 +21,8 @@ export const messages = {
     registerTitle: 'Create your account',
     registerEmailLabel: 'Email',
     registerPasswordLabel: 'Password',
+    authShowPassword: 'Show',
+    authHidePassword: 'Hide',
     registerSubmit: 'Register',
     registerSuccess: 'Check your email to verify your account.',
     verifyTitle: 'Verify your email',
@@ -62,14 +64,20 @@ export const messages = {
     navFiles: 'Files',
     navSettings: 'Settings',
     navNotifications: 'Notifications',
+    navSectionPlanBuild: 'Plan & build',
+    navSectionAutomate: 'Automate',
+    navSectionTeamConnections: 'Team & connections',
     notYetAvailable: 'Not yet available',
     shellProjectSwitcherLabel: 'Current project',
+    sidebarCollapseLabel: 'Collapse sidebar',
+    sidebarExpandLabel: 'Expand sidebar',
     settingsTenancyTab: 'Organization & workspace', settingsTenancyTitle: 'Organization, workspace and project', settingsOrganizationsTitle: 'Organizations', settingsWorkspacesTitle: 'Workspaces', settingsProjectsTitle: 'Projects', settingsOrganizationLabel: 'Organization', settingsWorkspaceLabel: 'Workspace', settingsProjectLabel: 'Project', settingsNewNameLabel: 'Name', settingsVisibilityLabel: 'Visibility', settingsCreateOrganization: 'Create organization', settingsCreateWorkspace: 'Create workspace', settingsCreateProject: 'Create project', settingsTenancyCreated: 'Created successfully.', settingsTenancyLoadError: 'Tenancy data could not be loaded.', settingsTenancyForbidden: 'You do not have permission to manage this tenancy.',
 
     // Members
     membersListTitle: 'Members',
     membersListEmpty: 'No members yet.',
     membersRoleLabel: 'Role',
+    membersEmailColumn: 'Email',
     membersApproverBadge: 'Approver',
     membersEditAction: 'Edit access', membersRemoveAction: 'Remove', membersEditTitle: 'Edit project access',
     membersApproverLabel: 'Can approve governed actions', membersRemoveTitle: 'Remove project member',
@@ -80,10 +88,16 @@ export const messages = {
     membersWorkspaceTitle: 'Workspace users', membersWorkspaceEmpty: 'No workspace users yet.', membersWorkspaceForbidden: 'Workspace users could not be loaded for this context.',
     membersOrganizationForbidden: 'Organization user administration requires an OWNER or ADMIN role.',
     membersOrganizationEditTitle: 'Edit organization role',
-    membersInvitationsTitle: 'Project invitations', membersInvitationHelp: 'Invite an existing user by their user ID. A Project Manager must approve access before the invited person accepts it.',
-    membersInviteeIdLabel: 'User ID', membersInviteAction: 'Propose invitation', membersInvitationsEmpty: 'No project invitations.',
+    membersInvitationsTitle: 'Project invitations', membersInvitationHelp: 'Invite an existing user by email. A Project Manager must approve access before the invited person accepts it.',
+    membersInviteeIdLabel: 'User ID', membersInviteeEmailLabel: 'Email', membersInviteeNotFound: 'No account found for this email.', membersInviteAction: 'Propose invitation', membersInvitationsEmpty: 'No project invitations.',
     membersInvitationState: 'State', membersActions: 'Actions', approve: 'Approve', reject: 'Reject', membersAuditTitle: 'Authorization audit',
     membersAuditEmpty: 'No authorization events.', membersGovernanceLoadError: 'Invitations or authorization history could not be loaded.',
+    membersOrgWorkspaceFallbackHelp: 'Select an Organization and Workspace to manage its members.',
+
+    // My invitations (feature 027)
+    myInvitationsTitle: 'My invitations',
+    myInvitationsEmpty: 'No pending invitations.',
+    myInvitationsAccept: 'Accept',
 
     // Member lifecycle & ownership transfer (feature 025)
     membersLifecycleStateLabel: 'Status',
@@ -132,6 +146,10 @@ export const messages = {
     taskBlockedTaskId: 'Blocked task ID', taskDependencyAdd: 'Add dependency', taskActivityTitle: 'Activity', taskActivityEmpty: 'No activity yet.',
     tasksListTitle: 'Tasks',
     tasksListEmpty: 'No tasks yet.',
+    tasksListBoardColumn: 'Board',
+    tasksListPriorityColumn: 'Priority',
+    tasksListDueDateColumn: 'Due date',
+    tasksListNoDueDate: 'No due date',
 
     // Project overview (feature 024)
     overviewTitle: 'Project overview',
@@ -145,6 +163,8 @@ export const messages = {
     // Files (feature 008 backend, 023 UI)
     filesListTitle: 'Files',
     filesListEmpty: 'No files yet.',
+    filesSizeColumn: 'Size',
+    filesUploadedColumn: 'Uploaded',
     filesUploadLabel: 'Upload file',
     filesDownloadAction: 'Download',
     filesDeleteAction: 'Delete',
@@ -173,6 +193,11 @@ export const messages = {
     settingsArchiveWorkspace: 'Archive workspace',
     settingsWorkspaceArchived: 'Workspace archived.',
 
+    // Archived projects & restore (feature 027)
+    settingsArchivedProjectsTitle: 'Archived projects',
+    settingsArchivedProjectsEmpty: 'No archived projects.',
+    settingsRestoreProjectAction: 'Restore',
+
     // Account lifecycle (feature 025)
     lifecycleDeactivateTitle: 'Deactivate account',
     lifecycleDeactivateHelp: 'You will be signed out everywhere and unable to log in until you reactivate.',
@@ -194,6 +219,9 @@ export const messages = {
     // Ideas (006 UI, feature 009)
     ideasListTitle: 'Ideas',
     ideasListEmpty: 'No ideas yet.',
+    ideasListStateColumn: 'State',
+    ideasListTagsColumn: 'Tags',
+    ideasListNoTags: '—',
     ideaBackToList: 'Back to ideas',
     ideaStateLabel: 'State',
     ideaDescriptionEmpty: 'No description.',
@@ -233,6 +261,10 @@ export const messages = {
     brainstormLinkCardsLabel: 'Link to',
     brainstormLinkSubmit: 'Link',
     brainstormRemoveEdge: 'Remove link',
+    brainstormPageDescription: 'Freeform space for capturing and connecting ideas.',
+    brainstormZoomIn: 'Zoom in',
+    brainstormZoomOut: 'Zoom out',
+    brainstormZoomReset: 'Reset zoom',
 
     // AI Provider & Model Catalog (feature 010)
     aiAdminProvidersTitle: 'AI Providers',
@@ -337,6 +369,8 @@ export const messages = {
     approvalsFloorViolationError: 'DESTRUCTIVE and SECURITY_SENSITIVE risk classes always require human approval.',
     speckitHumanApprovalNote: 'AI assistance remains a draft until you explicitly accept it; exports follow the approval policy.',
     aiAdminScopeNote: 'Organization-level provider, model, pricing and usage administration.',
+    notificationsPageDescription: 'Delivery inbox and preferences for this account.',
+    approvalsPageDescription: "Review pending decisions and configure this project's approval policy.",
     aiAdminContextError: 'Organization administration is unavailable for this workspace or role.',
 
     // SpecKit Product Integration (feature 015)
@@ -372,6 +406,7 @@ export const messages = {
     githubLinkRepositorySubmit: 'Link repository',
     githubNoActiveConnection: 'Connect a GitHub account first.',
     githubNoRepositoryLinks: 'No repositories linked yet.',
+    integrationsPageDescription: 'Link this project to a GitHub repository for issue tracking.',
     githubIssueDraftTitle: 'Draft GitHub Issue',
     githubInstructionLabel: 'Instruction',
     githubRequestAssistanceSubmit: 'Request AI assistance',
@@ -417,6 +452,8 @@ export const messages = {
     registerTitle: 'Crie sua conta',
     registerEmailLabel: 'E-mail',
     registerPasswordLabel: 'Senha',
+    authShowPassword: 'Mostrar',
+    authHidePassword: 'Ocultar',
     registerSubmit: 'Cadastrar',
     registerSuccess: 'Verifique seu e-mail para confirmar a conta.',
     verifyTitle: 'Verifique seu e-mail',
@@ -458,14 +495,20 @@ export const messages = {
     navFiles: 'Arquivos',
     navSettings: 'Configurações',
     navNotifications: 'Notificações',
+    navSectionPlanBuild: 'Planejar e construir',
+    navSectionAutomate: 'Automação',
+    navSectionTeamConnections: 'Time e conexões',
     notYetAvailable: 'Ainda não disponível',
     shellProjectSwitcherLabel: 'Projeto atual',
+    sidebarCollapseLabel: 'Recolher barra lateral',
+    sidebarExpandLabel: 'Expandir barra lateral',
     settingsTenancyTab: 'Organização e workspace', settingsTenancyTitle: 'Organização, workspace e projeto', settingsOrganizationsTitle: 'Organizações', settingsWorkspacesTitle: 'Workspaces', settingsProjectsTitle: 'Projetos', settingsOrganizationLabel: 'Organização', settingsWorkspaceLabel: 'Workspace', settingsProjectLabel: 'Projeto', settingsNewNameLabel: 'Nome', settingsVisibilityLabel: 'Visibilidade', settingsCreateOrganization: 'Criar organização', settingsCreateWorkspace: 'Criar workspace', settingsCreateProject: 'Criar projeto', settingsTenancyCreated: 'Criado com sucesso.', settingsTenancyLoadError: 'Não foi possível carregar os dados da tenancy.', settingsTenancyForbidden: 'Você não tem permissão para administrar esta tenancy.',
 
     // Membros
     membersListTitle: 'Membros',
     membersListEmpty: 'Nenhum membro ainda.',
     membersRoleLabel: 'Papel',
+    membersEmailColumn: 'E-mail',
     membersApproverBadge: 'Aprovador',
     membersEditAction: 'Editar acesso', membersRemoveAction: 'Remover', membersEditTitle: 'Editar acesso ao projeto',
     membersApproverLabel: 'Pode aprovar ações governadas', membersRemoveTitle: 'Remover membro do projeto',
@@ -476,9 +519,15 @@ export const messages = {
     membersWorkspaceTitle: 'Usuários do workspace', membersWorkspaceEmpty: 'Nenhum usuário neste workspace ainda.', membersWorkspaceForbidden: 'Não foi possível carregar os usuários deste workspace neste contexto.',
     membersOrganizationForbidden: 'A administração de usuários da organização exige papel OWNER ou ADMIN.',
     membersOrganizationEditTitle: 'Editar papel na organização',
-    membersInvitationsTitle: 'Convites do projeto', membersInvitationHelp: 'Convide um usuário existente pelo ID. Um Gerente de Projeto precisa aprovar o acesso antes de a pessoa convidada aceitá-lo.',
-    membersInviteeIdLabel: 'ID do usuário', membersInviteAction: 'Propor convite', membersInvitationsEmpty: 'Nenhum convite para o projeto.',
+    membersInvitationsTitle: 'Convites do projeto', membersInvitationHelp: 'Convide um usuário existente pelo email. Um Gerente de Projeto precisa aprovar o acesso antes de a pessoa convidada aceitá-lo.',
+    membersInviteeIdLabel: 'ID do usuário', membersInviteeEmailLabel: 'Email', membersInviteeNotFound: 'Nenhuma conta encontrada para este email.', membersInviteAction: 'Propor convite', membersInvitationsEmpty: 'Nenhum convite para o projeto.',
     membersInvitationState: 'Estado', membersActions: 'Ações', approve: 'Aprovar', reject: 'Rejeitar', membersAuditTitle: 'Auditoria de autorização',
+    membersOrgWorkspaceFallbackHelp: 'Selecione uma Organização e Workspace para gerenciar seus membros.',
+
+    // Meus convites (feature 027)
+    myInvitationsTitle: 'Meus convites',
+    myInvitationsEmpty: 'Nenhum convite pendente.',
+    myInvitationsAccept: 'Aceitar',
 
     // Ciclo de vida de membros e transferência de propriedade (feature 025)
     membersLifecycleStateLabel: 'Status',
@@ -528,6 +577,10 @@ export const messages = {
     taskBlockedTaskId: 'ID da tarefa bloqueada', taskDependencyAdd: 'Adicionar dependência', taskActivityTitle: 'Atividade', taskActivityEmpty: 'Nenhuma atividade.',
     tasksListTitle: 'Tarefas',
     tasksListEmpty: 'Nenhuma tarefa ainda.',
+    tasksListBoardColumn: 'Quadro',
+    tasksListPriorityColumn: 'Prioridade',
+    tasksListDueDateColumn: 'Prazo',
+    tasksListNoDueDate: 'Sem prazo',
 
     // Visão geral do projeto (feature 024)
     overviewTitle: 'Visão geral do projeto',
@@ -541,6 +594,8 @@ export const messages = {
     // Arquivos (backend da 008, UI da 023)
     filesListTitle: 'Arquivos',
     filesListEmpty: 'Nenhum arquivo ainda.',
+    filesSizeColumn: 'Tamanho',
+    filesUploadedColumn: 'Enviado em',
     filesUploadLabel: 'Enviar arquivo',
     filesDownloadAction: 'Baixar',
     filesDeleteAction: 'Excluir',
@@ -569,6 +624,11 @@ export const messages = {
     settingsArchiveWorkspace: 'Arquivar workspace',
     settingsWorkspaceArchived: 'Workspace arquivado.',
 
+    // Projetos arquivados & restauração (feature 027)
+    settingsArchivedProjectsTitle: 'Projetos arquivados',
+    settingsArchivedProjectsEmpty: 'Nenhum projeto arquivado.',
+    settingsRestoreProjectAction: 'Restaurar',
+
     // Ciclo de vida da conta (feature 025)
     lifecycleDeactivateTitle: 'Desativar conta',
     lifecycleDeactivateHelp: 'Você será desconectado de todos os dispositivos e não poderá fazer login até reativar.',
@@ -590,6 +650,9 @@ export const messages = {
     // Ideias (UI da 006, feature 009)
     ideasListTitle: 'Ideias',
     ideasListEmpty: 'Nenhuma ideia ainda.',
+    ideasListStateColumn: 'Estado',
+    ideasListTagsColumn: 'Tags',
+    ideasListNoTags: '—',
     ideaBackToList: 'Voltar para ideias',
     ideaStateLabel: 'Estado',
     ideaDescriptionEmpty: 'Sem descrição.',
@@ -629,6 +692,10 @@ export const messages = {
     brainstormLinkCardsLabel: 'Ligar a',
     brainstormLinkSubmit: 'Ligar',
     brainstormRemoveEdge: 'Remover ligação',
+    brainstormPageDescription: 'Espaço livre para capturar e conectar ideias.',
+    brainstormZoomIn: 'Aumentar zoom',
+    brainstormZoomOut: 'Diminuir zoom',
+    brainstormZoomReset: 'Redefinir zoom',
 
     // Catálogo de Provedores de IA (feature 010)
     aiAdminProvidersTitle: 'Provedores de IA',
@@ -733,6 +800,8 @@ export const messages = {
     approvalsFloorViolationError: 'Classes de risco DESTRUCTIVE e SECURITY_SENSITIVE sempre exigem aprovação humana.',
     speckitHumanApprovalNote: 'A assistência de IA continua como rascunho até sua aceitação explícita; exportações seguem a política de aprovação.',
     aiAdminScopeNote: 'Administração de provedores, modelos, preços e uso no nível da organização.',
+    notificationsPageDescription: 'Caixa de entrada e preferências de notificação desta conta.',
+    approvalsPageDescription: 'Revise decisões pendentes e configure a política de aprovação deste projeto.',
     aiAdminContextError: 'A administração da organização não está disponível para este workspace ou perfil.',
 
     // SpecKit Product Integration (feature 015)
@@ -768,6 +837,7 @@ export const messages = {
     githubLinkRepositorySubmit: 'Vincular repositório',
     githubNoActiveConnection: 'Conecte uma conta do GitHub primeiro.',
     githubNoRepositoryLinks: 'Nenhum repositório vinculado ainda.',
+    integrationsPageDescription: 'Vincule este projeto a um repositório do GitHub para rastreamento de issues.',
     githubIssueDraftTitle: 'Rascunho de Issue do GitHub',
     githubInstructionLabel: 'Instrução',
     githubRequestAssistanceSubmit: 'Solicitar assistência de IA',

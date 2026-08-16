@@ -1,0 +1,139 @@
+/* Brainstorm canvas — previously had zero CSS rules anywhere (cards were unstyled
+   position:absolute divs). Visual-only pass: no columns/status/cluster grouping here, that's
+   a data-model change reserved for a future spec — this styles the existing free-position
+   canvas model. */
+
+.brainstorm-canvas-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.brainstorm-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.brainstorm-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.brainstorm-zoom-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1);
+}
+
+.brainstorm-zoom-level {
+  min-width: 3.5ch;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.brainstorm-viewport {
+  position: relative;
+  overflow: auto;
+  min-height: 32rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-secondary);
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.brainstorm-canvas-surface {
+  position: relative;
+  width: 2400px;
+  height: 1600px;
+  transform-origin: 0 0;
+}
+
+.brainstorm-edge {
+  stroke: var(--color-text-tertiary);
+  pointer-events: auto;
+  transition: stroke var(--transition-fast);
+}
+
+.brainstorm-edge:hover {
+  stroke: var(--color-accent);
+}
+
+.brainstorm-edge-arrowhead {
+  fill: var(--color-text-tertiary);
+}
+
+.brainstorm-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 14rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-primary);
+  box-shadow: var(--shadow-sm);
+  cursor: grab;
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.brainstorm-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-accent);
+}
+
+.brainstorm-card[data-dragging='true'] {
+  cursor: grabbing;
+  box-shadow: var(--shadow-lg);
+  z-index: 5;
+}
+
+.brainstorm-card > button:first-child {
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.brainstorm-card > button:first-child:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.brainstorm-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.brainstorm-card-remove {
+  background: transparent;
+  border: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  padding: 0 var(--space-1);
+}
+
+.brainstorm-card-remove:hover {
+  color: var(--color-error);
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
+import { Dialog } from '../../ui/Dialog';
 import {
   administrativeDeactivate,
   administrativeReactivate,
@@ -53,39 +54,115 @@ export function OrganizationMembers({ organizationId }: { organizationId: string
     }
   }
 
-  if (forbidden) return <section><h2>{t.membersOrganizationTitle}</h2><p className="state-forbidden">{t.membersOrganizationForbidden}</p></section>;
-  return <section className="organization-members"><h2>{t.membersOrganizationTitle}</h2>
-    {error && <p className="state-error" role="alert">{error}</p>}
-    {members.length === 0 ? <p className="state-empty">{t.membersListEmpty}</p> : <ul>{members.map((member) => <li key={member.user_id}>
-      <span className="members-list-email">{member.email}</span><span>{member.role}</span>
-      <span className="members-lifecycle-badge">{t.membersLifecycleStateLabel}: {t[LIFECYCLE_LABEL_KEY[member.lifecycle_state]]}</span>
-      <Button variant="secondary" onClick={() => setEditing(member)}>{t.membersEditAction}</Button>
-      {member.role === 'OWNER' && (
-        <Button variant="secondary" onClick={() => setTransferring(true)}>{t.membersTransferOwnershipAction}</Button>
+  if (forbidden) {
+    return (
+      <section>
+        <h2>{t.membersOrganizationTitle}</h2>
+        <p className="state-forbidden">{t.membersOrganizationForbidden}</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="organization-members">
+      <h2>{t.membersOrganizationTitle}</h2>
+      {error && <p className="state-error" role="alert">{error}</p>}
+      {members.length === 0 ? (
+        <p className="state-empty">{t.membersListEmpty}</p>
+      ) : (
+        <div className="ds-table-wrap">
+          <table className="ds-table">
+            <thead>
+              <tr>
+                <th>{t.membersEmailColumn}</th>
+                <th>{t.membersRoleLabel}</th>
+                <th>{t.membersLifecycleStateLabel}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((member) => (
+                <tr key={member.user_id}>
+                  <td>{member.email}</td>
+                  <td>{member.role}</td>
+                  <td>{t[LIFECYCLE_LABEL_KEY[member.lifecycle_state]]}</td>
+                  <td>
+                    <div className="members-list-actions">
+                      <Button variant="secondary" onClick={() => setEditing(member)}>{t.membersEditAction}</Button>
+                      {member.role === 'OWNER' && (
+                        <Button variant="secondary" onClick={() => setTransferring(true)}>{t.membersTransferOwnershipAction}</Button>
+                      )}
+                      {member.lifecycle_state === 'active' && (
+                        <Button variant="secondary" onClick={() => setDeactivating(member)}>{t.membersDeactivateAction}</Button>
+                      )}
+                      {member.lifecycle_state === 'inactive' && (
+                        <Button variant="secondary" onClick={() => handleReactivate(member)}>{t.membersReactivateAction}</Button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-      {member.lifecycle_state === 'active' && (
-        <Button variant="secondary" onClick={() => setDeactivating(member)}>{t.membersDeactivateAction}</Button>
+      {editing && (
+        <Dialog
+          open
+          onClose={() => setEditing(null)}
+          title={t.membersOrganizationEditTitle}
+          actions={
+            <>
+              <Button variant="secondary" onClick={() => setEditing(null)}>{t.cancel}</Button>
+              <Button
+                onClick={async () => {
+                  setError(null);
+                  try {
+                    await updateOrganizationMember(organizationId, editing.user_id, editing.role);
+                    setEditing(null);
+                    refresh();
+                  } catch {
+                    setError(t.membersManageForbidden);
+                  }
+                }}
+              >
+                {t.save}
+              </Button>
+            </>
+          }
+        >
+          <p>{editing.email}</p>
+          <label>
+            {t.membersRoleLabel}
+            <select value={editing.role} onChange={(event) => setEditing({ ...editing, role: event.target.value })}>
+              {ROLES.map((role) => <option key={role}>{role}</option>)}
+            </select>
+          </label>
+        </Dialog>
       )}
-      {member.lifecycle_state === 'inactive' && (
-        <Button variant="secondary" onClick={() => handleReactivate(member)}>{t.membersReactivateAction}</Button>
+      {deactivating && (
+        <Dialog
+          open
+          onClose={() => setDeactivating(null)}
+          title={t.membersDeactivateAction}
+          actions={
+            <>
+              <Button variant="secondary" onClick={() => setDeactivating(null)}>{t.cancel}</Button>
+              <Button className="button-danger" onClick={handleDeactivate}>{t.membersDeactivateAction}</Button>
+            </>
+          }
+        >
+          <p>{t.membersDeactivateConfirm} {deactivating.email}</p>
+        </Dialog>
       )}
-    </li>)}</ul>}
-    {editing && <div className="ds-dialog-backdrop"><section className="ds-dialog" role="dialog" aria-modal="true" aria-labelledby="org-member-edit-title">
-      <h2 id="org-member-edit-title">{t.membersOrganizationEditTitle}</h2><p>{editing.email}</p>
-      <label>{t.membersRoleLabel}<select value={editing.role} onChange={(event) => setEditing({ ...editing, role: event.target.value })}>{ROLES.map((role) => <option key={role}>{role}</option>)}</select></label>
-      <div className="ds-dialog-actions"><Button variant="secondary" onClick={() => setEditing(null)}>{t.cancel}</Button><Button onClick={async () => { setError(null); try { await updateOrganizationMember(organizationId, editing.user_id, editing.role); setEditing(null); refresh(); } catch { setError(t.membersManageForbidden); } }}>{t.save}</Button></div>
-    </section></div>}
-    {deactivating && <div className="ds-dialog-backdrop"><section className="ds-dialog" role="dialog" aria-modal="true" aria-labelledby="org-member-deactivate-title">
-      <h2 id="org-member-deactivate-title">{t.membersDeactivateAction}</h2><p>{t.membersDeactivateConfirm} {deactivating.email}</p>
-      <div className="ds-dialog-actions"><Button variant="secondary" onClick={() => setDeactivating(null)}>{t.cancel}</Button><Button className="button-danger" onClick={handleDeactivate}>{t.membersDeactivateAction}</Button></div>
-    </section></div>}
-    {transferring && (
-      <OwnershipTransferDialog
-        organizationId={organizationId}
-        members={members}
-        onClose={() => setTransferring(false)}
-        onDone={() => { setTransferring(false); refresh(); }}
-      />
-    )}
-  </section>;
+      {transferring && (
+        <OwnershipTransferDialog
+          organizationId={organizationId}
+          members={members}
+          onClose={() => setTransferring(false)}
+          onDone={() => { setTransferring(false); refresh(); }}
+        />
+      )}
+    </section>
+  );
 }

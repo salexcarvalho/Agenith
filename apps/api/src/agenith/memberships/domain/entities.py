@@ -115,6 +115,10 @@ class AuthorizationAuditEventType(str, Enum):
     # User Account Lifecycle audit events (feature 025, additive)
     OWNERSHIP_TRANSFERRED = "ownership_transferred"
 
+    # Project archive/restore audit events (feature 027, additive)
+    PROJECT_ARCHIVED = "project_archived"
+    PROJECT_RESTORED = "project_restored"
+
 
 @dataclass(frozen=True)
 class WorkspaceMembership:

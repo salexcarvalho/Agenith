@@ -6,7 +6,7 @@ describe('available navigation routes have concrete screen composition', () => {
   const featurePage = readFileSync(`${process.cwd()}/src/shell/FeaturePage.tsx`, 'utf8');
 
   it.each(NAV_ITEMS.filter((item) => item.available))('$path is explicitly composed', ({ path }) => {
-    expect(featurePage).toContain(`item.path === '${path}'`);
+    expect(featurePage).toContain(`'${path}':`);
   });
 
   it('keeps the generic title-only fallback restricted to unavailable/future routes', () => {

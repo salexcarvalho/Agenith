@@ -4,6 +4,7 @@ import { fetchProfile, type ProfileDto } from '../features/settings/api/settings
 import { useLocaleContext } from '../i18n/LocaleProvider';
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
 import { ThemeSwitcher } from '../theme/ThemeSwitcher';
+import { ProjectSwitcher } from './ProjectSwitcher';
 import { useTenancyContext } from './useTenancyContext';
 
 interface TopbarProps {
@@ -31,12 +32,11 @@ export function Topbar({ onLogout }: TopbarProps) {
   return (
     <header className="shell-topbar">
       <strong className="shell-topbar-title">{t.title}</strong>
-      {status === 'ready' && current ? <label className="shell-project-switcher">
-        <span className="visually-hidden">{t.shellProjectSwitcherLabel}</span>
-        <select value={current.id} onChange={(event) => selectProject(event.target.value)} aria-label={t.shellProjectSwitcherLabel}>
-          {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-        </select>
-      </label> : <span className="shell-topbar-context">{contextLabel}</span>}
+      {status === 'ready' && current ? (
+        <ProjectSwitcher current={current} projects={projects} onSelect={selectProject} label={t.shellProjectSwitcherLabel} />
+      ) : (
+        <span className="shell-topbar-context">{contextLabel}</span>
+      )}
       <div className="shell-topbar-controls">
         <LanguageSwitcher />
         <ThemeSwitcher />

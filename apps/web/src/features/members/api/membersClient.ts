@@ -14,6 +14,7 @@ export interface OrganizationMemberDto {
 }
 export interface WorkspaceMemberDto { user_id: string; email: string; role: string; }
 export interface InvitationDto { id: string; invitee_user_id: string; suggested_role: string; state: string; proposed_at: string; expires_at: string; }
+export interface MyInvitationDto { id: string; project_id: string; project_name: string; suggested_role: string; proposed_at: string; expires_at: string; }
 export interface AuthorizationAuditEventDto { id: string; event_type: string; actor_user_id: string; subject_user_id: string | null; organization_id: string | null; workspace_id: string | null; project_id: string | null; created_at: string; }
 
 export class MembersApiError extends Error {
@@ -106,6 +107,23 @@ export async function proposeProjectInvitation(projectId: string, inviteeUserId:
     method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ invitee_user_id: inviteeUserId, suggested_role: suggestedRole }),
   }));
+}
+
+export async function lookupInviteeByEmail(projectId: string, email: string): Promise<{ user_id: string; email: string }> {
+  return handle(await fetch(`/projects/${projectId}/invitations/lookup?email=${encodeURIComponent(email)}`, {
+    credentials: 'include',
+  }));
+}
+
+export async function fetchMyInvitations(): Promise<MyInvitationDto[]> {
+  const body = await handle<{ invitations?: MyInvitationDto[] }>(
+    await fetch('/invitations/mine', { credentials: 'include' }),
+  );
+  return body.invitations ?? [];
+}
+
+export async function acceptInvitation(invitationId: string): Promise<void> {
+  await handle(await fetch(`/invitations/${invitationId}/accept`, { method: 'POST', credentials: 'include' }));
 }
 
 export async function decideProjectInvitation(projectId: string, invitationId: string, action: 'approve' | 'reject' | 'cancel'): Promise<void> {

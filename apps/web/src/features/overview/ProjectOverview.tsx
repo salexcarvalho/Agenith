@@ -1,9 +1,11 @@
+import { SquaresFour } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { fetchProjectBoards } from '../boards/api/boardsClient';
 import { fetchProjectTasks } from '../tasks/api/tasksClient';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
+import { PageHeader } from '../../ui/PageHeader';
 
 interface OverviewSummary {
   boards: number;
@@ -25,13 +27,12 @@ export function ProjectOverview() {
   }, [status, current]);
 
   if (status !== 'ready' || !current) {
-    return <section className="project-overview"><h1>{t.navOverview}</h1><p className="state-empty">{t.shellNoProjectContext}</p></section>;
+    return <section className="project-overview"><PageHeader icon={SquaresFour} title={t.navOverview} /><p className="state-empty">{t.shellNoProjectContext}</p></section>;
   }
 
   return (
     <section className="project-overview">
-      <h1>{t.overviewTitle}</h1>
-      <p className="overview-intro">{t.overviewIntro}</p>
+      <PageHeader icon={SquaresFour} title={t.overviewTitle} description={t.overviewIntro} />
       {error && <p role="alert">{t.errorGeneric}</p>}
       {!summary && !error ? (
         <p className="state-loading" role="status">{t.overviewLoading}</p>

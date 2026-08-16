@@ -1,5 +1,6 @@
 """Projects API routes."""
 
+from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -7,12 +8,15 @@ from pydantic import BaseModel, Field
 
 from agenith.identity.api.dependencies import get_current_session, get_db
 from agenith.identity.domain.entities import Session as SessionEntity
+from agenith.memberships.application.record_audit_event import record_audit_event
+from agenith.memberships.domain.entities import AuthorizationAuditEventType
 from agenith.memberships.infrastructure.repository import MembershipRepository
 from agenith.projects.application.archive_project import ArchiveProject
 from agenith.projects.application.create_project import CreateProject
 from agenith.projects.application.home_aggregation import HomeAggregationService
 from agenith.projects.application.list_workspace_projects import ListWorkspaceProjects
 from agenith.projects.application.project_switcher import ProjectSwitcher
+from agenith.projects.application.restore_project import RestoreProject
 from agenith.projects.application.update_project import UpdateProject
 from agenith.projects.domain.errors import InvalidVisibility, ProjectNotFound
 from agenith.projects.infrastructure.repository import ProjectRepository
@@ -44,6 +48,7 @@ class ProjectResponse(BaseModel):
     name: str
     visibility: str
     is_member: bool | None = None
+    archived_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -157,11 +162,68 @@ def archive_project(
 
     try:
         project = service.execute(project_id=project_id)
+        workspace = WorkspaceRepository(db).get_by_id(project.workspace_id)
+        record_audit_event(
+            db=db,
+            event_type=AuthorizationAuditEventType.PROJECT_ARCHIVED,
+            actor_user_id=session.user_id,
+            organization_id=workspace.organization_id if workspace else None,
+            workspace_id=project.workspace_id,
+            project_id=project_id,
+            event_metadata={"project_name": project.name},
+        )
         return ProjectResponse(
             id=project.id,
             workspace_id=project.workspace_id,
             name=project.name,
             visibility=project.visibility.value,
+            archived_at=project.archived_at,
+        )
+    except ProjectNotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+
+
+@router.post("/{project_id}/unarchive", status_code=status.HTTP_200_OK)
+def unarchive_project(
+    project_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> ProjectResponse:
+    """Restore an archived project (feature 027) — same PROJECT_MANAGER gate as archive."""
+    from agenith.memberships.domain.entities import ProjectRole
+
+    project_repo = ProjectRepository(db)
+    existing = project_repo.get_by_id(project_id)
+    if not existing:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+
+    membership_repo = MembershipRepository(db)
+    caller_membership = membership_repo.get_project_membership(session.user_id, project_id)
+    if caller_membership is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    if caller_membership.role != ProjectRole.PROJECT_MANAGER:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={"error": {"code": "forbidden"}})
+
+    service = RestoreProject(project_repo)
+
+    try:
+        project = service.execute(project_id=project_id)
+        workspace = WorkspaceRepository(db).get_by_id(project.workspace_id)
+        record_audit_event(
+            db=db,
+            event_type=AuthorizationAuditEventType.PROJECT_RESTORED,
+            actor_user_id=session.user_id,
+            organization_id=workspace.organization_id if workspace else None,
+            workspace_id=project.workspace_id,
+            project_id=project_id,
+            event_metadata={"project_name": project.name},
+        )
+        return ProjectResponse(
+            id=project.id,
+            workspace_id=project.workspace_id,
+            name=project.name,
+            visibility=project.visibility.value,
+            archived_at=project.archived_at,
         )
     except ProjectNotFound:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
@@ -170,6 +232,7 @@ def archive_project(
 @router.get("/workspaces/{workspace_id}/projects")
 def list_workspace_projects(
     workspace_id: UUID,
+    include_archived: bool = False,
     session: SessionEntity = Depends(get_current_session),
     db=Depends(get_db),
 ) -> list[ProjectResponse]:
@@ -187,7 +250,9 @@ def list_workspace_projects(
     project_repo = ProjectRepository(db)
 
     service = ListWorkspaceProjects(project_repo)
-    projects = service.execute(user_id=session.user_id, workspace_id=workspace_id)
+    projects = service.execute(
+        user_id=session.user_id, workspace_id=workspace_id, include_archived=include_archived
+    )
 
     return [
         ProjectResponse(
@@ -196,6 +261,7 @@ def list_workspace_projects(
             name=p.name,
             visibility=p.visibility,
             is_member=p.is_member,
+            archived_at=p.archived_at,
         )
         for p in projects
     ]

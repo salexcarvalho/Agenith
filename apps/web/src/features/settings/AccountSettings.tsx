@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AuthApiError, changePassword } from '../../auth/api/authClient';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
+import { MyInvitations } from '../members/MyInvitations';
 import { AccountLifecycle } from './AccountLifecycle';
 import { fetchProfile, removeAvatar, updateDisplayName, uploadAvatar, type ProfileDto } from './api/settingsClient';
 
@@ -125,6 +126,8 @@ export function AccountSettings() {
           <button type="submit">{t.settingsChangePasswordSubmit}</button>
         </form>
       </section>
+
+      <MyInvitations />
 
       <AccountLifecycle />
     </div>

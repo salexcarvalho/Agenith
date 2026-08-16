@@ -123,8 +123,10 @@ small {
 .auth-shell {
   grid-area: auth;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--space-3);
   padding: var(--space-6);
 }
 
@@ -171,11 +173,47 @@ small {
 }
 
 .auth-shell [role='status'] {
+  width: 100%;
+  max-width: 22rem;
+  box-sizing: border-box;
   font-size: var(--font-size-sm);
   color: var(--color-text-primary);
   background: var(--color-accent-secondary);
   border-radius: var(--radius-sm);
   padding: var(--space-2);
+}
+
+.auth-shell .password-field {
+  position: relative;
+  display: flex;
+}
+
+.auth-shell .password-field input {
+  flex: 1;
+  padding-right: 2.5rem;
+}
+
+.auth-shell .password-field-toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  padding: 0;
+  cursor: pointer;
+}
+
+.auth-shell .password-field-toggle:hover {
+  color: var(--color-accent);
+  background: transparent;
 }
 
 .auth-shell ul {

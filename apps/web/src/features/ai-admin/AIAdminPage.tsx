@@ -1,6 +1,9 @@
+import { Sparkle } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
+import { Card } from '../../ui/Card';
+import { PageHeader } from '../../ui/PageHeader';
 import { ModelCatalogList } from './ModelCatalogList';
 import { PricingMetadataForm } from './PricingMetadataForm';
 import { ProviderCredentialForm } from './ProviderCredentialForm';
@@ -20,14 +23,17 @@ export function AIAdminPage() {
       return response.json();
     }).then((workspace) => setOrganizationId(workspace.organization_id)).catch(() => setError(true));
   }, [current, status]);
-  return <section className="ai-admin-page"><h1>{t.navAIAdmin}</h1><p>{t.aiAdminScopeNote}</p>
+  return <section className="ai-admin-page">
+    <PageHeader icon={Sparkle} title={t.navAIAdmin} description={t.aiAdminScopeNote} />
     {error && <p className="state-error" role="alert">{t.aiAdminContextError}</p>}
     {!error && !organizationId && <p className="state-loading" role="status">{t.shellLoadingContext}</p>}
     {organizationId && current && <div className="workspace-module-grid">
-      <ConnectionPanel orgId={organizationId} />
-      <ProviderCredentialForm organizationId={organizationId} /><ModelCatalogList organizationId={organizationId} />
-      <PricingMetadataForm organizationId={organizationId} /><WorkspaceOverridePanel workspaceId={current.workspace_id} canGrantPermission />
-      <UsageDashboard organizationId={organizationId} />
+      <Card><ConnectionPanel orgId={organizationId} /></Card>
+      <Card><ProviderCredentialForm organizationId={organizationId} /></Card>
+      <Card><ModelCatalogList organizationId={organizationId} /></Card>
+      <Card><PricingMetadataForm organizationId={organizationId} /></Card>
+      <Card><WorkspaceOverridePanel workspaceId={current.workspace_id} canGrantPermission /></Card>
+      <Card><UsageDashboard organizationId={organizationId} /></Card>
     </div>}
   </section>;
 }

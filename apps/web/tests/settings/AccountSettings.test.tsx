@@ -18,6 +18,10 @@ function mockAccountSettingsFetch() {
       );
     }
 
+    if (url === '/invitations/mine' && method === 'GET') {
+      return new Response(JSON.stringify({ invitations: [] }), { status: 200 });
+    }
+
     if (url === '/auth/change-password' && method === 'POST') {
       const body = JSON.parse((init?.body as string) ?? '{}');
       if (body.current_password !== currentPassword) {

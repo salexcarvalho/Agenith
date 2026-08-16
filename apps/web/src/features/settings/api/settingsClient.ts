@@ -88,7 +88,7 @@ export async function archiveWorkspace(workspaceId: string): Promise<void> {
 
 export interface OrganizationDto { id: string; name: string }
 export interface WorkspaceDto { id: string; organization_id: string; name: string; is_default: boolean; archived_at: string | null }
-export interface ProjectDto { id: string; workspace_id: string; name: string; visibility: string; is_member?: boolean }
+export interface ProjectDto { id: string; workspace_id: string; name: string; visibility: string; is_member?: boolean; archived_at?: string | null }
 
 export async function listOrganizations(): Promise<OrganizationDto[]> {
   return handle<OrganizationDto[]>(await fetch('/organizations', { credentials: 'include' }));
@@ -102,9 +102,13 @@ export async function listWorkspaces(organizationId: string): Promise<WorkspaceD
 export async function createWorkspace(organizationId: string, name: string): Promise<WorkspaceDto> {
   return handle<WorkspaceDto>(await fetch('/workspaces', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ organization_id: organizationId, name }) }));
 }
-export async function listWorkspaceProjects(workspaceId: string): Promise<ProjectDto[]> {
-  return handle<ProjectDto[]>(await fetch(`/projects/workspaces/${workspaceId}/projects`, { credentials: 'include' }));
+export async function listWorkspaceProjects(workspaceId: string, includeArchived = false): Promise<ProjectDto[]> {
+  const query = includeArchived ? '?include_archived=true' : '';
+  return handle<ProjectDto[]>(await fetch(`/projects/workspaces/${workspaceId}/projects${query}`, { credentials: 'include' }));
 }
 export async function createProject(workspaceId: string, name: string, visibility: 'PRIVATE' | 'WORKSPACE'): Promise<ProjectDto> {
   return handle<ProjectDto>(await fetch('/projects', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspace_id: workspaceId, name, visibility }) }));
+}
+export async function restoreProject(projectId: string): Promise<ProjectDto> {
+  return handle<ProjectDto>(await fetch(`/projects/${projectId}/unarchive`, { method: 'POST', credentials: 'include' }));
 }

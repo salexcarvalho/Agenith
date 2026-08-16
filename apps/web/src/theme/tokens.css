@@ -1,29 +1,31 @@
 /* Design Tokens — single source of truth for color, type, space, shape.
-   Palette: paper/ink neutrals with one spent accent — amber ("signal"), used
+   Palette: near-black ink + soft blue surfaces, one confident blue accent —
+   modeled on Loom's product identity (docs/design/loom-reference.md). Warning
+   stays amber, decoupled from the brand accent, so it keeps signaling
    wherever the product is asking a human for a decision (AI proposes, you
-   decide — see docs/START-HERE.md). Everything else stays quiet on purpose. */
+   decide — see docs/START-HERE.md). */
 
 /* Design Tokens — Light Theme (default) */
 :root {
   /* Colors - Surface */
-  --color-surface-primary: #f6f4ef;
-  --color-surface-secondary: #ede9df;
-  --color-surface-tertiary: #e3ddcf;
+  --color-surface-primary: #ffffff;
+  --color-surface-secondary: #e9f2fe;
+  --color-surface-tertiary: #d7e6fb;
 
   /* Colors - Text */
-  --color-text-primary: #17181c;
-  --color-text-secondary: #5b5a54;
-  --color-text-tertiary: #918f86;
-  --color-text-inverted: #f6f4ef;
+  --color-text-primary: #101214;
+  --color-text-secondary: #292a2e;
+  --color-text-tertiary: #6b7280;
+  --color-text-inverted: #ffffff;
 
   /* Colors - Semantic */
-  --color-border: #dcd8ce;
-  --color-focus-ring: #a85c1c;
-  --color-accent: #c1742f;
-  --color-accent-secondary: #f3e4d0;
-  --color-success: #3d6b52;
+  --color-border: #cddcf3;
+  --color-focus-ring: #1868db;
+  --color-accent: #1868db;
+  --color-accent-secondary: #d7e6fb;
+  --color-success: #157f4a;
   --color-warning: #c1742f;
-  --color-error: #b23b2e;
+  --color-error: #c0311f;
 
   /* Spacing (8px base unit) */
   --space-1: 0.5rem;
@@ -46,7 +48,7 @@
   --font-size-heading-xl: 2.5rem;
 
   --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-family-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-family-display: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -54,45 +56,52 @@
   --font-weight-bold: 700;
 
   /* Line Height */
-  --line-height-tight: 1.2;
+  --line-height-tight: 1.15;
   --line-height-normal: 1.5;
-  --line-height-relaxed: 1.75;
+  --line-height-relaxed: 1.71;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(23, 24, 28, 0.06);
-  --shadow-md: 0 4px 10px rgba(23, 24, 28, 0.08);
-  --shadow-lg: 0 12px 28px rgba(23, 24, 28, 0.14);
+  /* Shadows — tinted to the blue surface hue, never pure black */
+  --shadow-sm: 0 1px 2px rgba(16, 42, 87, 0.06);
+  --shadow-md: 0 4px 10px rgba(16, 42, 87, 0.08);
+  --shadow-lg: 0 12px 28px rgba(16, 42, 87, 0.14);
 
   /* Border Radius */
-  --radius-sm: 0.25rem;
+  --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
-  --radius-lg: 0.875rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-pill: 9999px;
 
   /* Transitions */
-  --transition-fast: 150ms ease-in-out;
+  --transition-fast: 100ms ease-in-out;
   --transition-base: 200ms ease-in-out;
-  --transition-slow: 300ms ease-in-out;
+  --transition-slow: 500ms ease-in-out;
+
+  /* Layout — shell/content sizing, shared across light/dark (not theme-dependent) */
+  --sidebar-width-expanded: 15.5rem;
+  --sidebar-width-collapsed: 4rem;
+  --content-max-width: 90rem;
 }
 
 /* Design Tokens — Dark Theme */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-surface-primary: #17181c;
-    --color-surface-secondary: #1e1f24;
-    --color-surface-tertiary: #27282e;
+    --color-surface-primary: #101214;
+    --color-surface-secondary: #17191c;
+    --color-surface-tertiary: #1f2226;
 
-    --color-text-primary: #f3f1ea;
-    --color-text-secondary: #b8b5aa;
-    --color-text-tertiary: #7d7b72;
-    --color-text-inverted: #17181c;
+    --color-text-primary: #f3f6fb;
+    --color-text-secondary: #c7d2e0;
+    --color-text-tertiary: #8b95a6;
+    --color-text-inverted: #101214;
 
-    --color-border: #313239;
-    --color-focus-ring: #e2984f;
-    --color-accent: #e2984f;
-    --color-accent-secondary: #3a2c1b;
-    --color-success: #5f9c7c;
+    --color-border: #262b31;
+    --color-focus-ring: #5b9df0;
+    --color-accent: #5b9df0;
+    --color-accent-secondary: #16264a;
+    --color-success: #3fbf7f;
     --color-warning: #e2984f;
-    --color-error: #de6a53;
+    --color-error: #ef6461;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.35);
@@ -102,22 +111,22 @@
 
 /* Dark theme override when explicitly set via data-theme */
 :root[data-theme='dark'] {
-  --color-surface-primary: #17181c;
-  --color-surface-secondary: #1e1f24;
-  --color-surface-tertiary: #27282e;
+  --color-surface-primary: #101214;
+  --color-surface-secondary: #17191c;
+  --color-surface-tertiary: #1f2226;
 
-  --color-text-primary: #f3f1ea;
-  --color-text-secondary: #b8b5aa;
-  --color-text-tertiary: #7d7b72;
-  --color-text-inverted: #17181c;
+  --color-text-primary: #f3f6fb;
+  --color-text-secondary: #c7d2e0;
+  --color-text-tertiary: #8b95a6;
+  --color-text-inverted: #101214;
 
-  --color-border: #313239;
-  --color-focus-ring: #e2984f;
-  --color-accent: #e2984f;
-  --color-accent-secondary: #3a2c1b;
-  --color-success: #5f9c7c;
+  --color-border: #262b31;
+  --color-focus-ring: #5b9df0;
+  --color-accent: #5b9df0;
+  --color-accent-secondary: #16264a;
+  --color-success: #3fbf7f;
   --color-warning: #e2984f;
-  --color-error: #de6a53;
+  --color-error: #ef6461;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.35);
@@ -126,26 +135,26 @@
 
 /* Light theme override when explicitly set via data-theme */
 :root[data-theme='light'] {
-  --color-surface-primary: #f6f4ef;
-  --color-surface-secondary: #ede9df;
-  --color-surface-tertiary: #e3ddcf;
+  --color-surface-primary: #ffffff;
+  --color-surface-secondary: #e9f2fe;
+  --color-surface-tertiary: #d7e6fb;
 
-  --color-text-primary: #17181c;
-  --color-text-secondary: #5b5a54;
-  --color-text-tertiary: #918f86;
-  --color-text-inverted: #f6f4ef;
+  --color-text-primary: #101214;
+  --color-text-secondary: #292a2e;
+  --color-text-tertiary: #6b7280;
+  --color-text-inverted: #ffffff;
 
-  --color-border: #dcd8ce;
-  --color-focus-ring: #a85c1c;
-  --color-accent: #c1742f;
-  --color-accent-secondary: #f3e4d0;
-  --color-success: #3d6b52;
+  --color-border: #cddcf3;
+  --color-focus-ring: #1868db;
+  --color-accent: #1868db;
+  --color-accent-secondary: #d7e6fb;
+  --color-success: #157f4a;
   --color-warning: #c1742f;
-  --color-error: #b23b2e;
+  --color-error: #c0311f;
 
-  --shadow-sm: 0 1px 2px rgba(23, 24, 28, 0.06);
-  --shadow-md: 0 4px 10px rgba(23, 24, 28, 0.08);
-  --shadow-lg: 0 12px 28px rgba(23, 24, 28, 0.14);
+  --shadow-sm: 0 1px 2px rgba(16, 42, 87, 0.06);
+  --shadow-md: 0 4px 10px rgba(16, 42, 87, 0.08);
+  --shadow-lg: 0 12px 28px rgba(16, 42, 87, 0.14);
 }
 
 /* Focus Visible - Accessible focus indicator meeting WCAG 2.1 AA 3:1 contrast */

@@ -1,7 +1,16 @@
+import { Folders } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
+import { EmptyState } from '../../ui/EmptyState';
+import { PageHeader } from '../../ui/PageHeader';
 import { deleteFile, fetchDownloadUrl, fetchProjectFiles, uploadFile, type FileDto } from './api/filesClient';
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export function FilesList() {
   const { t } = useLocaleContext();
@@ -42,7 +51,7 @@ export function FilesList() {
   if (status !== 'ready' || !current) {
     return (
       <section className="files-list">
-        <h1>{t.filesListTitle}</h1>
+        <PageHeader icon={Folders} title={t.filesListTitle} />
         <p className="state-empty">{t.shellNoProjectContext}</p>
       </section>
     );
@@ -50,27 +59,45 @@ export function FilesList() {
 
   return (
     <section className="files-list">
-      <h1>{t.filesListTitle}</h1>
+      <PageHeader icon={Folders} title={t.filesListTitle} />
       <label className="files-upload-control">
         <span>{t.filesUploadLabel}</span>
         <input ref={inputRef} type="file" onChange={handleUpload} />
       </label>
       {files.length === 0 ? (
-        <p className="state-empty">{t.filesListEmpty}</p>
+        <EmptyState icon={Folders} message={t.filesListEmpty} />
       ) : (
-        <ul>
-          {files.map((file) => (
-            <li key={file.id}>
-              <span>{file.original_filename}</span>
-              <button type="button" onClick={() => handleDownload(file.id)}>
-                {t.filesDownloadAction}
-              </button>
-              <button type="button" onClick={() => handleDelete(file.id)}>
-                {t.filesDeleteAction}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="ds-table-wrap">
+          <table className="ds-table">
+            <thead>
+              <tr>
+                <th>{t.filesListTitle}</th>
+                <th>{t.filesSizeColumn}</th>
+                <th>{t.filesUploadedColumn}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {files.map((file) => (
+                <tr key={file.id}>
+                  <td>{file.original_filename}</td>
+                  <td>{formatFileSize(file.size_bytes)}</td>
+                  <td>{new Date(file.created_at).toLocaleDateString()}</td>
+                  <td>
+                    <div className="members-list-actions">
+                      <button type="button" onClick={() => handleDownload(file.id)}>
+                        {t.filesDownloadAction}
+                      </button>
+                      <button type="button" onClick={() => handleDelete(file.id)}>
+                        {t.filesDeleteAction}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

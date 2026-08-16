@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
-import { useIsCompactViewport } from './useIsCompactViewport';
 import './shell.css';
 
 interface AppShellProps {
@@ -10,10 +9,8 @@ interface AppShellProps {
 }
 
 export function AppShell({ children, onLogout }: AppShellProps) {
-  const isCompact = useIsCompactViewport();
-
   return (
-    <div className="app-shell" data-layout={isCompact ? 'compact' : 'expanded'}>
+    <div className="app-shell">
       <Topbar onLogout={onLogout} />
       <div className="app-shell-body">
         <Sidebar id="app-shell-sidebar" />

@@ -30,14 +30,16 @@ The backend is **not yet 100% represented by complete web journeys**. Most proje
 
 ## Confirmed missing product work, ordered by impact
 
-1. Organization/Workspace switcher UX beyond the persistent project selector, and archived-project handling. **Still open** — no new backend contract exists for a dedicated switcher beyond `GET /projects/switcher`; out of scope for features 025/026.
+1. ~~Organization/Workspace switcher UX beyond the persistent project selector, and archived-project handling.~~ **Closed by feature 027**: `GET /workspaces/{id}/projects` gained `include_archived`/`archived_at`; `POST /projects/{id}/unarchive` reverses archive (audited, same PM gate as archive); Settings > Tenancy shows and restores archived Projects; Members reaches Organization/Workspace management via a fallback picker when no Project is yet selected.
 2. ~~Workspace member list contract plus workspace role-management UI.~~ **Closed by feature 026**: `GET /workspaces/{id}/members` (already existed) plus `PATCH /workspaces/{id}/members/{user_id}` are both reachable now.
-3. Discoverable "my invitations" endpoint and accept flow; email-based invitee resolution or an authorized user picker. **Still open** — no backend contract exists for either; explicitly out of scope for feature 026 per its spec Assumptions (it only closes gaps where the API already exists).
+3. ~~Discoverable "my invitations" endpoint and accept flow; email-based invitee resolution or an authorized user picker.~~ **Closed by feature 027**: `GET /invitations/mine` (approved, unexpired only) surfaced in Settings > Account; `GET /projects/{id}/invitations/lookup?email=` replaces raw-UUID invitee entry in the invite form, gated by the same `PROPOSE_INVITATION` capability as the ID-based path.
 4. ~~Idea edit/transition and comment edit/delete; Task comment edit/delete.~~ **Closed by feature 026**.
 5. ~~Approval cancellation, "sign out all sessions", memory-record deletion/cross-project review and project usage report.~~ **Closed by feature 026** — cancellation also received a real authorization fix (initiator-only, previously any Project member could cancel any pending request).
 6. ~~Account inactivation/deletion...~~ **Closed by feature 025 (user-lifecycle)**: dedicated spec/plan/tasks shipped; self-service deactivate/reactivate/delete plus Organization ownership transfer implemented with an atomic row-locked last-active-OWNER guard, full audit trail, and anonymization-on-delete that preserves referential integrity. See `specs/025-user-lifecycle/`.
 
-**Remaining open items (1 and 3) both require a new backend contract that does not exist today** — they were explicitly out of scope for feature 026, whose mandate (per user instruction) was closing gaps where the API already exists. Closing them needs a new spec.
+**All six originally-confirmed gaps are now closed** (features 025, 026, 027). See
+`specs/027-invitations-tenancy-switcher/` for items 1 and 3, including the real finding fixed
+alongside them: `POST /projects/{id}/archive` previously wrote no audit event at all.
 
 ## RBAC finding corrected during this audit
 

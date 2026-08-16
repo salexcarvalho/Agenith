@@ -1,12 +1,16 @@
+import { Brain, MagnifyingGlassMinus, MagnifyingGlassPlus } from '@phosphor-icons/react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
 import { Button } from '../../ui/Button';
+import { PageHeader } from '../../ui/PageHeader';
+import './brainstorm.css';
 import { CanvasFilters } from './CanvasFilters';
 import { Card } from './Card';
 import { EdgeLayer } from './EdgeLayer';
 import { useCanvasLayout } from './useCanvasLayout';
+import { useCanvasZoom } from './useCanvasZoom';
 
 const DEFAULT_NEW_CARD_POSITION = { x: 40, y: 40 };
 
@@ -17,6 +21,7 @@ export function Canvas() {
   const projectId = status === 'ready' && current ? current.id : null;
   const { cards, edges, ideaStateFilter, setIdeaStateFilter, addCard, moveCard, removeCard, linkCards, removeEdge } =
     useCanvasLayout(projectId);
+  const { scale, zoomIn, zoomOut } = useCanvasZoom();
 
   const [isAddingCard, setIsAddingCard] = useState(false);
   const [newCardTitle, setNewCardTitle] = useState('');
@@ -46,7 +51,7 @@ export function Canvas() {
   if (status !== 'ready' || !current) {
     return (
       <section className="brainstorm-canvas-page">
-        <h1>{t.brainstormCanvasTitle}</h1>
+        <PageHeader icon={Brain} title={t.brainstormCanvasTitle} description={t.brainstormPageDescription} />
         <p>{t.shellNoProjectContext}</p>
       </section>
     );
@@ -54,7 +59,7 @@ export function Canvas() {
 
   return (
     <section className="brainstorm-canvas-page">
-      <h1>{t.brainstormCanvasTitle}</h1>
+      <PageHeader icon={Brain} title={t.brainstormCanvasTitle} description={t.brainstormPageDescription} />
       <div className="brainstorm-toolbar">
         <CanvasFilters value={ideaStateFilter} onChange={setIdeaStateFilter} />
         {!isAddingCard && (
@@ -83,6 +88,15 @@ export function Canvas() {
             </Button>
           </form>
         )}
+        <div className="brainstorm-zoom-controls">
+          <button type="button" onClick={zoomOut} aria-label={t.brainstormZoomOut}>
+            <MagnifyingGlassMinus size={16} weight="regular" aria-hidden="true" />
+          </button>
+          <span className="brainstorm-zoom-level">{Math.round(scale * 100)}%</span>
+          <button type="button" onClick={zoomIn} aria-label={t.brainstormZoomIn}>
+            <MagnifyingGlassPlus size={16} weight="regular" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {cards.length === 0 && <p>{t.brainstormEmptyState}</p>}
@@ -132,10 +146,12 @@ export function Canvas() {
       )}
 
       <div className="brainstorm-viewport" data-testid="brainstorm-viewport">
-        <EdgeLayer cards={cards} edges={edges} />
-        {cards.map((card) => (
-          <Card key={card.id} card={card} onMoveEnd={moveCard} onRemove={removeCard} onOpenIdea={handleOpenIdea} />
-        ))}
+        <div className="brainstorm-canvas-surface" style={{ transform: `scale(${scale})` }}>
+          <EdgeLayer cards={cards} edges={edges} />
+          {cards.map((card) => (
+            <Card key={card.id} card={card} onMoveEnd={moveCard} onRemove={removeCard} onOpenIdea={handleOpenIdea} />
+          ))}
+        </div>
       </div>
     </section>
   );

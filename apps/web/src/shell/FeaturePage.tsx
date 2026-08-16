@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { AgentsPage } from '../features/agents/AgentsPage';
 import { AIAdminPage } from '../features/ai-admin/AIAdminPage';
 import { BoardsList } from '../features/boards/BoardsList';
@@ -20,54 +21,35 @@ interface FeaturePageProps {
   item: NavItem;
 }
 
+interface RenderContext {
+  projectId: string | null;
+}
+
+const RENDERERS: Record<string, (ctx: RenderContext) => ReactElement | null> = {
+  '/overview': () => <ProjectOverview />,
+  '/brainstorm': () => <Canvas />,
+  '/ideas': () => <IdeasList />,
+  '/runs': ({ projectId }) => (projectId ? <AgentsPage projectId={projectId} /> : null),
+  '/members': () => <MembersList />,
+  '/boards': () => <BoardsList />,
+  '/tasks': () => <TasksList />,
+  '/approvals': () => <ApprovalsPage />,
+  '/speckit': () => <SpecKitPage />,
+  '/notifications': () => <NotificationsPage />,
+  '/ai-admin': () => <AIAdminPage />,
+  '/files': () => <FilesList />,
+  '/integrations': () => <IntegrationsPage />,
+  '/settings': () => <SettingsPage />,
+};
+
 export function FeaturePage({ item }: FeaturePageProps) {
   const { t } = useLocaleContext();
   const { status, current } = useTenancyContext();
   const projectId = status === 'ready' && current ? current.id : null;
 
-  if (item.available && item.path === '/overview') {
-    return <ProjectOverview />;
-  }
-
-  if (item.available && item.path === '/brainstorm') {
-    return <Canvas />;
-  }
-  if (item.available && item.path === '/ideas') {
-    return <IdeasList />;
-  }
-  if (item.available && item.path === '/runs' && projectId) {
-    return <AgentsPage projectId={projectId} />;
-  }
-  if (item.available && item.path === '/members') {
-    return <MembersList />;
-  }
-  if (item.available && item.path === '/boards') {
-    return <BoardsList />;
-  }
-  if (item.available && item.path === '/tasks') {
-    return <TasksList />;
-  }
-  if (item.available && item.path === '/approvals') {
-    return <ApprovalsPage />;
-  }
-  if (item.available && item.path === '/speckit') {
-    return <SpecKitPage />;
-  }
-  if (item.available && item.path === '/notifications') {
-    return <NotificationsPage />;
-  }
-  if (item.available && item.path === '/ai-admin') {
-    return <AIAdminPage />;
-  }
-  if (item.available && item.path === '/files') {
-    return <FilesList />;
-  }
-  if (item.available && item.path === '/integrations') {
-    return <IntegrationsPage />;
-  }
-  if (item.available && item.path === '/settings') {
-    return <SettingsPage />;
-  }
+  const render = item.available ? RENDERERS[item.path] : undefined;
+  const rendered = render?.({ projectId });
+  if (rendered) return rendered;
 
   return (
     <section className="shell-feature-page">

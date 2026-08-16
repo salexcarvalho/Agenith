@@ -3,8 +3,20 @@ services:
     ports: ["5432:5432"]
   redis:
     ports: ["6379:6379"]
+  # Local dev has no real SMTP server — without a catcher, register/password-reset/invitation
+  # emails silently fail (SmtpNotificationAdapter logs a warning and swallows the error, since
+  # a transient email failure must never break the mutation it's attached to). Mailpit gives a
+  # web UI to read the actual verification tokens locally. Not present in staging/prod overlays,
+  # where a real SMTP relay is configured via .env.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["${AGENITH_MAILPIT_WEB_PORT:-8025}:8025"]
+    networks: [agenith]
   rustfs:
-    ports: ["9000:9000", "9001:9001"]
+    # Host ports shifted off 9000/9001 — another local project (agentsia-minio-1) already
+    # binds those on this machine. Container-internal port stays 9000 (RUSTFS_ENDPOINT
+    # points containers at it over the compose network, unaffected by this host remap).
+    ports: ["${AGENITH_RUSTFS_PORT:-9002}:9000", "${AGENITH_RUSTFS_CONSOLE_PORT:-9003}:9001"]
     environment:
       # Single-disk dev/CI hosts back all rustfs{0..3} paths by the same physical
       # device, which trips RustFS's erasure-coding safety check. Not set in
@@ -15,6 +27,13 @@ services:
       context: ./apps/api
       dockerfile: Dockerfile.dev
     ports: ["${AGENITH_API_PORT:-8000}:8000"]
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_USE_TLS: "false"
+    depends_on:
+      mailpit:
+        condition: service_started
     volumes:
       - ./apps/api/src:/app/src
       - ./apps/api/tests:/app/tests
@@ -22,6 +41,14 @@ services:
       # runnable immediately in dev without an image rebuild — found the hard way running this
       # feature's own 0018 migration against a disposable database (feature 023).
       - ./apps/api/migrations:/app/migrations
+  worker:
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_USE_TLS: "false"
+    depends_on:
+      mailpit:
+        condition: service_started
   web:
     build:
       context: ./apps/web

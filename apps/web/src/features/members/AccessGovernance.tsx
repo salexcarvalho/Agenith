@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
-import { decideProjectInvitation, fetchAuthorizationAuditEvents, fetchProjectInvitations, proposeProjectInvitation, type AuthorizationAuditEventDto, type InvitationDto } from './api/membersClient';
+import { decideProjectInvitation, fetchAuthorizationAuditEvents, fetchProjectInvitations, lookupInviteeByEmail, proposeProjectInvitation, type AuthorizationAuditEventDto, type InvitationDto } from './api/membersClient';
 
 const PROJECT_ROLES = ['PROJECT_MANAGER', 'EDITOR', 'MEMBER', 'VIEWER'];
 
@@ -9,7 +9,7 @@ export function AccessGovernance({ projectId, organizationId }: { projectId: str
   const { t, locale } = useLocaleContext();
   const [invitations, setInvitations] = useState<InvitationDto[]>([]);
   const [events, setEvents] = useState<AuthorizationAuditEventDto[]>([]);
-  const [inviteeId, setInviteeId] = useState('');
+  const [inviteeEmail, setInviteeEmail] = useState('');
   const [role, setRole] = useState('MEMBER');
   const [error, setError] = useState<string | null>(null);
   const refresh = () => Promise.all([fetchProjectInvitations(projectId).then(setInvitations), fetchAuthorizationAuditEvents(organizationId).then(setEvents)]).catch(() => setError(t.membersGovernanceLoadError));
@@ -17,8 +17,20 @@ export function AccessGovernance({ projectId, organizationId }: { projectId: str
 
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(null);
-    try { await proposeProjectInvitation(projectId, inviteeId.trim(), role); setInviteeId(''); await refresh(); }
-    catch { setError(t.membersManageForbidden); }
+    let inviteeId: string;
+    try {
+      inviteeId = (await lookupInviteeByEmail(projectId, inviteeEmail.trim())).user_id;
+    } catch {
+      setError(t.membersInviteeNotFound);
+      return;
+    }
+    try {
+      await proposeProjectInvitation(projectId, inviteeId, role);
+      setInviteeEmail('');
+      await refresh();
+    } catch {
+      setError(t.membersManageForbidden);
+    }
   }
   async function decide(id: string, action: 'approve' | 'reject' | 'cancel') {
     setError(null);
@@ -30,7 +42,7 @@ export function AccessGovernance({ projectId, organizationId }: { projectId: str
     <h2>{t.membersInvitationsTitle}</h2><p className="field-help">{t.membersInvitationHelp}</p>
     {error && <p className="state-error" role="alert">{error}</p>}
     <form className="members-invitation-form" onSubmit={submit}>
-      <label>{t.membersInviteeIdLabel}<input value={inviteeId} onChange={(event) => setInviteeId(event.target.value)} required /></label>
+      <label>{t.membersInviteeEmailLabel}<input type="email" value={inviteeEmail} onChange={(event) => setInviteeEmail(event.target.value)} required /></label>
       <label>{t.membersRoleLabel}<select value={role} onChange={(event) => setRole(event.target.value)}>{PROJECT_ROLES.map((item) => <option key={item}>{item}</option>)}</select></label>
       <Button type="submit">{t.membersInviteAction}</Button>
     </form>

@@ -272,6 +272,45 @@ arquivos); web build limpo, Vitest 135/135 (4 testes novos), tsc limpo. `api-fro
 atualizado marcando o gap 6 como fechado. **Nenhum commit feito** — árvore de trabalho pendente de
 autorização explícita do usuário.
 
+## Commit + push (2026-08-16)
+
+Usuário mandou "Comitê enpush" — commitado tudo que estava pendente das sessões 023-026 num
+commit só (213 arquivos, `4c5b4da`) e enviado pra `origin/main` (`268791c..4c5b4da`). Sem
+segredo/credencial no diff (checado antes do add), `.gitignore` cobria node_modules/.venv/etc.
+
+## Auditoria "está 100%?" (2026-08-16)
+
+Usuário perguntou se faltava algo das specs. Fork de auditoria confirmou: zero TODO/FIXME/stub
+no código; todo unchecked item de tasks.md é drill de infra externa já documentado (device físico,
+GHCR, docker compose ao vivo). Únicos gaps reais: 2 itens do audit 024 que exigiam contrato de API
+novo (não só frontend) — descoberta de "meus convites"/busca por email, e navegação de
+Organização/Workspace além do seletor de projeto (incluindo projeto arquivado sem volta).
+
+## Feature 027 — descoberta de convites e navegação de tenancy (2026-08-16)
+
+Usuário confirmou: fechar os 2 últimos. Spec/plan/tasks em
+`specs/027-invitations-tenancy-switcher/` (4 user stories, 11 FRs, 35 tasks).
+
+Implementado: `GET /invitations/mine` (convites aprovados e não expirados do usuário, cross-
+Project, sem precisar já saber o ID); `GET /projects/{id}/invitations/lookup?email=` (resolve
+email pra user_id, mesmo gate `PROPOSE_INVITATION` do fluxo por ID, nunca virou diretório
+público); `include_archived` em `GET /workspaces/{id}/projects` + `POST /projects/{id}/unarchive`
+(mesmo gate PROJECT_MANAGER do archive). Fallback de Organização/Workspace em `MembersList.tsx`
+quando não há Projeto selecionado (bug real: a página inteira de Members — inclusive gestão de
+Organização/Workspace — ficava morta pra quem tinha Organização mas zero Projetos, porque
+derivava org/workspace só do projeto selecionado).
+
+**Achado real, corrigido**: `POST /projects/{id}/archive` nunca escreveu evento de auditoria
+(zero `AuthorizationAuditEventType` pra isso existia). Como a feature precisava que `restore`
+fosse auditável (FR-007), adicionei `PROJECT_ARCHIVED` e `PROJECT_RESTORED` pros dois ficarem
+simétricos — migration `0020_project_archive_audit` (aditiva, só enum).
+
+Gates: API 766/766 (11 testes novos), Ruff/mypy limpos (333 arquivos). Web: 157/157 (7 testes
+novos), tsc limpo, build limpo. `api-frontend-parity.md`: **todos os 6 gaps originais do audit
+024 agora fechados** (025 fechou o 6; 026 fechou 2/4/5; 027 fechou 1/3). Validação manual do
+quickstart.md não rodou em browser real — coberta por equivalente automatizado. **Nenhum commit
+feito ainda.**
+
 ## Feature 026 — fechamento de paridade API-frontend (2026-08-16)
 
 Usuário pediu explicitamente: "Tudo q está na api deve estar em front". Levantei os 133 endpoints

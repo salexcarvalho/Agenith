@@ -73,3 +73,42 @@ describe('MembersList shows the real project roster (fixes the empty-forever Mem
     expect(await screen.findByText('No members yet.')).toBeTruthy();
   });
 });
+
+describe('MembersList Organization/Workspace fallback (feature 027, US4)', () => {
+  it('reaches Organization member management with zero Projects', async () => {
+    global.fetch = (async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/projects/switcher')) return new Response(JSON.stringify([]), { status: 200 });
+      if (url === '/organizations') {
+        return new Response(JSON.stringify([{ id: 'org1', name: 'Acme' }]), { status: 200 });
+      }
+      if (url.includes('/workspaces?organization_id=org1')) {
+        return new Response(JSON.stringify([{ id: 'ws1', organization_id: 'org1', name: 'WS', is_default: true, archived_at: null }]), { status: 200 });
+      }
+      if (url === '/organizations/org1/members') {
+        return new Response(JSON.stringify({ members: [{ user_id: 'u1', email: 'owner@example.com', role: 'OWNER', lifecycle_state: 'active', lifecycle_changed_at: null }] }), { status: 200 });
+      }
+      if (url === '/workspaces/ws1/members') {
+        return new Response(JSON.stringify({ members: [] }), { status: 200 });
+      }
+      return new Response(JSON.stringify({}), { status: 200 });
+    }) as typeof fetch;
+
+    renderWithProviders(<MembersList />);
+
+    expect(await screen.findByText('owner@example.com')).toBeTruthy();
+  });
+
+  it('shows the empty state when the user has no Organization at all', async () => {
+    global.fetch = (async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/projects/switcher')) return new Response(JSON.stringify([]), { status: 200 });
+      if (url === '/organizations') return new Response(JSON.stringify([]), { status: 200 });
+      return new Response(JSON.stringify({}), { status: 200 });
+    }) as typeof fetch;
+
+    renderWithProviders(<MembersList />);
+
+    expect(await screen.findByText('No project selected')).toBeTruthy();
+  });
+});
