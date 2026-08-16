@@ -1,7 +1,7 @@
 """Unit tests for Project domain entities."""
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
 
@@ -29,7 +29,7 @@ class TestProject:
         project_id = uuid.uuid4()
         workspace_id = uuid.uuid4()
         creator_id = uuid.uuid4()
-        now = datetime.now()
+        now = datetime.now(UTC)
 
         project = Project(
             id=project_id,
@@ -59,8 +59,8 @@ class TestProject:
             visibility=ProjectVisibility.WORKSPACE,
             archived_at=None,
             created_by=uuid.uuid4(),
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
         assert project.visibility == ProjectVisibility.WORKSPACE
@@ -74,8 +74,8 @@ class TestProject:
             visibility=ProjectVisibility.PRIVATE,
             archived_at=None,
             created_by=uuid.uuid4(),
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
         with pytest.raises(AttributeError):
@@ -90,8 +90,8 @@ class TestProject:
             visibility=ProjectVisibility.PRIVATE,
             archived_at=None,
             created_by=uuid.uuid4(),
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
         assert project.is_active() is True
@@ -103,10 +103,10 @@ class TestProject:
             workspace_id=uuid.uuid4(),
             name="Archived Project",
             visibility=ProjectVisibility.PRIVATE,
-            archived_at=datetime.now(),
+            archived_at=datetime.now(UTC),
             created_by=uuid.uuid4(),
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
         assert project.is_active() is False

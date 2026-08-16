@@ -172,6 +172,31 @@ export interface UsageDashboardDto {
   cost_is_estimate: boolean;
 }
 
+export interface ProjectUsageRecordDto {
+  id: string;
+  provider: string;
+  model_id: string;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  latency_ms: number;
+  status: string;
+  estimated_cost: number | null;
+  estimated_cost_available: boolean;
+  user_id: string;
+  created_at: string;
+}
+
+export interface ProjectUsageDto {
+  records: ProjectUsageRecordDto[];
+}
+
+/** Project-scoped raw usage (feature 011/026) — reachable to any Project member, distinct from
+ * `fetchUsageDashboard`'s Organization-admin-gated aggregate view. */
+export async function fetchProjectUsage(projectId: string): Promise<ProjectUsageDto> {
+  const response = await fetch(`/projects/${projectId}/ai/usage`, { credentials: 'include' });
+  return handle<ProjectUsageDto>(response);
+}
+
 export async function fetchUsageDashboard(
   orgId: string,
   scope?: { scope: 'workspace' | 'project'; scopeId: string },

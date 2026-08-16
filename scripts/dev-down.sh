@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 set -euo pipefail
-docker compose --env-file .env -f compose.yml -f compose.dev.yml down
+docker compose --env-file .env -f docker-compose.yml -f docker-compose.dev.yml down

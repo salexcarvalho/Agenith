@@ -25,7 +25,7 @@ class TestProjectTenantIsolation:
     def test_private_project_non_member_denied_read(self, client: TestClient, sent_emails: list[dict]):
         """T032: Org/Workspace member without ProjectMembership → 404 reading a PRIVATE project."""
         owner = TestClient(client.app, base_url="https://testserver")
-        org_id, workspace_id = _bootstrap_org_and_workspace(owner, sent_emails, "owner1@example.com")
+        _org_id, workspace_id = _bootstrap_org_and_workspace(owner, sent_emails, "owner1@example.com")
 
         created = owner.post(
             "/projects",

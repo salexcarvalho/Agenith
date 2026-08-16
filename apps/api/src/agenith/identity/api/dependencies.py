@@ -18,6 +18,7 @@ from agenith.identity.infrastructure.repository import (
     PasswordResetTokenRepository,
     SessionRepository,
     UserPreferenceRepository,
+    UserProfileRepository,
     UserRepository,
 )
 from agenith.notifications.port import NotificationPort
@@ -75,6 +76,10 @@ def get_preference_repository(db: DbSession = Depends(get_db)) -> UserPreference
     return UserPreferenceRepository(db)
 
 
+def get_profile_repository(db: DbSession = Depends(get_db)) -> UserProfileRepository:
+    return UserProfileRepository(db)
+
+
 def get_audit_writer(db: DbSession = Depends(get_db)) -> AuditWriter:
     return AuditWriter(AuthAuditEventRepository(db))
 
@@ -93,6 +98,14 @@ def get_registration_rate_limiter() -> RateLimiter:
 
 def get_reset_request_rate_limiter() -> RateLimiter:
     return RateLimiter(_redis_client, key_prefix="auth:reset_request_attempts")
+
+
+def get_change_password_rate_limiter() -> RateLimiter:
+    return RateLimiter(_redis_client, key_prefix="auth:change_password_attempts")
+
+
+def get_reactivation_rate_limiter() -> RateLimiter:
+    return RateLimiter(_redis_client, key_prefix="auth:reactivation_attempts")
 
 
 def client_descriptor_from_request(request: Request) -> str | None:

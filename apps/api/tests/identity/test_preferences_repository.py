@@ -1,7 +1,7 @@
 """Tests for UserPreferenceRepository."""
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy.orm import Session as DbSession
@@ -24,7 +24,7 @@ def user(db: DbSession) -> UserModel:
         id=uuid.uuid4(),
         email="test@example.com",
         password_hash="hashed_password",
-        email_verified_at=datetime.now(),
+        email_verified_at=datetime.now(UTC),
     )
     db.add(user)
     db.commit()

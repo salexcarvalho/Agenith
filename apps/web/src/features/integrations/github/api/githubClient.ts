@@ -54,6 +54,12 @@ export async function connectAccount(orgId: string, accessToken: string): Promis
   return handle<ConnectionDto>(response);
 }
 
+export async function getConnection(orgId: string): Promise<ConnectionDto | null> {
+  const response = await fetch(`/organizations/${orgId}/integrations/github/connection`, { credentials: 'include' });
+  if (response.status === 404) return null;
+  return handle<ConnectionDto>(response);
+}
+
 export async function revokeConnection(orgId: string): Promise<void> {
   const response = await fetch(`/organizations/${orgId}/integrations/github/connection`, {
     method: 'DELETE',

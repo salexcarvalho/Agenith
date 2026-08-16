@@ -7,10 +7,12 @@ import { useApiResource } from '../../../../../../../../../../../src/api/useApiR
 import { addTaskComment, getTask, getTaskActivity, updateTask, type TaskActivityEvent } from '../../../../../../../../../../../src/tasks/api';
 import { useAppTheme } from '../../../../../../../../../../../src/theme/ThemeProvider';
 import { ErrorState, LoadingState } from '../../../../../../../../../../../src/ui/ResourceState';
+import { useLocale } from '../../../../../../../../../../../src/i18n/LocaleProvider';
 
 export default function TaskDetailScreen() {
   const { projectId, taskId } = useLocalSearchParams<{ projectId: string; taskId: string }>();
   const { tokens } = useAppTheme();
+  const { t } = useLocale();
   const task = useApiResource(() => getTask(taskId), [taskId]);
   const activity = useApiResource(() => getTaskActivity(taskId), [taskId]);
 
@@ -53,13 +55,13 @@ export default function TaskDetailScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: tokens.colorSurfacePrimary, padding: 16 }}>
       <Text testID="task-title" style={{ fontSize: 22, color: tokens.colorTextPrimary }}>{task.data.title}</Text>
-      <Text style={{ color: tokens.colorTextSecondary, marginBottom: 12 }}>{task.data.priority ?? 'no priority'}</Text>
+      <Text style={{ color: tokens.colorTextSecondary, marginBottom: 12 }}>{task.data.priority ?? t('noPriority')}</Text>
 
       {!editing && (
         <>
           <Text testID="task-description" style={{ color: tokens.colorTextPrimary, marginBottom: 12 }}>{task.data.description}</Text>
           <TouchableOpacity testID="task-edit-toggle" onPress={() => setEditing(true)}>
-            <Text style={{ color: tokens.colorAccent }}>Edit</Text>
+            <Text style={{ color: tokens.colorAccent }}>{t('editLabel')}</Text>
           </TouchableOpacity>
         </>
       )}
@@ -76,37 +78,37 @@ export default function TaskDetailScreen() {
           <AiAssistTrigger projectId={projectId} agentId="task-writing-assistant" skillId="draft_task" onAccept={setDescription} />
           {editKind && (
             <Text testID="task-edit-denied" style={{ color: tokens.colorError, marginVertical: 8 }}>
-              You don't have permission to edit this Task.
+              {t('taskEditDenied')}
             </Text>
           )}
           <TouchableOpacity testID="task-edit-save" onPress={saveEdit}>
-            <Text style={{ color: tokens.colorAccent }}>Save</Text>
+            <Text style={{ color: tokens.colorAccent }}>{t('saveLabel')}</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      <Text testID="task-checklist-heading" style={{ fontSize: 16, color: tokens.colorTextPrimary, marginTop: 16 }}>Checklist ({checklist.length})</Text>
-      <Text testID="task-dependencies-heading" style={{ fontSize: 16, color: tokens.colorTextPrimary, marginTop: 8 }}>Dependencies ({dependencies.length})</Text>
+      <Text testID="task-checklist-heading" style={{ fontSize: 16, color: tokens.colorTextPrimary, marginTop: 16 }}>{t('checklistTitle')} ({checklist.length})</Text>
+      <Text testID="task-dependencies-heading" style={{ fontSize: 16, color: tokens.colorTextPrimary, marginTop: 8 }}>{t('dependenciesTitle')} ({dependencies.length})</Text>
 
-      <Text style={{ fontSize: 18, color: tokens.colorTextPrimary, marginTop: 20, marginBottom: 8 }}>Comments</Text>
+      <Text style={{ fontSize: 18, color: tokens.colorTextPrimary, marginTop: 20, marginBottom: 8 }}>{t('commentsTitle')}</Text>
       <FlatList
         testID="task-comments-list"
         data={comments}
         keyExtractor={(e: TaskActivityEvent) => String(e.data.comment_id)}
-        ListEmptyComponent={<Text style={{ color: tokens.colorTextSecondary }}>No comments yet.</Text>}
+        ListEmptyComponent={<Text style={{ color: tokens.colorTextSecondary }}>{t('emptyComments')}</Text>}
         renderItem={({ item }: { item: TaskActivityEvent }) => (
           <Text style={{ color: tokens.colorTextPrimary, marginBottom: 8 }}>{String(item.data.body)}</Text>
         )}
       />
       <TextInput
         testID="task-comment-input"
-        placeholder="Add a comment"
+        placeholder={t('addCommentPlaceholder')}
         value={comment}
         onChangeText={setComment}
         style={{ borderWidth: 1, borderColor: tokens.colorBorder, borderRadius: 8, padding: 12, marginTop: 8, color: tokens.colorTextPrimary }}
       />
       <TouchableOpacity testID="task-comment-submit" onPress={submitComment}>
-        <Text style={{ color: tokens.colorAccent }}>Post comment</Text>
+        <Text style={{ color: tokens.colorAccent }}>{t('postCommentLabel')}</Text>
       </TouchableOpacity>
     </View>
   );

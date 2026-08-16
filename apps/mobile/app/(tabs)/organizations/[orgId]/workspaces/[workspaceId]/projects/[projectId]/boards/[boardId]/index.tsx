@@ -7,10 +7,12 @@ import { getBoard, listBoardTasks, moveTask, type Task } from '../../../../../..
 import { lastPositionInColumn, rankBetween } from '../../../../../../../../../../src/tasks/ordering';
 import { useAppTheme } from '../../../../../../../../../../src/theme/ThemeProvider';
 import { ErrorState, LoadingState } from '../../../../../../../../../../src/ui/ResourceState';
+import { useLocale } from '../../../../../../../../../../src/i18n/LocaleProvider';
 
 export default function BoardScreen() {
   const { orgId, workspaceId, projectId, boardId } = useLocalSearchParams<{ orgId: string; workspaceId: string; projectId: string; boardId: string }>();
   const { tokens } = useAppTheme();
+  const { t } = useLocale();
   const board = useApiResource(() => getBoard(boardId), [boardId]);
   const tasks = useApiResource(() => listBoardTasks(boardId), [boardId]);
 
@@ -27,11 +29,11 @@ export default function BoardScreen() {
       tasks.retry();
     } catch (err) {
       if (err instanceof ApiError && err.code === 'wip_limit_exceeded') {
-        setMoveError('This column is at its WIP limit.');
+        setMoveError(t('wipLimitError'));
       } else if (err instanceof ApiError && err.code === 'stale_position') {
-        setMoveError('This task was already moved elsewhere — refresh and try again.');
+        setMoveError(t('stalePositionError'));
       } else {
-        setMoveError('Could not move the task. Please try again.');
+        setMoveError(t('moveTaskError'));
       }
     }
   };
@@ -59,7 +61,7 @@ export default function BoardScreen() {
                 <TouchableOpacity style={{ padding: 8, borderWidth: 1, borderColor: tokens.colorBorder, borderRadius: 6, marginTop: 8 }}>
                   <Text style={{ color: tokens.colorTextPrimary }}>{task.title}</Text>
                   <TouchableOpacity testID={`task-move-${task.id}`} onPress={() => setMovingTask(task)}>
-                    <Text style={{ color: tokens.colorAccent, marginTop: 4 }}>Move to…</Text>
+                    <Text style={{ color: tokens.colorAccent, marginTop: 4 }}>{t('moveToLabel')}</Text>
                   </TouchableOpacity>
                 </TouchableOpacity>
               </Link>
@@ -71,7 +73,7 @@ export default function BoardScreen() {
       <Modal visible={!!movingTask} transparent animationType="slide" testID="move-action-sheet">
         <View style={{ flex: 1, justifyContent: 'flex-end' }}>
           <View style={{ backgroundColor: tokens.colorSurfacePrimary, padding: 16 }}>
-            <Text style={{ color: tokens.colorTextPrimary, marginBottom: 12 }}>Move "{movingTask?.title}" to…</Text>
+            <Text style={{ color: tokens.colorTextPrimary, marginBottom: 12 }}>{t('moveToLabel')} {movingTask?.title}</Text>
             {board.data.columns.map((column) => (
               <TouchableOpacity key={column.id} testID={`move-target-${column.id}`} onPress={() => onPickColumn(column.id)} style={{ paddingVertical: 8 }}>
                 <Text style={{ color: tokens.colorAccent }}>{column.name}</Text>
@@ -79,7 +81,7 @@ export default function BoardScreen() {
             ))}
             {moveError && <Text testID="move-error" style={{ color: tokens.colorError, marginTop: 8 }}>{moveError}</Text>}
             <TouchableOpacity testID="move-cancel" onPress={() => setMovingTask(null)} style={{ marginTop: 12 }}>
-              <Text style={{ color: tokens.colorTextSecondary }}>Cancel</Text>
+              <Text style={{ color: tokens.colorTextSecondary }}>{t('cancelLabel')}</Text>
             </TouchableOpacity>
           </View>
         </View>

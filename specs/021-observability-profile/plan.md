@@ -7,7 +7,7 @@
 ## Summary
 
 Extends 001's existing cross-cutting infrastructure — `logging.py` (structlog), `health/router.py`
-(`/health/live`, `/health/ready`), `config.py` (`Settings`), and the base `compose.yml` — with
+(`/health/live`, `/health/ready`), `config.py` (`Settings`), and the base `docker-compose.yml` — with
 request/correlation-ID propagation, a metrics endpoint, OpenTelemetry instrumentation hooks, and a
 new optional `observability` Docker Compose profile (OpenTelemetry Collector, Prometheus, Grafana,
 Loki+Tempo). No new domain module — this is infrastructure/operational work, not a business-logic
@@ -54,7 +54,7 @@ request). FR-009 requires zero raw secrets/tokens/full-auth-headers/unnecessary-
 telemetry — this shapes what the instrumentation captures (request path/method/status/duration/
 correlation-ID; never headers/bodies wholesale).
 
-**Scale/Scope**: Extends 001's existing files (`logging.py`, `config.py`, `health/`, `compose.yml`)
+**Scale/Scope**: Extends 001's existing files (`logging.py`, `config.py`, `health/`, `docker-compose.yml`)
 plus adds a new `apps/api/src/agenith/observability/` support module (middleware for correlation-ID
 propagation, metrics-endpoint route, OTel setup) — this is the one new lightweight module this
 feature introduces, but it is infrastructure/middleware, not a business-domain module, so it does
@@ -120,8 +120,8 @@ apps/api/src/agenith/health/router.py    # UNCHANGED — existing /health/live, 
 apps/api/tests/observability/
 └── (correlation-ID, metrics-endpoint, redaction, cross-boundary-propagation tests)
 
-compose.yml                              # EXTENDED: api/worker gain OTEL_EXPORTER_ENDPOINT env var (optional)
-compose.observability.yml                # NEW: otel-collector, prometheus, grafana, loki, tempo services, `profiles: ["observability"]`
+docker-compose.yml                              # EXTENDED: api/worker gain OTEL_EXPORTER_ENDPOINT env var (optional)
+docker-compose.observability.yml                # NEW: otel-collector, prometheus, grafana, loki, tempo services, `profiles: ["observability"]`
 
 infra/observability/                      # NEW: Grafana dashboard-as-code (JSON provisioning), Prometheus scrape config, OTel Collector config
 ├── grafana/dashboards/{api,worker,infra}.json
@@ -134,7 +134,7 @@ docs/architecture/OBSERVABILITY.md        # EXTENDED: operational setup instruct
 
 **Structure Decision**: A new lightweight `observability/` support module under
 `apps/api/src/agenith/` (middleware/instrumentation only, no domain entities, no repository) plus a
-separate `compose.observability.yml` overlay file (keeping the base `compose.yml` unmodified in
+separate `docker-compose.observability.yml` overlay file (keeping the base `docker-compose.yml` unmodified in
 spirit — only adding optional env vars — consistent with FR-006/FR-011's independence requirement).
 `infra/observability/` holds dashboard-as-code and collector/scrape configuration, mirroring the
 existing top-level `infra/` directory's role for infrastructure-as-code (separate from application

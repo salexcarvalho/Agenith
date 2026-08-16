@@ -69,7 +69,7 @@ configuração adicional. Métricas/tracing/dashboards opcionais (Prometheus, Gr
 Collector, Loki, Tempo) podem ser adicionados sem nenhuma mudança de código:
 
 ```
-docker compose -f compose.yml -f compose.observability.yml --profile observability up
+docker compose -f docker-compose.yml -f docker-compose.observability.yml --profile observability up
 ```
 
 Veja [`docs/architecture/OBSERVABILITY.md`](docs/architecture/OBSERVABILITY.md) para o que cada

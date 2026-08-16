@@ -4,9 +4,13 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from agenith.identity.domain.errors import AccountNotVerified, InvalidCredentials
+from agenith.identity.domain.errors import (
+    AccountDeactivated,
+    AccountNotVerified,
+    InvalidCredentials,
+)
 from agenith.identity.infrastructure.audit import AuditWriter
-from agenith.identity.infrastructure.models import SessionModel
+from agenith.identity.infrastructure.models import LifecycleStateEnum, SessionModel
 from agenith.identity.infrastructure.password_hasher import verify_password
 from agenith.identity.infrastructure.repository import SessionRepository, UserRepository
 
@@ -33,6 +37,10 @@ class LoginUseCase:
         if user is None or not verify_password(password, user.password_hash):
             self._audit.record("login_failure", user.id if user else None)
             raise InvalidCredentials()
+
+        if user.lifecycle_state != LifecycleStateEnum.ACTIVE:
+            self._audit.record("login_failure", user.id)
+            raise AccountDeactivated()
 
         if user.email_verified_at is None:
             self._audit.record("login_failure", user.id)

@@ -15,8 +15,15 @@ AuditEventType = Literal[
     "logout_all",
     "password_reset_requested",
     "password_reset_completed",
+    "password_changed",
+    "password_change_failure",
     "session_revoked",
     "rate_limit_blocked",
+    # Account lifecycle events (feature 025, additive)
+    "account_deactivated",
+    "account_reactivated",
+    "account_deletion_requested",
+    "account_deleted",
 ]
 
 

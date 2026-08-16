@@ -11,9 +11,13 @@ export function usePushTapNavigation(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
 
-    const navigate = (deepLink: PushDeepLink | undefined) => {
+    const navigate = async (deepLink: PushDeepLink | undefined) => {
       if (!deepLink) return;
-      router.push(resolveDeepLinkPath(deepLink));
+      try {
+        router.push(await resolveDeepLinkPath(deepLink));
+      } catch {
+        // A revoked or stale tenancy reference fails closed and leaves navigation unchanged.
+      }
     };
 
     Notifications.getLastNotificationResponseAsync().then((response) => {

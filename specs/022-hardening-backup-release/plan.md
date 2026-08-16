@@ -7,7 +7,7 @@
 ## Summary
 
 Operationalizes DEPLOYMENT.md's Production goals and SECURITY.md's Supply chain controls: a
-production-hardened `compose.prod.yml` (no bind mounts, migration job, HTTPS/reverse-proxy
+production-hardened `docker-compose.prod.yml` (no bind mounts, migration job, HTTPS/reverse-proxy
 guidance, restart policies — several already partially present, this feature completes the set),
 documented/tested PostgreSQL and RustFS backup/restore procedures, a documented Redis recovery
 posture, and a release pipeline extending the existing `.github/workflows/ci.yml` with dependency/
@@ -40,7 +40,7 @@ feature does not touch mobile or the dev/staging/homolog environments beyond wha
 already established for them.
 
 **Project Type**: Infrastructure/release-engineering feature — no new domain module, no frontend
-work, extends `.github/workflows/`, `compose.prod.yml`, and `docs/architecture/DEPLOYMENT.md`/
+work, extends `.github/workflows/`, `docker-compose.prod.yml`, and `docs/architecture/DEPLOYMENT.md`/
 `SECURITY.md` plus new `scripts/backup/` and `scripts/restore/` operational scripts.
 
 **Performance Goals**: No new performance target for application code. Backup procedure MUST
@@ -50,7 +50,7 @@ requires the documented procedure to note expected scaling behavior (e.g., "back
 database size") rather than being silent on it.
 
 **Constraints**: FR-002 (no source bind mounts in production) and FR-016 (health-check-gated
-traffic routing) shape `compose.prod.yml`'s structure directly. FR-010's cross-store consistency
+traffic routing) shape `docker-compose.prod.yml`'s structure directly. FR-010's cross-store consistency
 boundary (Postgres vs. RustFS backup timing) shapes the documented backup procedure's ordering
 recommendation. FR-013's explicit-waiver requirement shapes the scanning job's design — a scan
 failure must be a reviewable gate, not an unconditional hard block with no override path.
@@ -105,7 +105,7 @@ specs/022-hardening-backup-release/
 ### Source Code (repository root)
 
 ```text
-compose.prod.yml                          # EXTENDED: migration job/step, tightened restart/healthcheck coverage, no-bind-mount confirmation (FR-002, FR-003)
+docker-compose.prod.yml                          # EXTENDED: migration job/step, tightened restart/healthcheck coverage, no-bind-mount confirmation (FR-002, FR-003)
 
 scripts/backup/
 ├── backup_postgres.sh                     # NEW (FR-005)
@@ -153,7 +153,7 @@ scenarios beyond standard positive-path checks:
 4. **Migration-job-before-traffic**: verify the production Compose configuration's migration job
    completes (exit 0) before the `api` service's healthcheck can pass (FR-003, User Story 1
    scenario 3).
-5. **No source bind mounts**: a structural test/lint over `compose.prod.yml` confirming zero
+5. **No source bind mounts**: a structural test/lint over `docker-compose.prod.yml` confirming zero
    `volumes:` entries mount a host source path into a service (FR-002, SC-001-adjacent).
 6. **Scan blocks on critical finding**: run the security-scan workflow against a fixture branch
    with a deliberately introduced known-critical dependency vulnerability — expect the release gate

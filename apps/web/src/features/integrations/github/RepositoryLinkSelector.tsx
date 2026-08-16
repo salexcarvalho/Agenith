@@ -50,7 +50,7 @@ export function RepositoryLinkSelector({ projectId }: RepositoryLinkSelectorProp
       </Button>
       {error && <p role="alert">{error}</p>}
       {links.length === 0 ? (
-        <p>{t.githubNoRepositoryLinks}</p>
+        <p className="state-empty">{t.githubNoRepositoryLinks}</p>
       ) : (
         <ul>
           {links.map((link) => (

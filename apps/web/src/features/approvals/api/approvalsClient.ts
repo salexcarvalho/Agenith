@@ -63,6 +63,14 @@ export async function getRequest(projectId: string, requestId: string): Promise<
   return handle<RequestDetailDto>(response);
 }
 
+export async function cancelRequest(projectId: string, requestId: string): Promise<{ id: string; status: string }> {
+  const response = await fetch(`/projects/${projectId}/approvals/requests/${requestId}/cancel`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+  return handle<{ id: string; status: string }>(response);
+}
+
 export async function decideRequest(
   projectId: string,
   requestId: string,

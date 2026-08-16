@@ -323,6 +323,25 @@ class ChecklistItemResponse(BaseModel):
     position: str
 
 
+class ChecklistListResponse(BaseModel):
+    items: list[ChecklistItemResponse]
+
+
+@router.get("/tasks/{task_id}/checklist")
+def list_checklist_items_route(
+    task_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> ChecklistListResponse:
+    task = _get_task_or_404(TaskRepository(db), task_id)
+    if MembershipRepository(db).get_project_membership(session.user_id, task.project_id) is None:
+        raise _not_found()
+    items = TaskRepository(db).list_checklist_items_for_task(task_id)
+    return ChecklistListResponse(
+        items=[ChecklistItemResponse(id=i.id, text=i.text, completed=i.completed, position=i.position) for i in items]
+    )
+
+
 @router.post("/tasks/{task_id}/checklist", status_code=status.HTTP_201_CREATED)
 def add_checklist_item_route(
     task_id: UUID,
@@ -389,6 +408,28 @@ class CommentResponse(BaseModel):
     created_at: datetime
     edited_at: datetime | None = None
     deleted_at: datetime | None = None
+
+
+class CommentListResponse(BaseModel):
+    comments: list[CommentResponse]
+
+
+@router.get("/tasks/{task_id}/comments")
+def list_comments_route(
+    task_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> CommentListResponse:
+    task = _get_task_or_404(TaskRepository(db), task_id)
+    if MembershipRepository(db).get_project_membership(session.user_id, task.project_id) is None:
+        raise _not_found()
+    comments = TaskRepository(db).list_comments_for_task(task_id)
+    return CommentListResponse(
+        comments=[CommentResponse(
+            id=c.id, task_id=c.task_id, author_user_id=c.author_user_id, body=c.body,
+            created_at=c.created_at, edited_at=c.edited_at, deleted_at=c.deleted_at,
+        ) for c in comments]
+    )
 
 
 @router.post("/tasks/{task_id}/comments", status_code=status.HTTP_201_CREATED)
@@ -491,6 +532,27 @@ class DependencyResponse(BaseModel):
     id: UUID
     blocking_task_id: UUID
     blocked_task_id: UUID
+
+
+class DependencyListResponse(BaseModel):
+    dependencies: list[DependencyResponse]
+
+
+@router.get("/tasks/{task_id}/dependencies")
+def list_dependencies_route(
+    task_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> DependencyListResponse:
+    task = _get_task_or_404(TaskRepository(db), task_id)
+    if MembershipRepository(db).get_project_membership(session.user_id, task.project_id) is None:
+        raise _not_found()
+    dependencies = TaskRepository(db).list_dependencies_for_task(task_id)
+    return DependencyListResponse(
+        dependencies=[DependencyResponse(
+            id=d.id, blocking_task_id=d.blocking_task_id, blocked_task_id=d.blocked_task_id,
+        ) for d in dependencies]
+    )
 
 
 @router.post("/tasks/{task_id}/dependencies", status_code=status.HTTP_201_CREATED)

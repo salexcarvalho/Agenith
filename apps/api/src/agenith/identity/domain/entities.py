@@ -2,7 +2,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
 from uuid import UUID
+
+
+class LifecycleState(str, Enum):
+    """User account lifecycle (feature 025)."""
+
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    DELETED = "deleted"
 
 
 @dataclass
@@ -13,6 +22,9 @@ class User:
     email_verified_at: datetime | None
     created_at: datetime
     updated_at: datetime
+    lifecycle_state: LifecycleState = LifecycleState.ACTIVE
+    deactivated_by_user_id: UUID | None = None
+    lifecycle_changed_at: datetime | None = None
 
     @property
     def is_verified(self) -> bool:
@@ -68,4 +80,16 @@ class UserPreference:
     locale: str
     theme: str
     created_at: datetime
+    updated_at: datetime
+
+
+@dataclass
+class UserProfile:
+    """Account-facing projection of User (feature 023) — display name and avatar, additive to
+    the authentication-critical User entity, not a replacement for it."""
+
+    user_id: UUID
+    display_name: str | None
+    avatar_object_key: str | None
+    avatar_content_type: str | None
     updated_at: datetime

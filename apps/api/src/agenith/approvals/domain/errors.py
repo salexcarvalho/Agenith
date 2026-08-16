@@ -18,5 +18,9 @@ class RequestNotPending(Exception):
     """A decision/cancellation was attempted against a non-pending request."""
 
 
+class NotRequestInitiator(Exception):
+    """Cancellation was attempted by someone other than the request's own initiator (feature 026)."""
+
+
 class RationaleRequired(Exception):
     """A decision was submitted with an empty rationale (FR-010)."""

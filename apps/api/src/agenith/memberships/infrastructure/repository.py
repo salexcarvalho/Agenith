@@ -102,6 +102,67 @@ class MembershipRepository:
             .scalar() or 0
         )
 
+    def count_active_owners_for_update(self, organization_id: uuid.UUID) -> int:
+        """Row-lock every OWNER membership of `organization_id` and count how many belong to
+        currently-active users (feature 025).
+
+        MUST run inside the caller's transaction — the lock is held until commit/rollback,
+        which is what makes the last-active-OWNER invariant safe under concurrent requests
+        (research.md Decision 2): a second transaction racing to deactivate/transfer against
+        the same Organization blocks on this query until the first commits, then re-reads
+        fresh (Postgres READ COMMITTED gives each statement a new snapshot after a lock wait).
+        """
+        from agenith.identity.infrastructure.models import LifecycleStateEnum, UserModel
+
+        owner_rows = (
+            self.db.query(OrganizationMembershipModel)
+            .filter(
+                and_(
+                    OrganizationMembershipModel.organization_id == organization_id,
+                    OrganizationMembershipModel.role == OrganizationRole.OWNER,
+                )
+            )
+            .with_for_update()
+            .all()
+        )
+        if not owner_rows:
+            return 0
+        owner_user_ids = [row.user_id for row in owner_rows]
+        return (
+            self.db.query(func.count(UserModel.id))
+            .filter(
+                UserModel.id.in_(owner_user_ids),
+                UserModel.lifecycle_state == LifecycleStateEnum.ACTIVE.value,
+            )
+            .scalar()
+            or 0
+        )
+
+    def list_organizations_where_sole_active_owner(self, user_id: uuid.UUID) -> list[uuid.UUID]:
+        """Organizations where `user_id` is currently the only active OWNER (feature 025).
+
+        Locks each candidate Organization's OWNER rows via `count_active_owners_for_update`
+        as part of the same guard — callers use this both to decide whether to block an
+        action and to build the `organization_ids` list in the `409 last_active_owner`
+        error body.
+        """
+        org_ids = [
+            row.organization_id
+            for row in self.db.query(OrganizationMembershipModel.organization_id)
+            .filter(
+                and_(
+                    OrganizationMembershipModel.user_id == user_id,
+                    OrganizationMembershipModel.role == OrganizationRole.OWNER,
+                )
+            )
+            .all()
+        ]
+        blocking: list[uuid.UUID] = []
+        for organization_id in org_ids:
+            if self.count_active_owners_for_update(organization_id) <= 1:
+                blocking.append(organization_id)
+        return blocking
+
     def update_organization_membership_role(
         self,
         user_id: uuid.UUID,

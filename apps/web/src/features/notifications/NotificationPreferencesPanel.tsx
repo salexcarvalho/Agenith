@@ -25,7 +25,7 @@ export function NotificationPreferencesPanel() {
     <section className="notifications-preferences-panel">
       <h2>{t.notificationsPreferencesTitle}</h2>
       {preferences.length === 0 ? (
-        <p>{t.notificationsNoPreferences}</p>
+        <p className="state-empty">{t.notificationsNoPreferences}</p>
       ) : (
         <ul>
           {preferences.map((pref) => (

@@ -1,7 +1,7 @@
 """Unit tests for Workspace domain entities."""
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
 
@@ -17,7 +17,7 @@ class TestWorkspace:
         workspace_id = uuid.uuid4()
         org_id = uuid.uuid4()
         creator_id = uuid.uuid4()
-        now = datetime.now()
+        now = datetime.now(UTC)
 
         ws = Workspace(
             id=workspace_id,
@@ -47,8 +47,8 @@ class TestWorkspace:
             is_default=False,
             archived_at=None,
             created_by=uuid.uuid4(),
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
         with pytest.raises(AttributeError):
@@ -63,8 +63,8 @@ class TestWorkspace:
             is_default=False,
             archived_at=None,
             created_by=uuid.uuid4(),
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
         assert ws.is_active() is True
@@ -76,10 +76,10 @@ class TestWorkspace:
             organization_id=uuid.uuid4(),
             name="Archived Workspace",
             is_default=False,
-            archived_at=datetime.now(),
+            archived_at=datetime.now(UTC),
             created_by=uuid.uuid4(),
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
         assert ws.is_active() is False

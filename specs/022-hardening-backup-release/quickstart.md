@@ -9,10 +9,10 @@
 
 1. On a fresh test host with only Docker/Compose installed, clone the release package (or a tagged
    checkout) and supply required environment variables per documentation.
-2. Run `docker compose -f compose.yml -f compose.prod.yml up -d`.
+2. Run `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d`.
 3. Confirm all services (postgres/redis/rustfs/api/worker/web) reach healthy state with zero source
    edits (FR-001).
-4. Inspect `compose.prod.yml` — confirm no `volumes:` entry mounts a host source path (FR-002).
+4. Inspect `docker-compose.prod.yml` — confirm no `volumes:` entry mounts a host source path (FR-002).
 5. Confirm the migration job/step completed (exit 0) before `api` began serving (FR-003).
 
 ## Validation Scenario 2 — Backup and restore drill (User Story 2)

@@ -14,7 +14,7 @@ Update the production Compose configuration (or environment file) to reference t
 version's tag, then:
 
 ```
-docker compose -f compose.yml -f compose.prod.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 ```
 
 No new build — the previous image already exists in ghcr.io.

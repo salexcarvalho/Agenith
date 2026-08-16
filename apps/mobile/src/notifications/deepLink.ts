@@ -1,29 +1,24 @@
-export interface PushDeepLink {
-  entity_type: string;
-  entity_id: string;
-  project_id: string;
-}
+import { apiFetch } from '../api/client';
+import { getTask } from '../tasks/api';
 
-/**
- * Maps a push payload's deep_link (contracts/mobile-push-api.md) to an in-app navigation target
- * (FR-010). The payload only ever carries `{entity_type, entity_id, project_id}` — no
- * organization_id/workspace_id/board_id, so those path segments are filled with a placeholder
- * ("_"). This is safe: none of the destination leaf screens (018/019) use those segments for
- * their own data fetching, only `projectId` and the entity's own id — the destination screen's
- * existing access check (a 404, non-enumerating) governs what the user actually sees either way
- * (spec.md Edge Cases), exactly as it would for any other unresolved reference.
- */
-export function resolveDeepLinkPath(deepLink: PushDeepLink): string {
-  const { entity_type: entityType, entity_id: entityId, project_id: projectId } = deepLink;
+export interface PushDeepLink { entity_type: string; entity_id: string; project_id: string; }
+interface SwitcherProject { id: string; workspace_id: string; }
+interface Workspace { id: string; organization_id: string; }
 
-  switch (entityType) {
-    case 'idea':
-      return `/organizations/_/workspaces/_/projects/${projectId}/ideas/${entityId}`;
-    case 'task':
-      return `/organizations/_/workspaces/_/projects/${projectId}/boards/_/tasks/${entityId}`;
-    case 'approval':
-      return `/organizations/_/workspaces/_/projects/${projectId}/approvals/${entityId}`;
-    default:
-      return `/organizations/_/workspaces/_/projects/${projectId}`;
+/** Resolves every parent identifier before navigating; no invented route segment is accepted. */
+export async function resolveDeepLinkPath(deepLink: PushDeepLink): Promise<string> {
+  const projects = await apiFetch<SwitcherProject[]>('/projects/switcher');
+  const project = projects.find((candidate) => candidate.id === deepLink.project_id);
+  if (!project) throw new Error('project_context_not_found');
+  const workspace = await apiFetch<Workspace>(`/workspaces/${project.workspace_id}`);
+  const base = `/organizations/${workspace.organization_id}/workspaces/${workspace.id}/projects/${project.id}`;
+  switch (deepLink.entity_type) {
+    case 'idea': return `${base}/ideas/${deepLink.entity_id}`;
+    case 'task': {
+      const task = await getTask(deepLink.entity_id);
+      return `${base}/boards/${task.board_id}/tasks/${task.id}`;
+    }
+    case 'approval': return `${base}/approvals/${deepLink.entity_id}`;
+    default: return base;
   }
 }

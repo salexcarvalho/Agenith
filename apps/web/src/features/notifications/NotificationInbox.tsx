@@ -29,7 +29,7 @@ export function NotificationInbox() {
         {t.notificationsUnreadOnlyLabel}
       </label>
       {notifications.length === 0 ? (
-        <p>{t.notificationsEmpty}</p>
+        <p className="state-empty">{t.notificationsEmpty}</p>
       ) : (
         <ul>
           {notifications.map((n) => (

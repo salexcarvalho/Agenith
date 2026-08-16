@@ -8,7 +8,10 @@ import { ThemeProvider } from './theme/ThemeProvider';
 import { fetchLiveness, type LivenessStatus } from './api/health';
 import { AuthShell } from './auth/AuthShell';
 import { listSessions, logout } from './auth/api/authClient';
+import { BoardDetail } from './features/boards/BoardDetail';
+import { ApprovalDetail } from './features/approvals/ApprovalDetail';
 import { IdeaDetail } from './features/ideas/IdeaDetail';
+import { TaskDetail } from './features/tasks/TaskDetail';
 import { AppShell } from './shell/AppShell';
 import { FeaturePage } from './shell/FeaturePage';
 import { NAV_ITEMS } from './shell/routes';
@@ -55,6 +58,9 @@ function AppContent() {
             <Route key={item.path} path={item.path} element={<FeaturePage item={item} />} />
           ))}
           <Route path="/ideas/:ideaId" element={<IdeaDetail />} />
+          <Route path="/boards/:boardId" element={<BoardDetail />} />
+          <Route path="/approvals/:requestId" element={<ApprovalDetail />} />
+          <Route path="/tasks/:taskId" element={<TaskDetail />} />
           <Route path="*" element={<Navigate to={NAV_ITEMS[0].path} replace />} />
         </Routes>
       </AppShell>

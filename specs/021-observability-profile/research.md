@@ -52,15 +52,15 @@ infrastructure code.
   FR-002 is a "core," not "optional," requirement; relying solely on OTel context would couple a
   core requirement to the optional profile's SDK being active.
 
-## Decision 4: Compose profile as a separate overlay file, not inline in `compose.yml`
+## Decision 4: Compose profile as a separate overlay file, not inline in `docker-compose.yml`
 
 **Decision**: The `observability` profile's services (OTel Collector, Prometheus, Grafana, Loki,
-Tempo) live in a new `compose.observability.yml`, composed alongside the base `compose.yml` via
-Compose's multi-file merge (`docker compose -f compose.yml -f compose.observability.yml --profile
+Tempo) live in a new `docker-compose.observability.yml`, composed alongside the base `docker-compose.yml` via
+Compose's multi-file merge (`docker compose -f docker-compose.yml -f docker-compose.observability.yml --profile
 observability up`), rather than adding `profiles: ["observability"]` blocks inline into the existing
-`compose.yml`.
+`docker-compose.yml`.
 
-**Rationale**: Keeps the base `compose.yml` (already reviewed/stable from 001) untouched in
+**Rationale**: Keeps the base `docker-compose.yml` (already reviewed/stable from 001) untouched in
 structure — only `api`/`worker` gain one new optional environment variable
 (`OTEL_EXPORTER_ENDPOINT`, empty/unset by default). This directly serves FR-006/FR-011's
 independence requirement by making the optional stack's service definitions physically separate,
@@ -68,10 +68,10 @@ not just logically gated by a profile tag within the same file — reduces risk 
 in the observability section accidentally affecting a core service block.
 
 **Alternatives considered**:
-- *Inline `profiles:` tags within the existing `compose.yml`*: rejected — functionally equivalent
+- *Inline `profiles:` tags within the existing `docker-compose.yml`*: rejected — functionally equivalent
   but mixes optional-stack service definitions into the same file as core services, increasing the
   chance a future edit to the observability block accidentally touches a core service; the existing
-  `compose.dev.yml`/`compose.staging.yml`/etc. already establish the precedent of separate
+  `docker-compose.dev.yml`/`docker-compose.staging.yml`/etc. already establish the precedent of separate
   environment-specific Compose files in this repository, so a separate profile file fits the
   established convention.
 

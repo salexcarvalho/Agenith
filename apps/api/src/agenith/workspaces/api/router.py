@@ -44,6 +44,27 @@ class WorkspaceResponse(BaseModel):
         from_attributes = True
 
 
+@router.get("/{workspace_id}", status_code=status.HTTP_200_OK)
+def get_workspace(
+    workspace_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> WorkspaceResponse:
+    """Resolve a workspace and its organization for an authenticated member."""
+    workspace = WorkspaceRepository(db).get_by_id(workspace_id)
+    if not workspace or not MembershipRepository(db).has_organization_membership(
+        session.user_id, workspace.organization_id
+    ):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    return WorkspaceResponse(
+        id=workspace.id,
+        organization_id=workspace.organization_id,
+        name=workspace.name,
+        is_default=workspace.is_default,
+        archived_at=workspace.archived_at,
+    )
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_workspace(
     body: CreateWorkspaceRequest,

@@ -68,9 +68,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Render merged compose.prod.yml config
+      - name: Render merged docker-compose.prod.yml config
         run: |
-          docker compose -f compose.yml -f compose.prod.yml config > /tmp/merged-prod-config.yml
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config > /tmp/merged-prod-config.yml
         env:
           POSTGRES_PASSWORD: ci
           RUSTFS_ACCESS_KEY: ci

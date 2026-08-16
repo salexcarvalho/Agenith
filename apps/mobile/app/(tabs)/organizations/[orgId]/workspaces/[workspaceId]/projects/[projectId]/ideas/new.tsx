@@ -5,10 +5,12 @@ import { AiAssistTrigger } from '../../../../../../../../../src/ai-assist/AiAssi
 import { ApiError, type ApiErrorKind } from '../../../../../../../../../src/api/client';
 import { createIdea } from '../../../../../../../../../src/ideas/api';
 import { useAppTheme } from '../../../../../../../../../src/theme/ThemeProvider';
+import { useLocale } from '../../../../../../../../../src/i18n/LocaleProvider';
 
 export default function NewIdeaScreen() {
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { tokens } = useAppTheme();
+  const { t } = useLocale();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -29,17 +31,17 @@ export default function NewIdeaScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: tokens.colorSurfacePrimary, padding: 16 }}>
-      <Text style={{ fontSize: 20, color: tokens.colorTextPrimary, marginBottom: 16 }}>New Idea</Text>
+      <Text style={{ fontSize: 20, color: tokens.colorTextPrimary, marginBottom: 16 }}>{t('newIdeaTitle')}</Text>
       <TextInput
         testID="idea-title-input"
-        placeholder="Title"
+        placeholder={t('titleLabel')}
         value={title}
         onChangeText={setTitle}
         style={{ borderWidth: 1, borderColor: tokens.colorBorder, borderRadius: 8, padding: 12, marginBottom: 12, color: tokens.colorTextPrimary }}
       />
       <TextInput
         testID="idea-description-input"
-        placeholder="Description"
+        placeholder={t('descriptionLabel')}
         value={description}
         onChangeText={setDescription}
         multiline
@@ -48,15 +50,15 @@ export default function NewIdeaScreen() {
       <AiAssistTrigger projectId={projectId} agentId="idea-analyst" skillId="analyze_idea" onAccept={setDescription} />
       {errorKind === 'unauthorized' || errorKind === 'not_found' ? (
         <Text testID="idea-create-denied" style={{ color: tokens.colorError, marginBottom: 12 }}>
-          You don't have permission to create Ideas here.
+          {t('ideaCreateDenied')}
         </Text>
       ) : errorKind ? (
         <Text testID="idea-create-error" style={{ color: tokens.colorError, marginBottom: 12 }}>
-          Something went wrong. Please try again.
+          {t('errorGeneric')}
         </Text>
       ) : null}
       <TouchableOpacity testID="idea-create-submit" onPress={onSubmit} disabled={submitting || !title}>
-        {submitting ? <ActivityIndicator color={tokens.colorAccent} /> : <Text style={{ color: tokens.colorAccent }}>Create</Text>}
+        {submitting ? <ActivityIndicator color={tokens.colorAccent} /> : <Text style={{ color: tokens.colorAccent }}>{t('createLabel')}</Text>}
       </TouchableOpacity>
     </View>
   );

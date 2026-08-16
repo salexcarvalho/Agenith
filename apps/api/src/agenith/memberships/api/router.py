@@ -8,14 +8,27 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 
 from agenith.config import Settings
-from agenith.identity.api.dependencies import get_current_session, get_db, get_settings_dep
+from agenith.identity.api.dependencies import (
+    get_audit_writer,
+    get_current_session,
+    get_db,
+    get_session_repository,
+    get_settings_dep,
+    get_user_repository,
+)
+from agenith.identity.application.deactivate_account import deactivate_account
+from agenith.identity.application.reactivate_account import reactivate_account
 from agenith.identity.domain.entities import Session as SessionEntity
+from agenith.identity.domain.errors import LastActiveOwnerError
+from agenith.identity.infrastructure.audit import AuditWriter
+from agenith.identity.infrastructure.repository import SessionRepository, UserRepository
 from agenith.memberships.application.accept_invitation import accept_invitation
 from agenith.memberships.application.approve_invitation import approve_invitation
 from agenith.memberships.application.cancel_invitation import cancel_invitation
 from agenith.memberships.application.propose_invitation import propose_invitation
 from agenith.memberships.application.reject_invitation import reject_invitation
 from agenith.memberships.application.revoke_membership import revoke_membership
+from agenith.memberships.application.transfer_ownership import transfer_ownership
 from agenith.memberships.domain.capability_matrix import Capability, has_capability
 from agenith.memberships.domain.entities import (
     OrganizationRole,
@@ -31,6 +44,9 @@ from agenith.memberships.domain.errors import (
     LastOwnerRequired,
     MembershipPathInvalid,
     NotFound,
+    NotOrganizationOwner,
+    SelfTransferError,
+    TransferTargetNotMember,
 )
 from agenith.memberships.infrastructure.repository import MembershipRepository
 from agenith.organizations.application.assign_organization_role import assign_organization_role
@@ -62,6 +78,49 @@ class OrganizationMembershipResponse(BaseModel):
     organization_id: UUID
     user_id: UUID
     role: OrganizationRole
+
+
+class OrganizationMemberListItem(BaseModel):
+    user_id: UUID
+    email: str
+    role: OrganizationRole
+    lifecycle_state: str
+    lifecycle_changed_at: datetime | None = None
+
+
+class OrganizationMemberListResponse(BaseModel):
+    members: list[OrganizationMemberListItem]
+
+
+@router.get("/organizations/{organization_id}/members")
+def list_organization_members_route(
+    organization_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> OrganizationMemberListResponse:
+    membership_repo = MembershipRepository(db)
+    caller = membership_repo.get_organization_membership(session.user_id, organization_id)
+    if caller is None:
+        raise _not_found()
+    if not has_capability("organization", caller.role, Capability.ASSIGN_ORG_ROLE):
+        raise _forbidden("organization_members_manage_forbidden")
+    user_repo = UserRepository(db)
+    items = []
+    for membership in membership_repo.list_organization_members(organization_id):
+        user = user_repo.get_by_id(membership.user_id)
+        assert user is not None
+        items.append(
+            OrganizationMemberListItem(
+                user_id=user.id,
+                email=user.email,
+                role=membership.role,
+                lifecycle_state=user.lifecycle_state.value
+                if hasattr(user.lifecycle_state, "value")
+                else user.lifecycle_state,
+                lifecycle_changed_at=user.lifecycle_changed_at,
+            )
+        )
+    return OrganizationMemberListResponse(members=items)
 
 
 @router.patch("/organizations/{organization_id}/members/{user_id}")
@@ -105,6 +164,100 @@ def assign_organization_role_route(
 
 
 # ---------------------------------------------------------------------------
+# Account lifecycle: administrative deactivate/reactivate, ownership transfer (feature 025)
+# ---------------------------------------------------------------------------
+
+
+def _last_active_owner_conflict(exc: LastActiveOwnerError) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail={
+            "error": {
+                "code": "last_active_owner",
+                "organization_ids": [str(org_id) for org_id in exc.organization_ids],
+            }
+        },
+    )
+
+
+@router.post("/organizations/{organization_id}/members/{user_id}/deactivate", status_code=204)
+def administrative_deactivate_route(
+    organization_id: UUID,
+    user_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+    users: UserRepository = Depends(get_user_repository),
+    sessions: SessionRepository = Depends(get_session_repository),
+    audit: AuditWriter = Depends(get_audit_writer),
+) -> None:
+    membership_repo = MembershipRepository(db)
+    caller_membership = membership_repo.get_organization_membership(session.user_id, organization_id)
+    if caller_membership is None:
+        raise _not_found()
+    if not has_capability("organization", caller_membership.role, Capability.ASSIGN_ORG_ROLE):
+        raise _forbidden()
+
+    target_membership = membership_repo.get_organization_membership(user_id, organization_id)
+    if target_membership is None:
+        raise _not_found()
+
+    try:
+        deactivate_account(db, users, sessions, audit, session.user_id, user_id)
+    except LastActiveOwnerError as exc:
+        raise _last_active_owner_conflict(exc) from exc
+
+
+@router.post("/organizations/{organization_id}/members/{user_id}/reactivate", status_code=204)
+def administrative_reactivate_route(
+    organization_id: UUID,
+    user_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+    users: UserRepository = Depends(get_user_repository),
+    audit: AuditWriter = Depends(get_audit_writer),
+) -> None:
+    membership_repo = MembershipRepository(db)
+    caller_membership = membership_repo.get_organization_membership(session.user_id, organization_id)
+    if caller_membership is None:
+        raise _not_found()
+    if not has_capability("organization", caller_membership.role, Capability.ASSIGN_ORG_ROLE):
+        raise _forbidden()
+
+    target_membership = membership_repo.get_organization_membership(user_id, organization_id)
+    if target_membership is None:
+        raise _not_found()
+
+    target_user = users.get_by_id(user_id)
+    if target_user is None:
+        raise _not_found()
+
+    reactivate_account(users, audit, target_user, is_administrative=True, actor_id=session.user_id)
+
+
+class TransferOwnershipRequest(BaseModel):
+    to_user_id: UUID
+
+
+@router.post("/organizations/{organization_id}/ownership-transfer", status_code=204)
+def transfer_ownership_route(
+    organization_id: UUID,
+    body: TransferOwnershipRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> None:
+    try:
+        transfer_ownership(db, session.user_id, organization_id, body.to_user_id)
+    except SelfTransferError:
+        raise HTTPException(
+            status_code=422, detail={"error": {"code": "self_transfer"}}
+        ) from None
+    except NotOrganizationOwner:
+        raise _forbidden() from None
+    except TransferTargetNotMember:
+        raise _not_found() from None
+
+
+# ---------------------------------------------------------------------------
 # Workspace member role assignment (T027)
 # ---------------------------------------------------------------------------
 
@@ -117,6 +270,37 @@ class WorkspaceMembershipResponse(BaseModel):
     workspace_id: UUID
     user_id: UUID
     role: WorkspaceRole
+
+
+class WorkspaceMemberListItem(BaseModel):
+    user_id: UUID
+    email: str
+    role: WorkspaceRole
+
+
+class WorkspaceMemberListResponse(BaseModel):
+    members: list[WorkspaceMemberListItem]
+
+
+@router.get("/workspaces/{workspace_id}/members")
+def list_workspace_members_route(
+    workspace_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> WorkspaceMemberListResponse:
+    workspace = WorkspaceRepository(db).get_by_id(workspace_id)
+    if workspace is None:
+        raise _not_found()
+    membership_repo = MembershipRepository(db)
+    if not membership_repo.has_organization_membership(session.user_id, workspace.organization_id):
+        raise _not_found()
+    user_repo = UserRepository(db)
+    members = []
+    for membership in membership_repo.list_workspace_members(workspace_id):
+        user = user_repo.get_by_id(membership.user_id)
+        if user is not None:
+            members.append(WorkspaceMemberListItem(user_id=user.id, email=user.email, role=membership.role))
+    return WorkspaceMemberListResponse(members=members)
 
 
 @router.patch("/workspaces/{workspace_id}/members/{user_id}")
@@ -520,6 +704,44 @@ def list_project_invitations_route(
             for inv in invitations
         ]
     )
+
+
+# ---------------------------------------------------------------------------
+# List project members
+# ---------------------------------------------------------------------------
+
+
+class MemberListItem(BaseModel):
+    user_id: UUID
+    email: str
+    role: str
+    approver: bool
+
+
+class MemberListResponse(BaseModel):
+    members: list[MemberListItem]
+
+
+@router.get("/projects/{project_id}/members")
+def list_project_members_route(
+    project_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> MemberListResponse:
+    membership_repo = MembershipRepository(db)
+    if membership_repo.get_project_membership(session.user_id, project_id) is None:
+        raise _not_found()
+
+    user_repo = UserRepository(db)
+    memberships = membership_repo.list_project_members(project_id)
+    items = []
+    for m in memberships:
+        user = user_repo.get_by_id(m.user_id)
+        assert user is not None  # FK-guaranteed: a membership always references a real user
+        items.append(
+            MemberListItem(user_id=m.user_id, email=user.email, role=m.role.value, approver=m.approver)
+        )
+    return MemberListResponse(members=items)
 
 
 # ---------------------------------------------------------------------------

@@ -109,6 +109,10 @@ MOBILE_PUSH_TABLES = {
     "device_registrations",
 }
 
+USER_PROFILES_TABLES = {
+    "user_profiles",
+}
+
 ALL_TABLES = (
     IDENTITY_TABLES
     | TENANCY_TABLES
@@ -124,6 +128,7 @@ ALL_TABLES = (
     | GITHUB_TABLES
     | NOTIFICATIONS_TABLES
     | MOBILE_PUSH_TABLES
+    | USER_PROFILES_TABLES
 )
 
 

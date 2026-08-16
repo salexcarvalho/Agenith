@@ -1,6 +1,10 @@
 export type AuthErrorCode =
   | 'invalid_credentials'
+  | 'invalid_current_password'
   | 'email_not_verified'
+  | 'account_deactivated'
+  | 'last_active_owner'
+  | 'confirmation_mismatch'
   | 'token_invalid'
   | 'password_policy_violation'
   | 'rate_limited'
@@ -10,6 +14,7 @@ export class AuthApiError extends Error {
   constructor(
     public readonly code: AuthErrorCode,
     public readonly status: number,
+    public readonly organizationIds?: string[],
   ) {
     super(code);
   }
@@ -38,13 +43,15 @@ async function authFetch(path: string, body: unknown, method = 'POST'): Promise<
 
   if (!response.ok) {
     let code: AuthErrorCode = 'unknown_error';
+    let organizationIds: string[] | undefined;
     try {
       const errorBody = await response.json();
       code = errorBody?.detail?.error?.code ?? 'unknown_error';
+      organizationIds = errorBody?.detail?.error?.organization_ids;
     } catch {
       // response had no JSON body
     }
-    throw new AuthApiError(code, response.status);
+    throw new AuthApiError(code, response.status, organizationIds);
   }
 
   return response.status === 204 ? undefined : response.json();
@@ -107,4 +114,23 @@ export async function listSessions(): Promise<SessionInfo[]> {
 
 export function revokeSession(sessionId: string) {
   return authFetch(`/sessions/${sessionId}`, undefined, 'DELETE') as Promise<{ status: string }>;
+}
+
+export function changePassword(currentPassword: string, newPassword: string) {
+  return authFetch('/change-password', {
+    current_password: currentPassword,
+    new_password: newPassword,
+  }) as Promise<{ status: string }>;
+}
+
+export function deactivateAccount() {
+  return authFetch('/account/deactivate', undefined) as Promise<void>;
+}
+
+export function reactivateAccount(email: string) {
+  return authFetch('/account/reactivate', { email }) as Promise<void>;
+}
+
+export function deleteAccount(confirmation: string) {
+  return authFetch('/account/delete', { confirmation }) as Promise<void>;
 }

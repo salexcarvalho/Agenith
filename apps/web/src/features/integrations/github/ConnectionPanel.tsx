@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../../i18n/LocaleProvider';
 import { Button } from '../../../ui/Button';
-import { ConnectionDto, connectAccount, revokeConnection } from './api/githubClient';
+import { ConnectionDto, connectAccount, getConnection, revokeConnection } from './api/githubClient';
 
 interface ConnectionPanelProps {
   orgId: string;
@@ -14,6 +14,10 @@ export function ConnectionPanel({ orgId }: ConnectionPanelProps) {
   const [accessToken, setAccessToken] = useState('');
   const [connection, setConnection] = useState<ConnectionDto | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getConnection(orgId).then(setConnection).catch(() => setError(t.githubConnectionLoadError));
+  }, [orgId, t.githubConnectionLoadError]);
 
   const handleConnect = async () => {
     setError(null);

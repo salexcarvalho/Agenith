@@ -15,12 +15,14 @@ __all__ = [
     "AuthAuditEventModel",
     "Base",
     "EmailVerificationTokenModel",
+    "LifecycleStateEnum",
     "LocaleEnum",
     "PasswordResetTokenModel",
     "SessionModel",
     "ThemeEnum",
     "UserModel",
     "UserPreferenceModel",
+    "UserProfileModel",
 ]
 
 
@@ -35,6 +37,12 @@ class ThemeEnum(str, enum.Enum):
     SYSTEM = "system"
 
 
+class LifecycleStateEnum(str, enum.Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    DELETED = "deleted"
+
+
 class UserModel(Base):
     __tablename__ = "users"
 
@@ -46,6 +54,20 @@ class UserModel(Base):
     updated_at: Mapped[datetime] = mapped_column(
         nullable=False, server_default=func.now(), onupdate=func.now()
     )
+    lifecycle_state: Mapped[str] = mapped_column(
+        Enum(
+            LifecycleStateEnum,
+            name="user_lifecycle_state",
+            values_callable=lambda enum_cls: [m.value for m in enum_cls],
+        ),
+        nullable=False,
+        default=LifecycleStateEnum.ACTIVE.value,
+        server_default=LifecycleStateEnum.ACTIVE.value,
+    )
+    deactivated_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    lifecycle_changed_at: Mapped[datetime | None] = mapped_column(nullable=True)
 
     __table_args__ = (
         Index("ix_users_email_lower", func.lower(email), unique=True),
@@ -125,6 +147,20 @@ class UserPreferenceModel(Base):
         default="system",
     )
     created_at: Mapped[datetime] = mapped_column(nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class UserProfileModel(Base):
+    __tablename__ = "user_profiles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    display_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    avatar_object_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+    avatar_content_type: Mapped[str | None] = mapped_column(Text, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         nullable=False, server_default=func.now(), onupdate=func.now()
     )

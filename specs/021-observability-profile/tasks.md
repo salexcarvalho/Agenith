@@ -18,7 +18,7 @@ provisioning). Not optional.
 ## Path Conventions
 
 New `apps/api/src/agenith/observability/` support module; extends `logging.py`, `config.py`;
-new `compose.observability.yml`; new `infra/observability/`. Tests in
+new `docker-compose.observability.yml`; new `infra/observability/`. Tests in
 `apps/api/tests/observability/`.
 
 ---
@@ -100,8 +100,8 @@ dashboards render, traces/logs correlate.
 
 ### Implementation for User Story 2
 
-- [x] T024 [US2] Create `compose.observability.yml` with `otel-collector`, `prometheus`, `grafana`, `loki`, `tempo` services, `profiles: ["observability"]` (FR-005, research.md Decision 4, depends on T008).
-- [x] T025 [US2] Add `OTEL_EXPORTER_ENDPOINT` env var to `api`/`worker` service definitions in `compose.yml` (optional, unset by default) (depends on T010).
+- [x] T024 [US2] Create `docker-compose.observability.yml` with `otel-collector`, `prometheus`, `grafana`, `loki`, `tempo` services, `profiles: ["observability"]` (FR-005, research.md Decision 4, depends on T008).
+- [x] T025 [US2] Add `OTEL_EXPORTER_ENDPOINT` env var to `api`/`worker` service definitions in `docker-compose.yml` (optional, unset by default) (depends on T010).
 - [x] T026 [US2] Author `infra/observability/prometheus.yml` scrape config targeting the API's `/metrics` (depends on T009).
 - [x] T027 [US2] Author `infra/observability/otel-collector-config.yml` (depends on T024).
 - [x] T028 [US2] Author `infra/observability/grafana/dashboards/{api,worker,infra}.json` dashboard-as-code (FR-007, research.md Decision 5, depends on T003).

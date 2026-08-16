@@ -1,7 +1,7 @@
 """Unit tests for Organization domain entities."""
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
 
@@ -15,7 +15,7 @@ class TestOrganization:
         """Test creating an Organization entity."""
         org_id = uuid.uuid4()
         creator_id = uuid.uuid4()
-        now = datetime.now()
+        now = datetime.now(UTC)
 
         org = Organization(
             id=org_id,
@@ -37,8 +37,8 @@ class TestOrganization:
             id=uuid.uuid4(),
             name="Test Org",
             created_by=uuid.uuid4(),
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
         with pytest.raises(AttributeError):

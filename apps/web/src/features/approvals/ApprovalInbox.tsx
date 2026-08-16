@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
 import { decideRequest, listRequests, RequestSummaryDto } from './api/approvalsClient';
@@ -37,7 +38,7 @@ export function ApprovalInbox({ projectId }: ApprovalInboxProps) {
     <section className="approvals-inbox">
       <h2>{t.approvalsInboxTitle}</h2>
       {error && <p role="alert">{error}</p>}
-      {requests.length === 0 && <p>{t.approvalsNoRequests}</p>}
+      {requests.length === 0 && <p className="state-empty">{t.approvalsNoRequests}</p>}
       <ul>
         {requests.map((request) => (
           <li key={request.id}>
@@ -45,6 +46,7 @@ export function ApprovalInbox({ projectId }: ApprovalInboxProps) {
             <span>
               {t.approvalsStatusLabel}: {request.status}
             </span>
+            <Link to={`/approvals/${request.id}`}>{t.approvalsViewDetails}</Link>
             {request.status === 'pending' && (
               <>
                 <label>

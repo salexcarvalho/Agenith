@@ -9,6 +9,7 @@
 # outside this Compose project, terminates TLS and reaches `web`/`api` over the internal network).
 services:
   migrate:
+    build: !reset null
     image: ${AGENITH_API_IMAGE:?set AGENITH_API_IMAGE (e.g. ghcr.io/<org>/agenith-api)}:${AGENITH_VERSION:?set AGENITH_VERSION (e.g. v1.4.2) — never latest, FR-011/SC-003}
     command: ["python", "-m", "alembic", "upgrade", "head"]
     environment:

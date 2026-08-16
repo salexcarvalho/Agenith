@@ -99,6 +99,7 @@ _MATRIX: dict[tuple[str, str], set[str]] = {
         Capability.INTEGRATIONS_GITHUB_CONNECT,
     },
     ("organization", OrganizationRole.ADMIN): {
+        Capability.ASSIGN_ORG_ROLE,
         Capability.ASSIGN_WORKSPACE_ROLE,
         Capability.CREATE_WORKSPACE,
         Capability.AI_CATALOG_VIEW,

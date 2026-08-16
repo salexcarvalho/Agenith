@@ -18,6 +18,10 @@ services:
     volumes:
       - ./apps/api/src:/app/src
       - ./apps/api/tests:/app/tests
+      # Mounted (unlike compose.prod.yml's image-baked migrations) so a new migration file is
+      # runnable immediately in dev without an image rebuild — found the hard way running this
+      # feature's own 0018 migration against a disposable database (feature 023).
+      - ./apps/api/migrations:/app/migrations
   web:
     build:
       context: ./apps/web

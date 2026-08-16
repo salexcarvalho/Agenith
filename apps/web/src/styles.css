@@ -1,13 +1,295 @@
-:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
-:root[data-theme="light"] { color-scheme: light; --bg:#f7f7f8; --fg:#161618; --card:#fff; --border:#e5e5e8; }
-:root[data-theme="dark"] { color-scheme: dark; --bg:#101012; --fg:#f4f4f5; --card:#18181b; --border:#2d2d31; }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); }
-.shell { min-height:100vh; }
-header { height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; border-bottom:1px solid var(--border); background:var(--card); }
-nav { display:flex; gap:8px; }
-button { border:1px solid var(--border); background:var(--card); color:var(--fg); border-radius:8px; padding:8px 10px; cursor:pointer; }
-.hero { max-width:960px; margin:0 auto; padding:96px 24px; }
-h1 { font-size:clamp(48px,8vw,92px); margin:0 0 16px; letter-spacing:-0.05em; }
-p { font-size:20px; opacity:.8; max-width:620px; }
-small { opacity:.6; }
+/* Base document + pre-auth hero/auth layout. Colors and spacing come from
+   theme/tokens.css — this file owns layout and element defaults only. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  line-height: var(--line-height-normal);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  margin: 0 0 var(--space-2);
+}
+
+p {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+small {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+}
+
+/* Pre-auth shell: brand strip on top, editorial hero left, auth card right. */
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-areas: 'header header' 'hero auth';
+  background: var(--color-surface-secondary);
+}
+
+.shell > header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-primary);
+}
+
+.shell > header strong {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.01em;
+}
+
+.hero {
+  grid-area: hero;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6);
+  background: var(--color-text-primary);
+  color: var(--color-text-inverted);
+}
+
+/* The accent rule leads directly into the headline it belongs to, rather
+   than floating near the top of a tall viewport disconnected from it. */
+.hero h1::before {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  margin-bottom: var(--space-3);
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  color: var(--color-text-inverted);
+  max-width: 14ch;
+}
+
+.hero p {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-inverted);
+  opacity: 0.82;
+  max-width: 34ch;
+  margin-bottom: 0;
+}
+
+.hero small {
+  color: var(--color-text-inverted);
+  opacity: 0.55;
+  max-width: 38ch;
+}
+
+.hero .api-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-inverted);
+  opacity: 0.75;
+}
+
+.hero .api-status::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+.auth-shell {
+  grid-area: auth;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+
+.auth-shell form {
+  width: 100%;
+  max-width: 22rem;
+  background: var(--color-surface-primary);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.auth-shell h2 {
+  font-size: var(--font-size-heading-md);
+}
+
+.auth-shell label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.auth-shell input {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  color: var(--color-text-primary);
+  background: var(--color-surface-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+}
+
+.auth-shell input:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.auth-shell [role='status'] {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  background: var(--color-accent-secondary);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+}
+
+.auth-shell ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.auth-shell li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+button {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+button:hover {
+  background: var(--color-surface-secondary);
+}
+
+.access-governance,
+.members-invitation-form,
+.members-audit-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.access-governance {
+  margin-top: var(--space-6);
+}
+
+.members-invitation-form {
+  grid-template-columns: minmax(16rem, 1fr) minmax(10rem, 14rem) auto;
+  align-items: end;
+}
+
+.members-invitation-form label {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.members-audit-list {
+  list-style: none;
+  padding: 0;
+}
+
+.members-audit-list li {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) auto minmax(12rem, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tenancy-management-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.tenancy-management-grid section { display: grid; gap: var(--space-3); align-content: start; }
+.tenancy-management-grid form, .tenancy-management-grid label { display: grid; gap: var(--space-1); }
+@media (max-width: 767px) { .tenancy-management-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 767px) {
+  .members-invitation-form,
+  .members-audit-list li { grid-template-columns: 1fr; }
+}
+
+.auth-shell form button[type='submit'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-inverted);
+}
+
+.auth-shell form button[type='submit']:hover {
+  filter: brightness(0.94);
+}
+
+.auth-shell form button[type='button'] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-secondary);
+  padding: var(--space-1) 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-shell form button[type='button']:hover {
+  color: var(--color-accent);
+  background: transparent;
+}
+
+/* Below 900px: stack hero above the auth card instead of splitting the viewport. */
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'header' 'hero' 'auth';
+  }
+
+  .hero {
+    padding: var(--space-6) var(--space-4);
+  }
+}

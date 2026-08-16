@@ -86,7 +86,7 @@ shows live API status — zero source edits.
 - [X] T022 [P] [US1] Create `apps/web/src/api/health.ts` — a `fetchLiveness()` function calling `GET /health/live` with a short timeout, resolving to `"ok" | "unavailable"`, never throwing to the caller (FR-004, contracts/health-api.md's consumer contract)
 - [X] T023 [US1] Refactor `apps/web/src/main.tsx` to use T019/T020/T021/T022: render the API status via `fetchLiveness()` on mount, showing `apiOk`/`apiUnavailable` per T019's strings, and keep the shell rendering even when the fetch fails (Edge Cases: API unreachable) (depends on T019, T020, T021, T022)
 - [X] T024 [US1] Add a Vite dev-server proxy (or equivalent same-origin routing) for `/health/live` in `apps/web/vite.config.ts` so the Web container can reach the API container by service name in Compose without hardcoding a cross-origin URL (depends on T022)
-- [X] T025 [US1] Add an explicit `healthcheck` block for the `rustfs` service in `compose.yml` (currently the only service without one) and add an `api` → `rustfs` `depends_on` entry alongside the existing `postgres`/`redis` dependencies (Edge Cases: startup ordering)
+- [X] T025 [US1] Add an explicit `healthcheck` block for the `rustfs` service in `docker-compose.yml` (currently the only service without one) and add an `api` → `rustfs` `depends_on` entry alongside the existing `postgres`/`redis` dependencies (Edge Cases: startup ordering)
 
 **Checkpoint**: User Story 1 fully functional — `make dev-up` yields a healthy stack; Web shell
 shows live/localized/themeable status; readiness reflects real dependency health.
@@ -107,7 +107,7 @@ per-environment `.env` files only, with isolated volumes and fail-fast on missin
 ### Implementation for User Story 2
 
 - [X] T027 [P] [US2] Add `.env.staging.example`, `.env.homolog.example`, `.env.prod.example` at repo root, mirroring `.env.example` with environment-appropriate placeholder values and a comment noting these are examples, not real per-environment secrets (FR-011)
-- [X] T028 [US2] Verify/adjust `compose.staging.yml`, `compose.homolog.yml`, `compose.prod.yml` so none of them mount `apps/*` source (bind-mounts remain exclusive to `compose.dev.yml`), per FR-008
+- [X] T028 [US2] Verify/adjust `docker-compose.staging.yml`, `docker-compose.homolog.yml`, `docker-compose.prod.yml` so none of them mount `apps/*` source (bind-mounts remain exclusive to `docker-compose.dev.yml`), per FR-008
 - [X] T029 [US2] Add distinct named volumes per environment for `postgres_data`/`redis_data`/`rustfs_data` by parameterizing volume names via a `${AGENITH_ENV}` (or per-overlay explicit override) in the relevant overlay files, so staging/homolog/prod never share a volume name with development, per FR-009
 - [X] T030 [US2] Update `docs/development/SPECKIT-WORKFLOW.md` or a new `docs/development/ENVIRONMENTS.md` documenting how to render/start each overlay with its own `--env-file`, cross-referencing `docs/architecture/DEPLOYMENT.md` (Constitution XX: docs evolve with the system)
 

@@ -82,6 +82,8 @@ describe('Opening a card navigates to its Idea detail view (US3, FR-011, FR-013)
     await waitFor(() => {
       expect(screen.getByText('Some description')).toBeTruthy();
     });
-    expect(screen.getByText(/A prior comment/)).toBeTruthy();
+    // Feature 026 added a dedicated, editable Comments section alongside the historical
+    // Activity feed — the comment body is now legitimately reachable in both.
+    expect(screen.getAllByText(/A prior comment/).length).toBeGreaterThan(0);
   });
 });

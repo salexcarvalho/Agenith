@@ -15,7 +15,7 @@ encrypted provider secrets, server-side tenant authorization, signed/expiring ob
 audit records, secure headers/CORS, dependency and secret scanning in CI), docs/architecture/
 DEPLOYMENT.md (authoritative — environment strategy, suggested Git-to-environment mapping
 [feature/* -> dev, develop -> staging, release/* -> homologation, tagged commit on main ->
-production], Compose file layout already established [compose.yml + compose.{dev,staging,homolog,
+production], Compose file layout already established [docker-compose.yml + compose.{dev,staging,homolog,
 prod}.yml], Production goals: no source bind mounts, image tags not mutable source state, migration
 job/step, HTTPS at reverse proxy, health checks, restart policies, backup/restore runbook, minimum
 host ports exposed), docs/architecture/SECURITY.md (authoritative — Threat boundaries, Required

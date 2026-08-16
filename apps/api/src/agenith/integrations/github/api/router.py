@@ -124,6 +124,19 @@ def connect_route(
     return _connection_response(connection)
 
 
+@router.get("/organizations/{org_id}/integrations/github/connection")
+def get_connection_route(
+    org_id: uuid.UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+) -> ConnectionResponse:
+    _require_org_owner(MembershipRepository(db), session.user_id, org_id)
+    connection = GithubRepository(db).get_active_connection(org_id)
+    if connection is None:
+        raise _not_found()
+    return _connection_response(connection)
+
+
 @router.delete("/organizations/{org_id}/integrations/github/connection", status_code=status.HTTP_204_NO_CONTENT)
 def revoke_connection_route(
     org_id: uuid.UUID,

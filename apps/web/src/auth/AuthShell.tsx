@@ -7,6 +7,8 @@ import {
   listSessions,
   login,
   logout,
+  logoutAll,
+  reactivateAccount,
   register,
   requestPasswordReset,
   revokeSession,
@@ -20,6 +22,7 @@ type View =
   | 'login'
   | 'forgot-password'
   | 'reset-password'
+  | 'reactivate'
   | 'sessions';
 
 interface AuthShellProps {
@@ -91,6 +94,21 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
       await loadSessions();
       onAuthenticated?.();
     } catch (error) {
+      if (error instanceof AuthApiError && error.code === 'account_deactivated') {
+        setView('reactivate');
+      }
+      handleError(error);
+    }
+  }
+
+  async function onReactivateSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await reactivateAccount(email);
+      setMessage(t.lifecycleReactivateSent);
+      setView('login');
+    } catch (error) {
       handleError(error);
     }
   }
@@ -99,6 +117,16 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
     setMessage(null);
     try {
       await logout();
+      setView('login');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  async function onLogoutAll() {
+    setMessage(null);
+    try {
+      await logoutAll();
       setView('login');
     } catch (error) {
       handleError(error);
@@ -202,6 +230,20 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
         </form>
       )}
 
+      {view === 'reactivate' && (
+        <form onSubmit={onReactivateSubmit}>
+          <h2>{t.lifecycleReactivateTitle}</h2>
+          <label>
+            {t.lifecycleReactivateEmailLabel}
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <button type="submit">{t.lifecycleReactivateAction}</button>
+          <button type="button" onClick={() => setView('login')}>
+            {t.loginTitle}
+          </button>
+        </form>
+      )}
+
       {view === 'forgot-password' && (
         <form onSubmit={onForgotPasswordSubmit}>
           <h2>{t.forgotPasswordTitle}</h2>
@@ -254,6 +296,9 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
           </ul>
           <button type="button" onClick={onLogout}>
             {t.logoutSubmit}
+          </button>
+          <button type="button" onClick={onLogoutAll}>
+            {t.logoutAllSubmit}
           </button>
         </div>
       )}

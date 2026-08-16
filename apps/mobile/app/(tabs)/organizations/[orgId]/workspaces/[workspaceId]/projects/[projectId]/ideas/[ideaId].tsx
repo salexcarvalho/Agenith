@@ -7,10 +7,12 @@ import { useApiResource } from '../../../../../../../../../src/api/useApiResourc
 import { addIdeaComment, getIdea, getIdeaActivity, updateIdea, type IdeaActivityEvent } from '../../../../../../../../../src/ideas/api';
 import { useAppTheme } from '../../../../../../../../../src/theme/ThemeProvider';
 import { ErrorState, LoadingState } from '../../../../../../../../../src/ui/ResourceState';
+import { useLocale } from '../../../../../../../../../src/i18n/LocaleProvider';
 
 export default function IdeaDetailScreen() {
   const { projectId, ideaId } = useLocalSearchParams<{ projectId: string; ideaId: string }>();
   const { tokens } = useAppTheme();
+  const { t } = useLocale();
   const idea = useApiResource(() => getIdea(ideaId), [ideaId]);
   const activity = useApiResource(() => getIdeaActivity(ideaId), [ideaId]);
 
@@ -56,7 +58,7 @@ export default function IdeaDetailScreen() {
             <>
               <Text testID="idea-description" style={{ color: tokens.colorTextPrimary, marginBottom: 12 }}>{idea.data.description}</Text>
               <TouchableOpacity testID="idea-edit-toggle" onPress={() => setEditing(true)}>
-                <Text style={{ color: tokens.colorAccent }}>Edit</Text>
+                <Text style={{ color: tokens.colorAccent }}>{t('editLabel')}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -73,34 +75,34 @@ export default function IdeaDetailScreen() {
               <AiAssistTrigger projectId={projectId} agentId="idea-analyst" skillId="analyze_idea" onAccept={setDescription} />
               {editKind === 'unauthorized' || editKind === 'not_found' ? (
                 <Text testID="idea-edit-denied" style={{ color: tokens.colorError, marginVertical: 8 }}>
-                  You don't have permission to edit this Idea.
+                  {t('ideaEditDenied')}
                 </Text>
               ) : null}
               <TouchableOpacity testID="idea-edit-save" onPress={saveEdit}>
-                <Text style={{ color: tokens.colorAccent }}>Save</Text>
+                <Text style={{ color: tokens.colorAccent }}>{t('saveLabel')}</Text>
               </TouchableOpacity>
             </View>
           )}
 
-          <Text style={{ fontSize: 18, color: tokens.colorTextPrimary, marginTop: 20, marginBottom: 8 }}>Comments</Text>
+          <Text style={{ fontSize: 18, color: tokens.colorTextPrimary, marginTop: 20, marginBottom: 8 }}>{t('commentsTitle')}</Text>
           <FlatList
             testID="idea-comments-list"
             data={comments}
             keyExtractor={(e: IdeaActivityEvent) => String(e.data.comment_id)}
-            ListEmptyComponent={<Text style={{ color: tokens.colorTextSecondary }}>No comments yet.</Text>}
+            ListEmptyComponent={<Text style={{ color: tokens.colorTextSecondary }}>{t('emptyComments')}</Text>}
             renderItem={({ item }: { item: IdeaActivityEvent }) => (
               <Text style={{ color: tokens.colorTextPrimary, marginBottom: 8 }}>{String(item.data.body)}</Text>
             )}
           />
           <TextInput
             testID="idea-comment-input"
-            placeholder="Add a comment"
+            placeholder={t('addCommentPlaceholder')}
             value={comment}
             onChangeText={setComment}
             style={{ borderWidth: 1, borderColor: tokens.colorBorder, borderRadius: 8, padding: 12, marginTop: 8, color: tokens.colorTextPrimary }}
           />
           <TouchableOpacity testID="idea-comment-submit" onPress={submitComment}>
-            <Text style={{ color: tokens.colorAccent }}>Post comment</Text>
+            <Text style={{ color: tokens.colorAccent }}>{t('postCommentLabel')}</Text>
           </TouchableOpacity>
         </View>
       )}

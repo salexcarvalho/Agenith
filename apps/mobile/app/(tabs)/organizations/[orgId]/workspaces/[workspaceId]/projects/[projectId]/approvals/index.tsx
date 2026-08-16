@@ -6,9 +6,11 @@ import { useApiResource } from '../../../../../../../../../src/api/useApiResourc
 import { decideApprovalRequest, listPendingApprovals, type ApprovalRequestSummary } from '../../../../../../../../../src/approvals/api';
 import { useAppTheme } from '../../../../../../../../../src/theme/ThemeProvider';
 import { ErrorState, LoadingState } from '../../../../../../../../../src/ui/ResourceState';
+import { useLocale } from '../../../../../../../../../src/i18n/LocaleProvider';
 
 function DecisionRow({ projectId, request, onDecided }: { projectId: string; request: ApprovalRequestSummary; onDecided: () => void }) {
   const { tokens } = useAppTheme();
+  const { t } = useLocale();
   const [rationale, setRationale] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -21,11 +23,11 @@ function DecisionRow({ projectId, request, onDecided }: { projectId: string; req
       onDecided();
     } catch (err) {
       if (err instanceof ApiError && err.code === 'self_approval_rejected') {
-        setError('You cannot decide a request you initiated yourself.');
+        setError(t('approvalSelfDenied'));
       } else if (err instanceof ApiError && err.code === 'rationale_required') {
-        setError('A rationale is required.');
+        setError(t('rationaleRequired'));
       } else {
-        setError('Could not submit the decision. Please try again.');
+        setError(t('approvalDecisionError'));
       }
     } finally {
       setSubmitting(false);
@@ -37,7 +39,7 @@ function DecisionRow({ projectId, request, onDecided }: { projectId: string; req
       <Text style={{ color: tokens.colorTextPrimary }}>{request.risk_class}</Text>
       <TextInput
         testID={`approval-rationale-${request.id}`}
-        placeholder="Rationale (required)"
+        placeholder={t('rationalePlaceholder')}
         value={rationale}
         onChangeText={setRationale}
         style={{ borderWidth: 1, borderColor: tokens.colorBorder, borderRadius: 6, padding: 8, marginVertical: 8, color: tokens.colorTextPrimary }}
@@ -45,10 +47,10 @@ function DecisionRow({ projectId, request, onDecided }: { projectId: string; req
       {error && <Text testID={`approval-error-${request.id}`} style={{ color: tokens.colorError, marginBottom: 8 }}>{error}</Text>}
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <TouchableOpacity testID={`approval-approve-${request.id}`} onPress={() => decide('approve')} disabled={submitting}>
-          <Text style={{ color: tokens.colorAccent }}>Approve</Text>
+          <Text style={{ color: tokens.colorAccent }}>{t('approveLabel')}</Text>
         </TouchableOpacity>
         <TouchableOpacity testID={`approval-reject-${request.id}`} onPress={() => decide('reject')} disabled={submitting}>
-          <Text style={{ color: tokens.colorError }}>Reject</Text>
+          <Text style={{ color: tokens.colorError }}>{t('rejectLabel')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -58,11 +60,12 @@ function DecisionRow({ projectId, request, onDecided }: { projectId: string; req
 export default function ApprovalsInboxScreen() {
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { tokens } = useAppTheme();
+  const { t } = useLocale();
   const resource = useApiResource(() => listPendingApprovals(projectId), [projectId]);
 
   return (
     <View style={{ flex: 1, backgroundColor: tokens.colorSurfacePrimary }}>
-      <Text style={{ fontSize: 20, padding: 16, color: tokens.colorTextPrimary }}>Approval Inbox</Text>
+      <Text style={{ fontSize: 20, padding: 16, color: tokens.colorTextPrimary }}>{t('approvalInboxTitle')}</Text>
 
       {resource.status === 'loading' && <LoadingState />}
       {resource.status === 'error' && <ErrorState kind={resource.kind} onRetry={resource.retry} />}
@@ -71,7 +74,7 @@ export default function ApprovalsInboxScreen() {
           testID="approvals-inbox-list"
           data={resource.data}
           keyExtractor={(r) => r.id}
-          ListEmptyComponent={<Text style={{ padding: 16, color: tokens.colorTextSecondary }}>No pending approvals.</Text>}
+          ListEmptyComponent={<Text style={{ padding: 16, color: tokens.colorTextSecondary }}>{t('emptyApprovals')}</Text>}
           renderItem={({ item }) => <DecisionRow projectId={projectId} request={item} onDecided={resource.retry} />}
         />
       )}

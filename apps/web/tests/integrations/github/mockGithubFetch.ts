@@ -43,6 +43,12 @@ export function mockGithubFetch(): MockGithubState {
       return new Response(JSON.stringify(state.connection), { status: 201 });
     }
 
+    if (url.match(/\/integrations\/github\/connection$/) && method === 'GET') {
+      return state.connection
+        ? new Response(JSON.stringify(state.connection), { status: 200 })
+        : new Response(JSON.stringify({ detail: { error: { code: 'not_found' } } }), { status: 404 });
+    }
+
     if (url.match(/\/integrations\/github\/connection$/) && method === 'DELETE') {
       state.connection = null;
       return new Response(null, { status: 204 });

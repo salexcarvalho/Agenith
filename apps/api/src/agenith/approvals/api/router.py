@@ -29,6 +29,7 @@ from agenith.approvals.domain.entities import (
 )
 from agenith.approvals.domain.errors import (
     NotEligibleApprover,
+    NotRequestInitiator,
     PolicyFloorViolation,
     RationaleRequired,
     RequestNotPending,
@@ -343,6 +344,8 @@ def cancel_request_route(
 
     try:
         updated = cancel_request(db, session.user_id, request_id)
+    except NotRequestInitiator:
+        raise _forbidden("not_request_initiator") from None
     except RequestNotPending:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "request_already_terminal"}}

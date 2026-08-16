@@ -13,8 +13,11 @@ describe('unavailable nav items show a not-yet-available indicator (US3, FR-011)
   it('renders a real link (not a broken link) with a visible indicator for unimplemented features', () => {
     renderWithProviders(<Sidebar />);
 
+    // Feature 023 closed every remaining gap (Boards/Tasks/Files/Integrations/Settings all
+    // shipped a real screen) — zero items are currently unavailable. The loop below still
+    // guards the rendering mechanism itself: if a future item is ever marked unavailable
+    // again, it must render with a real link and a badge, not silently.
     const unavailable = NAV_ITEMS.filter((item) => !item.available);
-    expect(unavailable.length).toBeGreaterThan(0);
 
     for (const item of unavailable) {
       const label = messages['en-US'][item.labelKey];

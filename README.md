@@ -27,7 +27,7 @@ setup. Optional metrics/tracing/dashboards (Prometheus, Grafana, OpenTelemetry C
 Tempo) can be added with zero application code changes:
 
 ```
-docker compose -f compose.yml -f compose.observability.yml --profile observability up
+docker compose -f docker-compose.yml -f docker-compose.observability.yml --profile observability up
 ```
 
 See [`docs/architecture/OBSERVABILITY.md`](docs/architecture/OBSERVABILITY.md) for what each

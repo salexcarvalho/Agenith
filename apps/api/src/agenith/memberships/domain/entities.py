@@ -112,6 +112,9 @@ class AuthorizationAuditEventType(str, Enum):
     GITHUB_REPOSITORY_LINKED = "github_repository_linked"
     GITHUB_ISSUE_CREATED = "github_issue_created"
 
+    # User Account Lifecycle audit events (feature 025, additive)
+    OWNERSHIP_TRANSFERRED = "ownership_transferred"
+
 
 @dataclass(frozen=True)
 class WorkspaceMembership:

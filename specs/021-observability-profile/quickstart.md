@@ -16,7 +16,7 @@
 
 ## Validation Scenario 2 — Enabling the profile (User Story 2)
 
-1. Run `docker compose -f compose.yml -f compose.observability.yml --profile observability up`.
+1. Run `docker compose -f docker-compose.yml -f docker-compose.observability.yml --profile observability up`.
 2. Confirm `otel-collector`, `prometheus`, `grafana`, `loki`, `tempo` start and reach healthy state,
    with zero changes made to `apps/api` or `apps/web` source code (FR-005, SC-002).
 3. Open Grafana — expect API/worker/infra dashboards already present (FR-007).

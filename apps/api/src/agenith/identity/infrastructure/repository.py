@@ -5,7 +5,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
-from agenith.identity.domain.entities import UserPreference
+from agenith.identity.domain.entities import UserPreference, UserProfile
 from agenith.identity.infrastructure.models import (
     AuthAuditEventModel,
     EmailVerificationTokenModel,
@@ -13,6 +13,7 @@ from agenith.identity.infrastructure.models import (
     SessionModel,
     UserModel,
     UserPreferenceModel,
+    UserProfileModel,
 )
 
 
@@ -183,4 +184,65 @@ class UserPreferenceRepository:
             theme=pref_model.theme,
             created_at=pref_model.created_at,
             updated_at=pref_model.updated_at,
+        )
+
+
+class UserProfileRepository:
+    """Feature 023 — get-or-default / upsert-on-first-write, mirroring UserPreferenceRepository's
+    established pattern exactly."""
+
+    def __init__(self, db: DbSession) -> None:
+        self._db = db
+
+    def get_profile(self, user_id: uuid.UUID) -> UserProfile:
+        stmt = select(UserProfileModel).where(UserProfileModel.user_id == user_id)
+        model = self._db.execute(stmt).scalar_one_or_none()
+
+        if model:
+            return UserProfile(
+                user_id=model.user_id,
+                display_name=model.display_name,
+                avatar_object_key=model.avatar_object_key,
+                avatar_content_type=model.avatar_content_type,
+                updated_at=model.updated_at,
+            )
+
+        return UserProfile(
+            user_id=user_id,
+            display_name=None,
+            avatar_object_key=None,
+            avatar_content_type=None,
+            updated_at=None,  # type: ignore
+        )
+
+    def upsert_profile(
+        self,
+        user_id: uuid.UUID,
+        display_name: str | None = None,
+        display_name_provided: bool = False,
+        avatar_object_key: str | None = None,
+        avatar_content_type: str | None = None,
+        avatar_provided: bool = False,
+    ) -> UserProfile:
+        stmt = select(UserProfileModel).where(UserProfileModel.user_id == user_id)
+        model = self._db.execute(stmt).scalar_one_or_none()
+
+        if model is None:
+            model = UserProfileModel(user_id=user_id)
+            self._db.add(model)
+
+        if display_name_provided:
+            model.display_name = display_name
+        if avatar_provided:
+            model.avatar_object_key = avatar_object_key
+            model.avatar_content_type = avatar_content_type
+
+        self._db.flush()
+
+        return UserProfile(
+            user_id=model.user_id,
+            display_name=model.display_name,
+            avatar_object_key=model.avatar_object_key,
+            avatar_content_type=model.avatar_content_type,
+            updated_at=model.updated_at,
         )

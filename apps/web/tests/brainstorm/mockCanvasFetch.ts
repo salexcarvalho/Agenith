@@ -17,18 +17,14 @@ export function mockCanvasFetch(projectId = 'p1'): MockCanvasState {
 
     if (url.includes('/projects/switcher')) {
       return new Response(
-        JSON.stringify({
-          projects: [
-            {
-              id: projectId,
-              name: 'P1',
-              workspace_id: 'w1',
-              workspace_name: 'W1',
-              organization_id: 'o1',
-              organization_name: 'O1',
-            },
-          ],
-        }),
+        JSON.stringify([
+          {
+            id: projectId,
+            name: 'P1',
+            workspace_id: 'w1',
+            visibility: 'WORKSPACE',
+          },
+        ]),
         { status: 200 },
       );
     }

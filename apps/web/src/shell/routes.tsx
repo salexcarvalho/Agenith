@@ -6,18 +6,26 @@ export interface NavItem {
   available: boolean;
 }
 
-// PRD §5 Project navigation list. `available` reflects actual roadmap state:
-// Overview/Members have backing data from 003/004; the rest ship in 006-022.
+// PRD §5 Project navigation list. `available` reflects what actually has a screen behind
+// it, backed by a real RBAC-checked endpoint — never aspiration (feature 023's audit.md is
+// the record of how each item below was actually verified, not assumed).
+//
+// `AI` was retired as a separate item (feature 023): the existing `Runs` screen (spec 012's
+// agent catalog/start-run/timeline) already covers project-facing AI usage; a second, empty
+// "AI" entry would only have duplicated it.
 export const NAV_ITEMS: NavItem[] = [
   { path: '/overview', labelKey: 'navOverview', available: true },
   { path: '/brainstorm', labelKey: 'navBrainstorm', available: true },
   { path: '/ideas', labelKey: 'navIdeas', available: true },
-  { path: '/boards', labelKey: 'navBoards', available: false },
-  { path: '/tasks', labelKey: 'navTasks', available: false },
-  { path: '/ai', labelKey: 'navAI', available: false },
+  { path: '/boards', labelKey: 'navBoards', available: true },
+  { path: '/tasks', labelKey: 'navTasks', available: true },
+  { path: '/approvals', labelKey: 'navApprovals', available: true },
+  { path: '/speckit', labelKey: 'navSpecKit', available: true },
   { path: '/runs', labelKey: 'navRuns', available: true },
   { path: '/members', labelKey: 'navMembers', available: true },
-  { path: '/integrations', labelKey: 'navIntegrations', available: false },
-  { path: '/files', labelKey: 'navFiles', available: false },
+  { path: '/integrations', labelKey: 'navIntegrations', available: true },
+  { path: '/files', labelKey: 'navFiles', available: true },
+  { path: '/notifications', labelKey: 'navNotifications', available: true },
+  { path: '/ai-admin', labelKey: 'navAIAdmin', available: true },
   { path: '/settings', labelKey: 'navSettings', available: true },
 ];

@@ -8,10 +8,10 @@ import { useAppTheme } from '../../../../../../../../src/theme/ThemeProvider';
 import { ErrorState, LoadingState } from '../../../../../../../../src/ui/ResourceState';
 
 const SECTIONS = [
-  { key: 'ideas', label: 'Ideas', path: 'ideas' },
-  { key: 'boards', label: 'Boards', path: 'boards' },
-  { key: 'approvals', label: 'Approvals', path: 'approvals' },
-  { key: 'activity', label: 'Activity', path: 'activity' },
+  { key: 'ideas', labelKey: 'navIdeas', path: 'ideas' },
+  { key: 'boards', labelKey: 'navBoards', path: 'boards' },
+  { key: 'approvals', labelKey: 'navApprovals', path: 'approvals' },
+  { key: 'activity', labelKey: 'navActivity', path: 'activity' },
 ] as const;
 
 export default function ProjectOverviewScreen() {
@@ -41,7 +41,7 @@ export default function ProjectOverviewScreen() {
               asChild
             >
               <TouchableOpacity style={{ padding: 12, borderWidth: 1, borderColor: tokens.colorBorder, borderRadius: 8, marginBottom: 8 }}>
-                <Text style={{ color: tokens.colorTextPrimary }}>{section.label}</Text>
+                <Text style={{ color: tokens.colorTextPrimary }}>{t(section.labelKey)}</Text>
               </TouchableOpacity>
             </Link>
           ))}

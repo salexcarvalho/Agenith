@@ -18,9 +18,9 @@ class TestCapabilityMatrix:
         )
         assert has_capability("organization", OrganizationRole.OWNER, Capability.CREATE_WORKSPACE)
 
-    def test_organization_admin_lacks_org_assignment(self):
-        """Organization ADMIN lacks ASSIGN_ORG_ROLE but has workspace/creation."""
-        assert not has_capability(
+    def test_organization_admin_has_org_assignment(self):
+        """FR-002: Organization ADMIN can assign Organization and Workspace roles."""
+        assert has_capability(
             "organization", OrganizationRole.ADMIN, Capability.ASSIGN_ORG_ROLE
         )
         assert has_capability(

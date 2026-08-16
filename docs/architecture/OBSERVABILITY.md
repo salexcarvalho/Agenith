@@ -38,7 +38,7 @@ histograms, labeled by route template/method/status-class only (never a raw ID o
 ## Optional Compose profile `observability`
 
 ```
-docker compose -f compose.yml -f compose.observability.yml --profile observability up
+docker compose -f docker-compose.yml -f docker-compose.observability.yml --profile observability up
 ```
 
 Brings up:
@@ -51,7 +51,7 @@ Brings up:
 - **Loki** — log storage, fed by the Collector's logs pipeline;
 - **Tempo** — trace storage, fed by the Collector's traces pipeline (Loki+Tempo is the default
   pairing for "Loki and/or Tempo" — both, swappable by an operator editing
-  `compose.observability.yml`/`infra/observability/*.yml` directly; no application code depends on
+  `docker-compose.observability.yml`/`infra/observability/*.yml` directly; no application code depends on
   which trace backend is configured).
 
 Agenith must remain functional when this profile is disabled — and remains functional even if

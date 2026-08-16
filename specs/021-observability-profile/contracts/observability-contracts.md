@@ -37,7 +37,7 @@ vendor to honor or echo the header, only that Agenith's own telemetry captures t
 
 ## Compose profile activation contract
 
-**Command**: `docker compose -f compose.yml -f compose.observability.yml --profile observability up`
+**Command**: `docker compose -f docker-compose.yml -f docker-compose.observability.yml --profile observability up`
 (research.md Decision 4).
 
 **Environment**: `OTEL_EXPORTER_ENDPOINT` (optional, unset by default on `api`/`worker`) — when set,

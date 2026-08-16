@@ -34,7 +34,7 @@ a required manual-approval step (`checklist-gate` job, GitHub Environment
 
 - [ ] **Release tagged and images published.** `vMAJOR.MINOR.PATCH` tag pushed; `api`/`worker`/
       `web` images published to `ghcr.io/<org>/agenith-{api,worker,web}:vX.Y.Z` (FR-011).
-- [ ] **Production Compose updated to the new tag.** `compose.prod.yml` (or the environment's
+- [ ] **Production Compose updated to the new tag.** `docker-compose.prod.yml` (or the environment's
       override) references the exact new version — never `latest` (SC-003).
 - [ ] **Migration job completed successfully** before the new `api`/`worker` containers began
       serving traffic (FR-003) — confirm the migration job's exit code and logs.

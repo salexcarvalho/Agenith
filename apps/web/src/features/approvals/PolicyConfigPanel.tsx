@@ -36,7 +36,7 @@ export function PolicyConfigPanel({ scopeType, scopeId }: PolicyConfigPanelProps
     <section className="approvals-policy-panel">
       <h2>{t.approvalsPolicyTitle}</h2>
       {error && <p role="alert">{error}</p>}
-      <table>
+      <div className="ds-table-wrap"><table className="ds-table">
         <thead>
           <tr>
             <th>{t.approvalsRiskClassLabel}</th>
@@ -78,7 +78,7 @@ export function PolicyConfigPanel({ scopeType, scopeId }: PolicyConfigPanelProps
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </section>
   );
 }

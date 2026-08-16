@@ -2,9 +2,7 @@ export interface SwitcherProject {
   id: string;
   name: string;
   workspace_id: string;
-  workspace_name: string;
-  organization_id: string;
-  organization_name: string;
+  visibility: string;
 }
 
 export async function fetchProjectSwitcher(): Promise<SwitcherProject[]> {
@@ -14,6 +12,5 @@ export async function fetchProjectSwitcher(): Promise<SwitcherProject[]> {
     throw new Error(`Failed to fetch project switcher: ${response.statusText}`);
   }
 
-  const body = await response.json();
-  return body.projects;
+  return response.json();
 }

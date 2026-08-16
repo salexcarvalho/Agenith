@@ -12,8 +12,15 @@ describe('AppShell navigation renders all PRD §5 items (US3, FR-010)', () => {
     mockUnauthenticatedFetch();
   });
 
-  it('has exactly the 11 PRD §5 navigation entries', () => {
-    expect(NAV_ITEMS).toHaveLength(11);
+  it('has the 10 project entries plus reachable Approvals and Notifications (feature 024)', () => {
+    expect(NAV_ITEMS).toHaveLength(14);
+  });
+
+  it('has no AI entry and marks Boards/Tasks/Files/Integrations available (feature 023)', () => {
+    expect(NAV_ITEMS.find((item) => item.path === '/ai')).toBeUndefined();
+    for (const path of ['/boards', '/tasks', '/files', '/integrations']) {
+      expect(NAV_ITEMS.find((item) => item.path === path)?.available).toBe(true);
+    }
   });
 
   it('renders every item with its translation-catalog label, not a hardcoded string', () => {

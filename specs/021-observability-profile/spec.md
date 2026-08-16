@@ -240,7 +240,7 @@ confirm none contain the raw sensitive value.
 ## Assumptions
 
 - This feature extends existing cross-cutting infrastructure (001's `logging.py`, `config.py`,
-  `health/` module, and the base `compose.yml`) rather than introducing a new backend module under
+  `health/` module, and the base `docker-compose.yml`) rather than introducing a new backend module under
   `apps/api/src/agenith/` — `ARCHITECTURE.md` already treats observability as an infrastructure/
   operational concern, not a domain module, consistent with this being infrastructure work rather
   than business-logic work.

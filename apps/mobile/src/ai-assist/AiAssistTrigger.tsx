@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { useAiAssist } from './useAiAssist';
+import { useLocale } from '../i18n/LocaleProvider';
 
 interface AiAssistTriggerProps {
   projectId: string;
@@ -13,6 +14,7 @@ interface AiAssistTriggerProps {
 
 export function AiAssistTrigger({ projectId, agentId, skillId, onAccept }: AiAssistTriggerProps) {
   const { tokens } = useAppTheme();
+  const { t } = useLocale();
   const { status, suggestion, request, decline } = useAiAssist(projectId, agentId, skillId);
   const [prompt, setPrompt] = useState('');
 
@@ -22,17 +24,17 @@ export function AiAssistTrigger({ projectId, agentId, skillId, onAccept }: AiAss
         <>
           <TextInput
             testID="ai-assist-prompt"
-            placeholder="Describe what you want help writing"
+            placeholder={t('aiInstructionPlaceholder')}
             value={prompt}
             onChangeText={setPrompt}
             style={{ borderWidth: 1, borderColor: tokens.colorBorder, borderRadius: 6, padding: 8, marginBottom: 8, color: tokens.colorTextPrimary }}
           />
           <TouchableOpacity testID="ai-assist-request" onPress={() => request(prompt)} disabled={status === 'requesting'}>
-            {status === 'requesting' ? <ActivityIndicator color={tokens.colorAccent} /> : <Text style={{ color: tokens.colorAccent }}>Ask AI for a draft</Text>}
+            {status === 'requesting' ? <ActivityIndicator color={tokens.colorAccent} /> : <Text style={{ color: tokens.colorAccent }}>{t('aiDraftLabel')}</Text>}
           </TouchableOpacity>
           {status === 'failed' && (
             <Text testID="ai-assist-failed" style={{ color: tokens.colorError, marginTop: 8 }}>
-              AI assistance is unavailable right now — you can still write manually.
+              {t('aiUnavailable')}
             </Text>
           )}
         </>
@@ -44,10 +46,10 @@ export function AiAssistTrigger({ projectId, agentId, skillId, onAccept }: AiAss
           </Text>
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <TouchableOpacity testID="ai-assist-accept" onPress={() => onAccept(suggestion)}>
-              <Text style={{ color: tokens.colorAccent }}>Accept</Text>
+              <Text style={{ color: tokens.colorAccent }}>{t('acceptLabel')}</Text>
             </TouchableOpacity>
             <TouchableOpacity testID="ai-assist-decline" onPress={decline}>
-              <Text style={{ color: tokens.colorTextSecondary }}>Decline</Text>
+              <Text style={{ color: tokens.colorTextSecondary }}>{t('declineLabel')}</Text>
             </TouchableOpacity>
           </View>
         </View>

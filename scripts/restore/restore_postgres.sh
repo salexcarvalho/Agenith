@@ -33,4 +33,5 @@ fi
 
 pg_restore --clean --if-exists --no-owner --no-privileges --dbname="${target_database_url}" "${backup_path}"
 
-echo "Restore complete into ${target_database_url}"
+# Never echo a connection URL: it commonly embeds the database password (security invariant).
+echo "Restore complete"

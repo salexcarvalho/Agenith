@@ -9,11 +9,14 @@ from agenith.config import Settings
 from agenith.identity.api.dependencies import (
     client_descriptor_from_request,
     get_audit_writer,
+    get_change_password_rate_limiter,
     get_current_session,
     get_db,
     get_login_rate_limiter,
     get_password_reset_token_repository,
     get_preference_repository,
+    get_profile_repository,
+    get_reactivation_rate_limiter,
     get_registration_rate_limiter,
     get_reset_request_rate_limiter,
     get_session_repository,
@@ -22,18 +25,36 @@ from agenith.identity.api.dependencies import (
     get_verification_token_repository,
     verify_csrf,
 )
+from agenith.identity.application.change_password import ChangePasswordUseCase
+from agenith.identity.application.deactivate_account import deactivate_account
+from agenith.identity.application.delete_account import delete_account
 from agenith.identity.application.get_preferences import GetPreferencesUseCase
+from agenith.identity.application.get_profile import GetProfileUseCase
 from agenith.identity.application.login import LoginUseCase
 from agenith.identity.application.logout import LogoutUseCase
 from agenith.identity.application.password_reset import PasswordResetUseCase
+from agenith.identity.application.reactivate_account import reactivate_account
 from agenith.identity.application.register import RegisterUseCase
+from agenith.identity.application.remove_avatar import remove_avatar
 from agenith.identity.application.sessions import SessionsUseCase
 from agenith.identity.application.update_preferences import UpdatePreferencesUseCase
+from agenith.identity.application.update_profile import UpdateProfileUseCase
+from agenith.identity.application.upload_avatar import (
+    AvatarTooLarge,
+    DisallowedAvatarContentType,
+    confirm_avatar_upload,
+    request_avatar_upload,
+)
 from agenith.identity.application.verify_email import VerifyEmailUseCase
 from agenith.identity.domain.errors import (
+    AccountDeactivated,
     AccountNotVerified,
+    ConfirmationMismatch,
     InvalidCredentials,
+    InvalidCurrentPassword,
+    InvalidDisplayName,
     InvalidPassword,
+    LastActiveOwnerError,
     SessionNotFound,
     TokenInvalid,
 )
@@ -44,8 +65,11 @@ from agenith.identity.infrastructure.repository import (
     PasswordResetTokenRepository,
     SessionRepository,
     UserPreferenceRepository,
+    UserProfileRepository,
     UserRepository,
 )
+from agenith.storage.dependencies import get_storage_port
+from agenith.storage.port import StoragePort
 
 router = APIRouter(prefix="/auth", tags=["identity"])
 
@@ -169,6 +193,10 @@ def login(
         raise HTTPException(
             status_code=403, detail={"error": {"code": "email_not_verified"}}
         ) from exc
+    except AccountDeactivated as exc:
+        raise HTTPException(
+            status_code=401, detail={"error": {"code": "account_deactivated"}}
+        ) from exc
 
     csrf_token = secrets.token_urlsafe(32)
     response.set_cookie(
@@ -218,6 +246,95 @@ def logout_all(
     return {"status": "ok"}
 
 
+class ReactivateAccountRequest(BaseModel):
+    email: EmailStr
+
+
+class DeleteAccountRequest(BaseModel):
+    confirmation: str
+
+
+def _last_active_owner_conflict(exc: LastActiveOwnerError) -> HTTPException:
+    return HTTPException(
+        status_code=409,
+        detail={
+            "error": {
+                "code": "last_active_owner",
+                "organization_ids": [str(org_id) for org_id in exc.organization_ids],
+            }
+        },
+    )
+
+
+@router.post("/account/deactivate", dependencies=[Depends(verify_csrf)])
+def deactivate_own_account(
+    response: Response,
+    session=Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+    users: UserRepository = Depends(get_user_repository),
+    sessions: SessionRepository = Depends(get_session_repository),
+    audit: AuditWriter = Depends(get_audit_writer),
+    settings: Settings = Depends(get_settings_dep),
+) -> Response:
+    try:
+        deactivate_account(db, users, sessions, audit, session.user_id, session.user_id)
+    except LastActiveOwnerError as exc:
+        raise _last_active_owner_conflict(exc) from exc
+    response.delete_cookie(settings.SESSION_COOKIE_NAME)
+    response.delete_cookie("agenith_csrf")
+    response.status_code = 204
+    return response
+
+
+@router.post("/account/reactivate")
+def reactivate_own_account(
+    body: ReactivateAccountRequest,
+    users: UserRepository = Depends(get_user_repository),
+    audit: AuditWriter = Depends(get_audit_writer),
+    rate_limiter: RateLimiter = Depends(get_reactivation_rate_limiter),
+) -> Response:
+    allowed, retry_after = rate_limiter.check_and_increment(body.email.lower())
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail={"error": {"code": "rate_limited"}},
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    # Non-enumerating (mirrors password-reset/request): identical 204 regardless of whether
+    # the email exists, is not inactive, or was administratively (not self-) deactivated.
+    user = users.get_by_email(body.email)
+    if user is not None:
+        reactivate_account(users, audit, user, is_administrative=False, actor_id=None)
+    return Response(status_code=204)
+
+
+@router.post("/account/delete", dependencies=[Depends(verify_csrf)])
+def delete_own_account(
+    body: DeleteAccountRequest,
+    response: Response,
+    session=Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+    users: UserRepository = Depends(get_user_repository),
+    sessions: SessionRepository = Depends(get_session_repository),
+    profiles: UserProfileRepository = Depends(get_profile_repository),
+    audit: AuditWriter = Depends(get_audit_writer),
+    settings: Settings = Depends(get_settings_dep),
+) -> Response:
+    try:
+        delete_account(db, users, sessions, profiles, audit, session.user_id, body.confirmation)
+    except ConfirmationMismatch as exc:
+        raise HTTPException(
+            status_code=422, detail={"error": {"code": "confirmation_mismatch"}}
+        ) from exc
+    except LastActiveOwnerError as exc:
+        raise _last_active_owner_conflict(exc) from exc
+    response.delete_cookie(settings.SESSION_COOKIE_NAME)
+    response.delete_cookie("agenith_csrf")
+    response.status_code = 204
+    return response
+
+
 @router.post("/password-reset/request")
 def password_reset_request(
     body: PasswordResetRequestBody,
@@ -258,6 +375,44 @@ def password_reset_confirm(
         use_case.confirm_reset(body.token, body.new_password)
     except TokenInvalid as exc:
         raise _generic_error("token_invalid") from exc
+    except InvalidPassword as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"error": {"code": "password_policy_violation", "rules": exc.violated_rules}},
+        ) from exc
+    return {"status": "ok"}
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
+@router.post("/change-password", dependencies=[Depends(verify_csrf)])
+def change_password(
+    body: ChangePasswordRequest,
+    session=Depends(get_current_session),
+    users: UserRepository = Depends(get_user_repository),
+    audit: AuditWriter = Depends(get_audit_writer),
+    rate_limiter: RateLimiter = Depends(get_change_password_rate_limiter),
+) -> dict:
+    """In-session password change (feature 023) — independent of the forgot-password-by-email
+    flow above; requires the current password, not a token."""
+    allowed, retry_after = rate_limiter.check_and_increment(str(session.user_id))
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail={"error": {"code": "rate_limited"}},
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    use_case = ChangePasswordUseCase(users, audit)
+    try:
+        use_case.execute(session.user_id, body.current_password, body.new_password)
+    except InvalidCurrentPassword as exc:
+        raise HTTPException(
+            status_code=401, detail={"error": {"code": "invalid_current_password"}}
+        ) from exc
     except InvalidPassword as exc:
         raise HTTPException(
             status_code=422,
@@ -327,5 +482,117 @@ def update_preferences(
     use_case = UpdatePreferencesUseCase(preferences)
     prefs = use_case.execute(session.user_id, locale=body.locale, theme=body.theme)
     return PreferencesResponse(locale=prefs.locale, theme=prefs.theme)
+
+
+# ---------------------------------------------------------------------------
+# Account profile (feature 023)
+# ---------------------------------------------------------------------------
+
+
+class ProfileResponse(BaseModel):
+    id: str
+    email: str
+    display_name: str | None
+    avatar_url: str | None
+
+
+def _profile_response(user, profile, storage: StoragePort) -> ProfileResponse:
+    avatar_url = storage.presigned_download_url(profile.avatar_object_key) if profile.avatar_object_key else None
+    return ProfileResponse(
+        id=str(user.id), email=user.email, display_name=profile.display_name, avatar_url=avatar_url
+    )
+
+
+@users_router.get("/me")
+def get_profile(
+    session=Depends(get_current_session),
+    users: UserRepository = Depends(get_user_repository),
+    profiles: UserProfileRepository = Depends(get_profile_repository),
+    storage: StoragePort = Depends(get_storage_port),
+) -> ProfileResponse:
+    user = users.get_by_id(session.user_id)
+    profile = GetProfileUseCase(profiles).execute(session.user_id)
+    return _profile_response(user, profile, storage)
+
+
+class UpdateProfileRequest(BaseModel):
+    display_name: str | None = None
+
+
+@users_router.put("/me")
+def update_profile(
+    body: UpdateProfileRequest,
+    session=Depends(get_current_session),
+    users: UserRepository = Depends(get_user_repository),
+    profiles: UserProfileRepository = Depends(get_profile_repository),
+    storage: StoragePort = Depends(get_storage_port),
+) -> ProfileResponse:
+    user = users.get_by_id(session.user_id)
+    try:
+        profile = UpdateProfileUseCase(profiles).execute(session.user_id, body.display_name)
+    except InvalidDisplayName as exc:
+        raise HTTPException(
+            status_code=422, detail={"error": {"code": "invalid_display_name"}}
+        ) from exc
+    return _profile_response(user, profile, storage)
+
+
+class AvatarUploadRequest(BaseModel):
+    content_type: str
+    size_bytes: int
+
+
+class AvatarUploadResponse(BaseModel):
+    upload_url: str
+    avatar_object_key: str
+
+
+@users_router.post("/me/avatar/upload-url", status_code=201)
+def request_avatar_upload_url(
+    body: AvatarUploadRequest,
+    session=Depends(get_current_session),
+    settings: Settings = Depends(get_settings_dep),
+    storage: StoragePort = Depends(get_storage_port),
+) -> AvatarUploadResponse:
+    try:
+        avatar_object_key, upload_url = request_avatar_upload(
+            storage, settings.AGENITH_ENV, session.user_id, body.content_type, body.size_bytes
+        )
+    except DisallowedAvatarContentType as exc:
+        raise HTTPException(
+            status_code=422, detail={"error": {"code": "content_type_not_allowed"}}
+        ) from exc
+    except AvatarTooLarge as exc:
+        raise HTTPException(status_code=422, detail={"error": {"code": "file_too_large"}}) from exc
+    return AvatarUploadResponse(upload_url=upload_url, avatar_object_key=avatar_object_key)
+
+
+class ConfirmAvatarRequest(BaseModel):
+    avatar_object_key: str
+    content_type: str
+
+
+@users_router.post("/me/avatar/confirm")
+def confirm_avatar(
+    body: ConfirmAvatarRequest,
+    session=Depends(get_current_session),
+    users: UserRepository = Depends(get_user_repository),
+    profiles: UserProfileRepository = Depends(get_profile_repository),
+    storage: StoragePort = Depends(get_storage_port),
+) -> ProfileResponse:
+    user = users.get_by_id(session.user_id)
+    profile = confirm_avatar_upload(
+        profiles, storage, session.user_id, body.avatar_object_key, body.content_type
+    )
+    return _profile_response(user, profile, storage)
+
+
+@users_router.delete("/me/avatar", status_code=204)
+def delete_avatar(
+    session=Depends(get_current_session),
+    profiles: UserProfileRepository = Depends(get_profile_repository),
+    storage: StoragePort = Depends(get_storage_port),
+) -> None:
+    remove_avatar(profiles, storage, session.user_id)
 
 

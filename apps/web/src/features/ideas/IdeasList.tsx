@@ -19,7 +19,7 @@ export function IdeasList() {
     return (
       <section className="ideas-list">
         <h1>{t.ideasListTitle}</h1>
-        <p>{t.shellNoProjectContext}</p>
+        <p className="state-empty">{t.shellNoProjectContext}</p>
       </section>
     );
   }
@@ -28,7 +28,7 @@ export function IdeasList() {
     <section className="ideas-list">
       <h1>{t.ideasListTitle}</h1>
       {ideas.length === 0 ? (
-        <p>{t.ideasListEmpty}</p>
+        <p className="state-empty">{t.ideasListEmpty}</p>
       ) : (
         <ul>
           {ideas.map((idea) => (

@@ -64,8 +64,8 @@ step in the workflow (a human confirms the checklist, per Constitution II) (FR-0
 
 ## Production Compose activation
 
-**Command**: `docker compose -f compose.yml -f compose.prod.yml up -d` (unchanged invocation
+**Command**: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d` (unchanged invocation
 pattern, extended file content per FR-002/FR-003/FR-004).
 
 **Required environment**: image tags MUST reference a specific `vX.Y.Z` (never `latest` or
-unpinned) in production `compose.prod.yml` service definitions (FR-011, SC-003).
+unpinned) in production `docker-compose.prod.yml` service definitions (FR-011, SC-003).

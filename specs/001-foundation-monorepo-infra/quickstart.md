@@ -54,9 +54,9 @@ Open `http://localhost:${AGENITH_WEB_PORT:-5173}` in a browser:
 ## 4. Environment isolation (validates US2, FR-008/009, SC-002)
 
 ```bash
-docker compose -f compose.yml -f compose.staging.yml --env-file .env.staging.example config
-docker compose -f compose.yml -f compose.homolog.yml --env-file .env.homolog.example config
-docker compose -f compose.yml -f compose.prod.yml --env-file .env.prod.example config
+docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging.example config
+docker compose -f docker-compose.yml -f docker-compose.homolog.yml --env-file .env.homolog.example config
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod.example config
 ```
 
 **Expected**: each rendered config shows distinct volume names/mounts, no `apps/*` source
@@ -66,7 +66,7 @@ only the overlay file and env vars differ.
 ## 5. Missing secret fails fast (validates FR-010, Edge Cases)
 
 ```bash
-env -u POSTGRES_PASSWORD docker compose -f compose.yml up postgres
+env -u POSTGRES_PASSWORD docker compose -f docker-compose.yml up postgres
 ```
 
 **Expected**: Compose refuses to start with an explicit error naming `POSTGRES_PASSWORD`, not a

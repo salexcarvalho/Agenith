@@ -49,3 +49,16 @@ class InvitationExpired(RBACDomainError):
 class MembershipPathInvalid(RBACDomainError):
     """User's membership path (e.g., Organization membership) is no longer valid."""
 
+
+
+class SelfTransferError(RBACDomainError):
+    """Ownership transfer target cannot be the caller themselves (feature 025)."""
+
+
+class NotOrganizationOwner(RBACDomainError):
+    """Caller does not currently hold the OWNER role required for ownership transfer (feature 025)."""
+
+
+class TransferTargetNotMember(RBACDomainError):
+    """Ownership transfer target is not a member of the Organization (feature 025)."""
+

@@ -31,11 +31,11 @@ Environment reviewer gate — Constitution II), and only then publishes to
 
 ## Compose files
 
-- `compose.yml` — common/base
-- `compose.dev.yml`
-- `compose.staging.yml`
-- `compose.homolog.yml`
-- `compose.prod.yml`
+- `docker-compose.yml` — common/base
+- `docker-compose.dev.yml`
+- `docker-compose.staging.yml`
+- `docker-compose.homolog.yml`
+- `docker-compose.prod.yml`
 
 Each remote environment must use isolated PostgreSQL, Redis, RustFS data and secrets.
 
@@ -50,17 +50,17 @@ Each remote environment must use isolated PostgreSQL, Redis, RustFS data and sec
 - backup/restore runbook;
 - minimum host ports exposed.
 
-All of the above are implemented in [`compose.prod.yml`](../../compose.prod.yml) (feature 022):
+All of the above are implemented in [`docker-compose.prod.yml`](../../docker-compose.prod.yml) (feature 022):
 - `api`/`worker`/`web` reference `${AGENITH_API_IMAGE}:${AGENITH_VERSION}` /
   `${AGENITH_WEB_IMAGE}:${AGENITH_VERSION}` — required env vars (`?set ...`), never `latest`
   (FR-011/SC-003). No `build:` context — the `!reset null` Compose merge directive removes the
-  base `compose.yml`'s `build:` block for these services, so the merged config has zero source
+  base `docker-compose.yml`'s `build:` block for these services, so the merged config has zero source
   bind mounts (verified by CI's `compose-prod-lint` job).
 - A dedicated `migrate` service (`alembic upgrade head`, `restart: "no"`) runs once; `api`/`worker`
   only start once `migrate` reports `service_completed_successfully` (FR-003) — not an implicit
   side effect of API startup racing other replicas.
 - Every service has a health check and `restart: unless-stopped`.
-- No host ports are published by `compose.prod.yml` itself — only a reverse proxy (run outside
+- No host ports are published by `docker-compose.prod.yml` itself — only a reverse proxy (run outside
   this Compose project, e.g. Caddy/Traefik/nginx) terminates TLS and is the single exposed host
   port (443), forwarding to `web`/`api` over the internal `agenith` network. This is the
   documented minimum-exposed-ports posture (FR-004): 443 on the reverse proxy, nothing else
@@ -70,7 +70,7 @@ All of the above are implemented in [`compose.prod.yml`](../../compose.prod.yml)
 ### Clean-install procedure (FR-001)
 
 1. Provision a server with Docker + Docker Compose installed. No source checkout is required for
-   a pure image-based install — `compose.yml`/`compose.prod.yml` themselves are the only files
+   a pure image-based install — `docker-compose.yml`/`docker-compose.prod.yml` themselves are the only files
    needed (clone the release package, or copy just these two files plus your `.env`).
 2. Supply environment configuration: copy `.env.prod.example` to `.env.prod`, fill in secrets
    (`POSTGRES_PASSWORD`, `RUSTFS_ACCESS_KEY`/`RUSTFS_SECRET_KEY`, `AI_CREDENTIAL_ENCRYPTION_KEY`,
@@ -80,7 +80,7 @@ All of the above are implemented in [`compose.prod.yml`](../../compose.prod.yml)
    `web`/`api`.
 4. Run:
    ```
-   docker compose -f compose.yml -f compose.prod.yml --env-file .env.prod up -d
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d
    ```
 5. Confirm health: `GET https://<your-domain>/health/live` and `/health/ready`.
 

@@ -1,0 +1,110 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useParams } from 'react-router';
+import { useLocaleContext } from '../../i18n/LocaleProvider';
+import { fetchProfile } from '../settings/api/settingsClient';
+import { addChecklistItem, addTaskComment, addTaskDependency, deleteTaskComment, fetchChecklist, fetchComments, fetchDependencies, fetchTask, fetchTaskActivity, updateChecklistItem, updateTask, updateTaskComment, type ActivityEventDto, type ChecklistItemDto, type CommentDto, type DependencyDto } from './api/tasksClient';
+import type { TaskDto } from '../boards/api/boardsClient';
+import { Button } from '../../ui/Button';
+import { IssueDraftReview } from '../integrations/github/IssueDraftReview';
+import { IssueStatusBadge } from '../integrations/github/IssueStatusBadge';
+
+export function TaskDetail() {
+  const { taskId } = useParams<{ taskId: string }>();
+  const { t } = useLocaleContext();
+  const [task, setTask] = useState<TaskDto | null>(null);
+  const [checklist, setChecklist] = useState<ChecklistItemDto[]>([]);
+  const [comments, setComments] = useState<CommentDto[]>([]);
+  const [dependencies, setDependencies] = useState<DependencyDto[]>([]);
+  const [activity, setActivity] = useState<ActivityEventDto[]>([]);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [newChecklist, setNewChecklist] = useState('');
+  const [newComment, setNewComment] = useState('');
+  const [blockedTaskId, setBlockedTaskId] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [editingComment, setEditingComment] = useState<CommentDto | null>(null);
+  const [editCommentBody, setEditCommentBody] = useState('');
+
+  useEffect(() => {
+    fetchProfile().then((p) => setCurrentUserId(p.id)).catch(() => setCurrentUserId(null));
+  }, []);
+
+  async function reload() {
+    if (!taskId) return;
+    setError(null);
+    try {
+      const [taskData, checklistData, commentsData, dependenciesData, activityData] = await Promise.all([
+        fetchTask(taskId), fetchChecklist(taskId), fetchComments(taskId), fetchDependencies(taskId), fetchTaskActivity(taskId),
+      ]);
+      setTask(taskData); setTitle(taskData.title); setDescription(taskData.description ?? '');
+      setChecklist(checklistData); setComments(commentsData); setDependencies(dependenciesData); setActivity(activityData);
+    } catch { setError(t.taskDetailLoadError); }
+  }
+
+  useEffect(() => { reload(); }, [taskId]);
+
+  async function mutate(action: () => Promise<unknown>, clear?: () => void) {
+    setError(null);
+    try { await action(); clear?.(); await reload(); } catch { setError(t.taskDetailMutationError); }
+  }
+
+  if (!task && !error) return <section className="task-detail"><p className="state-loading" role="status">{t.taskDetailLoading}</p></section>;
+  if (!task) return <section className="task-detail"><h1>{t.taskDetailTitle}</h1><p role="alert">{error}</p></section>;
+
+  return <section className="task-detail">
+    <Link to={`/boards/${task.board_id}`}>{t.taskBackToBoard}</Link>
+    <h1>{task.title}</h1>
+    {error && <p role="alert">{error}</p>}
+    <div className="task-detail-grid">
+      <section className="ds-card">
+        <h2>{t.taskDetailsSection}</h2>
+        <form onSubmit={(event: FormEvent) => { event.preventDefault(); mutate(() => updateTask(task.id, { title, description: description || null, priority: task.priority, due_date: task.due_date, labels: task.labels })); }}>
+          <label>{t.taskTitleLabel}<input value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
+          <label>{t.taskDescriptionLabel}<textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={5} /></label>
+          <button type="submit">{t.settingsSave}</button>
+        </form>
+      </section>
+      <section className="ds-card"><h2>{t.taskChecklistTitle}</h2>
+        {checklist.length === 0 ? <p className="state-empty">{t.taskChecklistEmpty}</p> : <ul>{checklist.map((item) => <li key={item.id}><label><input type="checkbox" checked={item.completed} onChange={(event) => mutate(() => updateChecklistItem(task.id, item.id, event.target.checked))} />{item.text}</label></li>)}</ul>}
+        <form onSubmit={(event) => { event.preventDefault(); mutate(() => addChecklistItem(task.id, newChecklist), () => setNewChecklist('')); }}><label>{t.taskChecklistNew}<input value={newChecklist} onChange={(event) => setNewChecklist(event.target.value)} required /></label><button type="submit">{t.taskChecklistAdd}</button></form>
+      </section>
+      <section className="ds-card"><h2>{t.taskCommentsTitle}</h2>
+        {comments.length === 0 ? <p className="state-empty">{t.taskCommentsEmpty}</p> : <ul>{comments.filter((comment) => !comment.deleted_at).map((comment) => <li key={comment.id}>
+          {comment.body}
+          {comment.edited_at && <em> ({t.commentEditedIndicator})</em>}
+          {comment.author_user_id === currentUserId && (
+            <>
+              <Button variant="secondary" onClick={() => { setEditingComment(comment); setEditCommentBody(comment.body); }}>{t.commentEditAction}</Button>
+              <Button variant="secondary" onClick={() => mutate(() => deleteTaskComment(task.id, comment.id))}>{t.commentDeleteAction}</Button>
+            </>
+          )}
+        </li>)}</ul>}
+        <form onSubmit={(event) => { event.preventDefault(); mutate(() => addTaskComment(task.id, newComment), () => setNewComment('')); }}><label>{t.taskCommentNew}<textarea value={newComment} onChange={(event) => setNewComment(event.target.value)} required /></label><button type="submit">{t.taskCommentAdd}</button></form>
+      </section>
+      {editingComment && (
+        <div className="ds-dialog-backdrop">
+          <section className="ds-dialog" role="dialog" aria-modal="true" aria-labelledby="task-comment-edit-title">
+            <h2 id="task-comment-edit-title">{t.commentEditAction}</h2>
+            <label>
+              {t.commentEditBodyLabel}
+              <textarea value={editCommentBody} onChange={(e) => setEditCommentBody(e.target.value)} />
+            </label>
+            <div className="ds-dialog-actions">
+              <Button variant="secondary" onClick={() => setEditingComment(null)}>{t.cancel}</Button>
+              <Button onClick={() => mutate(() => updateTaskComment(task.id, editingComment.id, editCommentBody), () => setEditingComment(null))}>
+                {t.save}
+              </Button>
+            </div>
+          </section>
+        </div>
+      )}
+      <section className="ds-card"><h2>{t.taskDependenciesTitle}</h2>
+        {dependencies.length === 0 ? <p className="state-empty">{t.taskDependenciesEmpty}</p> : <ul>{dependencies.map((dependency) => <li key={dependency.id}>{dependency.blocking_task_id} → {dependency.blocked_task_id}</li>)}</ul>}
+        <form onSubmit={(event) => { event.preventDefault(); mutate(() => addTaskDependency(task.id, blockedTaskId), () => setBlockedTaskId('')); }}><label>{t.taskBlockedTaskId}<input value={blockedTaskId} onChange={(event) => setBlockedTaskId(event.target.value)} required /></label><button type="submit">{t.taskDependencyAdd}</button></form>
+      </section>
+      <section className="ds-card"><h2>{t.taskActivityTitle}</h2>{activity.length === 0 ? <p className="state-empty">{t.taskActivityEmpty}</p> : <ul>{activity.map((event, index) => <li key={`${event.timestamp}-${index}`}>{event.type}</li>)}</ul>}</section>
+      <section className="ds-card task-github"><IssueStatusBadge taskId={task.id} /><IssueDraftReview taskId={task.id} onSubmitted={reload} /></section>
+    </div>
+  </section>;
+}

@@ -8,6 +8,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from tests.files.conftest import (
+    fake_storage,  # noqa: F401 — re-exported for tests/identity/test_avatar.py
+)
+
 pytestmark = pytest.mark.skipif(
     "AGENITH_TEST_DATABASE_URL" not in os.environ,
     reason="Requires a disposable PostgreSQL database via AGENITH_TEST_DATABASE_URL",
@@ -35,6 +39,25 @@ def _clean_tables(db_engine):
             "notifications",
             "notification_preferences",
             "user_preferences",
+            "authorization_audit_events",
+            "task_attachment_refs",
+            "task_github_refs",
+            "task_spec_refs",
+            "task_dependencies",
+            "task_comments",
+            "task_checklist_items",
+            "task_assignees",
+            "task_move_log",
+            "tasks",
+            "columns",
+            "boards",
+            "project_invitations",
+            "project_memberships",
+            "workspace_memberships",
+            "organization_memberships",
+            "projects",
+            "workspaces",
+            "organizations",
             "auth_audit_events",
             "sessions",
             "password_reset_tokens",

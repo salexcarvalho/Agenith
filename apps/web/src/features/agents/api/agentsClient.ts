@@ -142,6 +142,21 @@ export async function fetchProjectMemory(projectId: string): Promise<MemoryRecor
   return handle<MemoryRecordDto[]>(response);
 }
 
+export async function deleteMemoryRecord(projectId: string, recordId: string): Promise<void> {
+  const response = await fetch(`/projects/${projectId}/memory/${recordId}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  return handle<void>(response);
+}
+
+export async function fetchMemoryFrom(projectId: string, sourceProjectId: string): Promise<MemoryRecordDto[]> {
+  const response = await fetch(`/projects/${projectId}/memory/from/${sourceProjectId}`, {
+    credentials: 'include',
+  });
+  return handle<MemoryRecordDto[]>(response);
+}
+
 export async function listGrants(projectId: string): Promise<GrantDto[]> {
   const response = await fetch(`/projects/${projectId}/memory/grants`, { credentials: 'include' });
   return handle<GrantDto[]>(response);
