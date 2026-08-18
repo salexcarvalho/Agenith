@@ -32,6 +32,7 @@ import check_013_approvals  # noqa: E402
 import check_014_memory  # noqa: E402
 import check_015_speckit  # noqa: E402
 import check_016_github  # noqa: E402
+import check_017_notifications  # noqa: E402
 
 FEATURES = {
     "002": check_002_identity.run,
@@ -49,6 +50,7 @@ FEATURES = {
     "014": check_014_memory.run,
     "015": check_015_speckit.run,
     "016": check_016_github.run,
+    "017": check_017_notifications.run,
 }
 
 
