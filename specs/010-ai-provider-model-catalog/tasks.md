@@ -149,7 +149,17 @@ Workspaces unaffected.
 
 - [X] T045 [P] Add pt-BR/en-US translation keys for all ai-admin UI strings in `apps/web/src/features/ai-admin/i18n/messages.ts` (Constitution XIII).
 - [X] T046 [P] Log-scrubbing review: confirm no code path logs the raw credential value at any log level, including debug (FR-003 extended to logs, CHK001).
-- [ ] T047 Full quickstart.md validation run (all 3 scenarios) against a local environment.
+- [X] T047 Full quickstart.md validation run (all 3 scenarios) against a local environment.
+      Re-run as `scripts/validate/check_010_ai_catalog.py`; 24/24 checks pass (masked credential
+      round-trip incl. rotation, fail-closed catalog default, auto-disable on credential removal,
+      workspace narrow-only overrides). Two doc-only fixes, code was already correct: (1)
+      quickstart.md's curl examples were all prefixed `/api/...`, which doesn't exist on any
+      router in this codebase; (2) every `/workspaces/{id}/ai/...` endpoint requires an explicit
+      `WorkspaceMembership` (its own contract says so: "404 No Workspace membership"), which
+      isn't granted automatically by creating the Organization/Workspace — the quickstart never
+      mentioned this prerequisite, so following it literally 404s at Scenario 2 step 2. Added the
+      missing prerequisite step (004's `PATCH /workspaces/{id}/members/{user_id}`) and stripped
+      the `/api` prefix throughout.
 - [X] T048 [P] API documentation review: confirm `contracts/ai-provider-catalog-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

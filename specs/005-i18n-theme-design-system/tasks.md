@@ -174,7 +174,32 @@ complete and tested.
 **Purpose**: Improvements that affect multiple user stories.
 
 - [X] T047 Run `eslint`/`tsc --noEmit` (or equivalent web lint/typecheck) and `ruff`/`mypy` for the backend addition, fix findings.
-- [ ] T048 Run quickstart.md validation end-to-end against `make dev-up` (all 4 scenario groups).
+- [X] T048 Run quickstart.md validation end-to-end against `make dev-up` (all 4 scenario groups).
+      API-observable half (locale/theme persistence, defaults, validation, auth requirement) run
+      as `scripts/validate/check_005_i18n_theme.py`: 14/14 pass. Client-only scenarios (live
+      re-render, no reload, OS-theme following, focus ring, tablet layout, nav completeness, CSS
+      var resolution) verified manually with a live browser against the running stack — a real
+      registration → verification → login → language switch → theme switch → tablet resize pass.
+      Two real defects found and fixed, not spec issues:
+      1. The registration screen was unreachable from the app — `AuthShell`'s `View` union never
+         included `'register'`, so `register()` (api client) and the `registerTitle`/
+         `registerSubmit`/`registerSuccess` i18n keys existed but nothing rendered them or linked
+         to them from the login screen. No user could create an account through the Web UI at
+         all (confirmed via a fresh browser session hitting a dead end at login). This is a 002
+         defect (SC-005/FR-020 require the registration screen to exist and be translated), found
+         while exercising 005's shell live. Fixed in `apps/web/src/auth/AuthShell.tsx` (register
+         view + login↔register links) with new i18n keys `authNoAccountLink`/`authHaveAccountLink`
+         in both locales, and regression test `apps/web/tests/auth/AuthShellRegistration.test.tsx`.
+      2. `IdeasList`, `TasksList`, `FilesList` and `ProjectsPage` computed their `loading` prop as
+         `status !== 'ready'` (or equivalent), which stays `true` forever once `useTenancyContext`
+         settles into `'empty'` (a user with zero accessible Projects) — the DataTable skeleton
+         never resolved to the `empty` state that was already correctly wired (message text and
+         all) but unreachable. A brand-new user landing on any of these four screens saw a
+         permanent fake-loading skeleton instead of the "no project selected" guidance every
+         other converted screen (SpecKit, Approvals, Overview, Members) already showed correctly.
+         Fixed by scoping `loading` to `status === 'loading' || (status === 'ready' && loading)`
+         in all four files; verified live (skeleton → correct empty state on reload) and via the
+         existing suites (`npm test`: 245/245, `tsc --noEmit` clean).
 - [X] T049 [P] Confirm `apps/web/src/auth/i18n/` is fully removed (no leftover file) and no import references it (FR-013 verification).
 
 ---

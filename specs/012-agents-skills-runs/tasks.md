@@ -161,7 +161,14 @@ reflects its own Project.
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [X] T042 [P] Add pt-BR/en-US translation keys for all agents/runs UI strings in `apps/web/src/features/agents/i18n/messages.ts` (Constitution XIII).
-- [ ] T043 Full quickstart.md validation run (all 4 scenarios) against a local environment.
+- [X] T043 Full quickstart.md validation run (all 4 scenarios) against a local environment.
+      Re-run as `scripts/validate/check_012_agents.py`; 26/26 checks pass, all 4 scenarios fully
+      exercised (catalog, enable/disable + unknown/disabled rejections, run creation and timeline
+      with cross-member read + tenant-isolation 404, orchestrator delegation step visible in the
+      timeline, cross-project memory isolation). No AI provider credential was configured for
+      the test Workspace, so `resolve_default_model` finds nothing and no live third-party call
+      is made — runs still execute synchronously and reach a real terminal status, proving the
+      run/step/artifact plumbing end-to-end without needing a live model. No defects found.
 - [X] T044 [P] API documentation review: confirm `contracts/agents-runs-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

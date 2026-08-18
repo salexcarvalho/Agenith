@@ -1,63 +1,42 @@
-import { ReactNode } from 'react';
-import '../theme/tokens.css';
+import type { ReactNode } from 'react';
 
 interface ButtonProps {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
+  /** Shows a busy indicator and blocks activation. Also sets `aria-busy`. */
+  loading?: boolean;
   type?: 'button' | 'submit' | 'reset';
-  variant?: 'primary' | 'secondary' | 'tertiary';
+  variant?: 'primary' | 'secondary' | 'tertiary' | 'danger';
   className?: string;
 }
 
+/** The single button vocabulary for the app.
+ *
+ *  Styling lives in `.ds-button*` classes rather than an inline `style` object: pseudo-classes
+ *  cannot be expressed inline, so the earlier inline version could never render a hover,
+ *  active or disabled state — an inline `background-color` also outranks any rule a stylesheet
+ *  might add later. Every state the product register requires (default, hover, focus, active,
+ *  disabled, loading) is therefore defined in `shell.css` against the same design tokens. */
 export function Button({
   children,
   onClick,
   disabled = false,
+  loading = false,
   type = 'button',
   variant = 'primary',
   className,
 }: ButtonProps) {
-  const baseStyles: React.CSSProperties = {
-    fontFamily: 'var(--font-family-base)',
-    fontSize: 'var(--font-size-body)',
-    fontWeight: 'var(--font-weight-medium)',
-    padding: `var(--space-2) var(--space-3)`,
-    borderRadius: 'var(--radius-md)',
-    border: 'none',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    transition: `background-color var(--transition-base), border-color var(--transition-base)`,
-    opacity: disabled ? 0.6 : 1,
-  };
-
-  const variantStyles: Record<string, React.CSSProperties> = {
-    primary: {
-      backgroundColor: 'var(--color-accent)',
-      color: 'var(--color-text-inverted)',
-    },
-    secondary: {
-      backgroundColor: 'var(--color-surface-secondary)',
-      color: 'var(--color-text-primary)',
-      border: '1px solid var(--color-border)',
-    },
-    tertiary: {
-      backgroundColor: 'transparent',
-      color: 'var(--color-accent)',
-      border: '1px solid var(--color-border)',
-    },
-  };
-
+  const classes = ['ds-button', `ds-button-${variant}`, className].filter(Boolean).join(' ');
   return (
     <button
       type={type}
       onClick={onClick}
-      disabled={disabled}
-      className={className}
-      style={{
-        ...baseStyles,
-        ...variantStyles[variant],
-      }}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={classes}
     >
+      {loading && <span className="ds-button-spinner" aria-hidden="true" />}
       {children}
     </button>
   );

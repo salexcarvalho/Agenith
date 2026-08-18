@@ -1,10 +1,12 @@
-import { UsersThree } from '@phosphor-icons/react';
+import { UsersThree, PencilSimple, UserMinus } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
+import { DataTable } from '../../ui/DataTable';
+import { IconButton } from '../../ui/IconButton';
 import { PageHeader } from '../../ui/PageHeader';
 import { listOrganizations, listWorkspaces, type OrganizationDto, type WorkspaceDto } from '../settings/api/settingsClient';
 import { OrganizationMembers } from './OrganizationMembers';
@@ -131,37 +133,33 @@ export function MembersList() {
       {organizationId && <OrganizationMembers organizationId={organizationId} />}
       <WorkspaceMembers workspaceId={current.workspace_id} />
       <h2>{t.membersProjectTitle}</h2>
-      {members.length === 0 ? (
-        <p className="state-empty">{t.membersListEmpty}</p>
-      ) : (
-        <div className="ds-table-wrap">
-          <table className="ds-table">
-            <thead>
-              <tr>
-                <th>{t.membersEmailColumn}</th>
-                <th>{t.membersRoleLabel}</th>
-                <th />
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((member) => (
-                <tr key={member.user_id}>
-                  <td>{member.email}</td>
-                  <td>{member.role}</td>
-                  <td>{member.approver && <Badge variant="info">{t.membersApproverBadge}</Badge>}</td>
-                  <td>
-                    <div className="members-list-actions">
-                      <Button variant="secondary" onClick={() => setEditing(member)}>{t.membersEditAction}</Button>
-                      <Button variant="tertiary" className="button-danger-subtle" onClick={() => setRemoving(member)}>{t.membersRemoveAction}</Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <DataTable
+        caption={t.membersProjectTitle}
+        columns={[
+          { key: 'email', header: t.membersEmailColumn },
+          { key: 'role', header: t.membersRoleLabel },
+          {
+            key: 'approver',
+            header: t.membersApproverLabel,
+            render: (member) =>
+              member.approver ? <Badge variant="info">{t.membersApproverBadge}</Badge> : '—',
+          },
+        ]}
+        rows={members}
+        rowKey={(member) => member.user_id}
+        empty={{ icon: UsersThree, message: t.membersListEmpty }}
+        rowActions={(member) => (
+          <>
+            <IconButton icon={PencilSimple} label={t.membersEditAction} onClick={() => setEditing(member)} />
+            <IconButton
+              icon={UserMinus}
+              label={t.membersRemoveAction}
+              danger
+              onClick={() => setRemoving(member)}
+            />
+          </>
+        )}
+      />
       {organizationId && <AccessGovernance projectId={current.id} organizationId={organizationId} />}
       {editing && (
         <Dialog
@@ -196,7 +194,7 @@ export function MembersList() {
           actions={
             <>
               <Button variant="secondary" onClick={() => setRemoving(null)}>{t.cancel}</Button>
-              <Button className="button-danger" onClick={revoke}>{t.membersConfirmRemove}</Button>
+              <Button variant="danger" onClick={revoke}>{t.membersConfirmRemove}</Button>
             </>
           }
         >

@@ -3,7 +3,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from agenith.identity.api.dependencies import get_current_session, get_db
 from agenith.identity.domain.entities import Session as SessionEntity
@@ -28,9 +28,9 @@ class OrganizationResponse(BaseModel):
 
     id: UUID
     name: str
+    role: str | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -64,4 +64,4 @@ def list_organizations(
     service = ListOrganizations(org_repo)
     orgs = service.execute(user_id=session.user_id)
 
-    return [OrganizationResponse(id=org.id, name=org.name) for org in orgs]
+    return [OrganizationResponse(id=org.id, name=org.name, role=role) for org, role in orgs]

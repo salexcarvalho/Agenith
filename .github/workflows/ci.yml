@@ -24,13 +24,16 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # No Redis/SMTP/S3 service containers on purpose: those adapters are exercised
+      # through mocks (tests/storage/test_s3_adapter.py, tests/notifications/test_smtp_adapter.py,
+      # tests/test_health.py). The env vars below only exist so `Settings()` validates.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
       - run: pip install -e '.[dev]'
-      - run: ruff check src tests
+      - run: ruff check .
       - run: mypy src
       - run: pytest
         env:
@@ -57,10 +60,26 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
+      - run: npm run lint
       # `npm run build` runs `tsc -b` before `vite build`, so this step already
       # fails the job on type errors — no separate `tsc --noEmit` step needed.
       - run: npm run build
-      # TODO(005+): add web test runner and component-level test for health status fetch/render.
+      - run: npm test
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
 
   compose-prod-lint:
     # feature 022, FR-002, T014 — structural check that the merged production Compose config has

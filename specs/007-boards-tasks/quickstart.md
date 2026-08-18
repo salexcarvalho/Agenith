@@ -39,7 +39,10 @@ curl -s -X PATCH "http://localhost:8000/tasks/$TASK_ID" \
 IN_PROGRESS_ID=<In Progress column id>
 
 curl -s -X PATCH "http://localhost:8000/boards/$BOARD_ID/columns" \
-  -b cookies.txt -d "{\"columns\":[{\"id\":\"$IN_PROGRESS_ID\",\"wip_limit\":1}]}"
+  -b cookies.txt -d "{\"columns\":[{\"id\":\"$IN_PROGRESS_ID\",\"name\":\"In Progress\",\"wip_limit\":1}]}"
+# `name` is required on every item (contracts/boards-tasks-api.md) — this is a partial update by
+# `id`, but each listed item is still a full record, not a sparse field patch. Omitting `name`
+# returns 422.
 
 curl -s -X POST "http://localhost:8000/tasks/$TASK_ID/move" \
   -b cookies.txt -d "{\"column_id\":\"$IN_PROGRESS_ID\",\"position\":\"m\"}"

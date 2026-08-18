@@ -8,7 +8,7 @@ from tests.tenancy_conftest_shared import (
 )
 
 
-def _setup_approved_invitation(client, sent_emails, suffix: str):
+def _setup_approved_invitation(client, sent_emails, suffix: str, seed_org_membership: bool = True):
     register_and_login(client, sent_emails, f"acc-pm-{suffix}@example.com")
     org = client.post("/organizations", json={"name": f"AcceptCo-{suffix}"}).json()
     ws = client.post("/workspaces", json={"organization_id": org["id"], "name": "WS"}).json()
@@ -18,9 +18,11 @@ def _setup_approved_invitation(client, sent_emails, suffix: str):
 
     invitee_client = new_client_for(client, sent_emails, f"acc-invitee-{suffix}@example.com")
     invitee_id = user_id_of(invitee_client)
-    # FR-013 re-verifies Organization membership at acceptance time — the invitee
-    # must already belong to the Project's parent Organization for accept to succeed.
-    seed_organization_membership(invitee_id, org["id"], "MEMBER")
+    # Most tests below seed the invitee into the Organization to isolate the behavior they
+    # actually exercise. `seed_org_membership=False` covers the real onboarding path, where
+    # acceptance itself provisions that row.
+    if seed_org_membership:
+        seed_organization_membership(invitee_id, org["id"], "MEMBER")
 
     invitation = client.post(
         f"/projects/{project['id']}/invitations",
@@ -92,16 +94,54 @@ class TestAcceptInvitation:
         assert resp.status_code == 409, resp.text
         assert resp.json()["detail"]["error"]["code"] == "invitation_expired"
 
-    def test_revoked_organization_membership_blocks_acceptance(self, client, sent_emails):
-        org, _ws, _project, invitee_client, invitee_id, invitation = _setup_approved_invitation(
-            client, sent_emails, "e"
+    def test_outsider_is_onboarded_by_accepting(self, client, sent_emails):
+        """The whole point of an invitation: bring in someone from outside the Organization.
+
+        Acceptance used to demand a pre-existing OrganizationMembership while nothing but
+        founding an Organization could create one, so every real invitation died at this step
+        with `membership_path_invalid` and no Organization could gain a second member.
+        """
+        org, _ws, project, invitee_client, invitee_id, invitation = _setup_approved_invitation(
+            client, sent_emails, "e", seed_org_membership=False
         )
 
-        _revoke_organization_membership(invitee_id, org["id"])
+        resp = invitee_client.post(f"/invitations/{invitation['id']}/accept")
+
+        assert resp.status_code == 200, resp.text
+        body = resp.json()
+        assert body["organization_membership_created"] is True
+        assert body["workspace_membership_created"] is True
+        assert invitee_client.get(f"/projects/{project['id']}").status_code == 200
+        members = client.get(f"/organizations/{org['id']}/members").json()["members"]
+        entry = next(m for m in members if m["user_id"] == str(invitee_id))
+        assert entry["role"] == "MEMBER", "an accepted invitee joins as MEMBER, never as OWNER"
+
+    def test_existing_organization_membership_is_left_alone(self, client, sent_emails):
+        """An invitee who already belongs keeps the role they have — no silent demotion."""
+        org, _ws, _project, invitee_client, invitee_id, invitation = _setup_approved_invitation(
+            client, sent_emails, "e2", seed_org_membership=False
+        )
+        seed_organization_membership(invitee_id, org["id"], "ADMIN")
 
         resp = invitee_client.post(f"/invitations/{invitation['id']}/accept")
-        assert resp.status_code == 409, resp.text
-        assert resp.json()["detail"]["error"]["code"] == "membership_path_invalid"
+
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["organization_membership_created"] is False
+        members = client.get(f"/organizations/{org['id']}/members").json()["members"]
+        entry = next(m for m in members if m["user_id"] == str(invitee_id))
+        assert entry["role"] == "ADMIN"
+
+    def test_revoking_after_acceptance_still_removes_access(self, client, sent_emails):
+        """Onboarding on accept does not weaken the owner's control over who stays."""
+        _org, _ws, project, invitee_client, invitee_id, invitation = _setup_approved_invitation(
+            client, sent_emails, "e3", seed_org_membership=False
+        )
+        invitee_client.post(f"/invitations/{invitation['id']}/accept")
+        assert invitee_client.get(f"/projects/{project['id']}").status_code == 200
+
+        client.post(f"/projects/{project['id']}/members/{invitee_id}/revoke")
+
+        assert invitee_client.get(f"/projects/{project['id']}").status_code == 404
 
     def test_non_invitee_cannot_accept(self, client, sent_emails):
         _org, _ws, _project, _invitee_client, _invitee_id, invitation = _setup_approved_invitation(
@@ -125,22 +165,6 @@ def _force_expire_invitation(invitation_id: str) -> None:
     try:
         model = db.query(ProjectInvitationModel).filter_by(id=uuid.UUID(invitation_id)).first()
         model.expires_at = datetime.now(UTC) - timedelta(days=1)
-        db.commit()
-    finally:
-        db.close()
-
-
-def _revoke_organization_membership(user_id, organization_id) -> None:
-    import uuid
-
-    from agenith.identity.api import dependencies as deps_module
-    from agenith.memberships.infrastructure.models import OrganizationMembershipModel
-
-    db = deps_module._session_factory()
-    try:
-        db.query(OrganizationMembershipModel).filter_by(
-            user_id=uuid.UUID(str(user_id)), organization_id=uuid.UUID(str(organization_id))
-        ).delete()
         db.commit()
     finally:
         db.close()

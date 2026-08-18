@@ -44,7 +44,6 @@ from agenith.memberships.domain.errors import (
     InvitationNotApproved,
     InvitationNotPending,
     LastOwnerRequired,
-    MembershipPathInvalid,
     NotFound,
     NotOrganizationOwner,
     SelfTransferError,
@@ -52,6 +51,7 @@ from agenith.memberships.domain.errors import (
 )
 from agenith.memberships.infrastructure.repository import MembershipRepository
 from agenith.organizations.application.assign_organization_role import assign_organization_role
+from agenith.organizations.infrastructure.repository import OrganizationRepository
 from agenith.projects.application.assign_project_role import assign_project_role
 from agenith.workspaces.application.assign_workspace_role import assign_workspace_role
 from agenith.workspaces.infrastructure.repository import WorkspaceRepository
@@ -624,6 +624,7 @@ class AcceptInvitationResponse(BaseModel):
     project_id: UUID
     role: ProjectRole
     workspace_membership_created: bool
+    organization_membership_created: bool
 
 
 class MyInvitationItem(BaseModel):
@@ -687,10 +688,6 @@ def accept_invitation_route(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "invitation_expired"}},
         ) from None
-    except MembershipPathInvalid:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "membership_path_invalid"}},
-        ) from None
     except NotFound:
         raise _not_found() from None
 
@@ -698,6 +695,7 @@ def accept_invitation_route(
         project_id=result.project_id,
         role=result.role,
         workspace_membership_created=result.workspace_membership_created,
+        organization_membership_created=result.organization_membership_created,
     )
 
 
@@ -834,20 +832,33 @@ class AuditEventListResponse(BaseModel):
 
 @router.get("/authorization-audit-events")
 def list_authorization_audit_events_route(
-    organization_id: UUID,
+    organization_id: UUID | None = None,
     session: SessionEntity = Depends(get_current_session),
     db=Depends(get_db),
 ) -> AuditEventListResponse:
-    """List authorization audit events for an Organization.
+    """List authorization audit events.
 
-    Scoped server-side to Organizations the caller has membership in (FR-017,
-    FR-019) — never client-filtered.
+    Scoped server-side to Organizations the caller has membership in (FR-017, FR-019) — never
+    client-filtered. `organization_id` narrows the listing to one Organization; omitting it
+    returns the caller's events across every Organization they belong to, which is the shape
+    the contract describes and what a user with more than one Organization needs.
     """
     membership_repo = MembershipRepository(db)
-    if not membership_repo.has_organization_membership(session.user_id, organization_id):
-        raise _not_found()
+    if organization_id is not None:
+        if not membership_repo.has_organization_membership(session.user_id, organization_id):
+            raise _not_found()
+        organization_ids = [organization_id]
+    else:
+        organization_ids = [
+            org.id for org, _role in OrganizationRepository(db).list_for_user_with_role(session.user_id)
+        ]
 
-    events = membership_repo.list_audit_events_for_organization(organization_id)
+    events = [
+        event
+        for org_id in organization_ids
+        for event in membership_repo.list_audit_events_for_organization(org_id)
+    ]
+    events.sort(key=lambda event: event.created_at, reverse=True)
     return AuditEventListResponse(
         events=[
             AuditEventItem(

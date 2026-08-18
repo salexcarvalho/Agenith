@@ -172,7 +172,11 @@ def login(
     audit: AuditWriter = Depends(get_audit_writer),
     rate_limiter: RateLimiter = Depends(get_login_rate_limiter),
 ) -> dict:
-    allowed, retry_after = rate_limiter.check_and_increment(body.email.lower())
+    # Only *failed* attempts count toward the window (plan.md: "429 after 5 failed attempts").
+    # Counting successful logins too would lock out a user who simply signs in on a few
+    # devices, or re-authenticates after a logout, within the same 15 minutes.
+    limiter_key = body.email.lower()
+    allowed, retry_after = rate_limiter.check(limiter_key)
     if not allowed:
         audit.record("rate_limit_blocked", None, {"email_domain": body.email.split("@")[-1]})
         raise HTTPException(
@@ -186,6 +190,7 @@ def login(
     try:
         result = use_case.execute(body.email, body.password, client_descriptor)
     except InvalidCredentials as exc:
+        rate_limiter.register_failure(limiter_key)
         raise HTTPException(
             status_code=401, detail={"error": {"code": "invalid_credentials"}}
         ) from exc
@@ -197,6 +202,8 @@ def login(
         raise HTTPException(
             status_code=401, detail={"error": {"code": "account_deactivated"}}
         ) from exc
+
+    rate_limiter.reset(limiter_key)
 
     csrf_token = secrets.token_urlsafe(32)
     response.set_cookie(

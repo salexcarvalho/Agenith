@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AuthApiError, changePassword } from '../../auth/api/authClient';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
+import { Button } from '../../ui/Button';
 import { MyInvitations } from '../members/MyInvitations';
 import { AccountLifecycle } from './AccountLifecycle';
 import { fetchProfile, removeAvatar, updateDisplayName, uploadAvatar, type ProfileDto } from './api/settingsClient';
@@ -85,9 +86,9 @@ export function AccountSettings() {
             <input ref={avatarInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} />
           </label>
           {profile.avatar_url && (
-            <button type="button" onClick={handleRemoveAvatar}>
+            <Button variant="secondary" onClick={handleRemoveAvatar}>
               {t.settingsRemoveAvatar}
-            </button>
+            </Button>
           )}
         </div>
 
@@ -96,7 +97,7 @@ export function AccountSettings() {
             {t.settingsDisplayNameLabel}
             <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
           </label>
-          <button type="submit">{t.settingsSave}</button>
+          <Button type="submit">{t.settingsSave}</Button>
         </form>
       </section>
 
@@ -123,7 +124,7 @@ export function AccountSettings() {
               required
             />
           </label>
-          <button type="submit">{t.settingsChangePasswordSubmit}</button>
+          <Button type="submit">{t.settingsChangePasswordSubmit}</Button>
         </form>
       </section>
 

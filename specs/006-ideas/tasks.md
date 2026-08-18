@@ -163,7 +163,11 @@ tested.
 **Purpose**: Improvements that affect multiple user stories.
 
 - [X] T040 Run `ruff check` and `mypy` across the `ideas` module, fix findings.
-- [ ] T041 Run quickstart.md validation end-to-end against `make dev-up` (all 5 scenario groups).
+- [X] T041 Run quickstart.md validation end-to-end against `make dev-up` (all 5 scenario groups).
+      Re-run as `scripts/validate/check_006_ideas.py`; 22/22 checks pass against a live stack
+      (create/edit, full lifecycle including the skip-state 409 and terminal-state 409, comments
+      + chronological activity timeline with soft-deleted comments retained, tenant-isolation
+      404). No defects found — this feature's implementation matches its spec exactly.
 - [X] T042 [P] Integration test: an Idea's author having their Project membership revoked (004's revoke) does not alter the Idea's retained history/authorship attribution (FR-018) — `apps/api/tests/ideas/test_revoked_author_retention.py`.
 
 ---

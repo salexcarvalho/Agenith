@@ -1,6 +1,9 @@
+import { Check, Envelope, Prohibit, X } from '@phosphor-icons/react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
+import { DataTable } from '../../ui/DataTable';
+import { IconButton } from '../../ui/IconButton';
 import { decideProjectInvitation, fetchAuthorizationAuditEvents, fetchProjectInvitations, lookupInviteeByEmail, proposeProjectInvitation, type AuthorizationAuditEventDto, type InvitationDto } from './api/membersClient';
 
 const PROJECT_ROLES = ['PROJECT_MANAGER', 'EDITOR', 'MEMBER', 'VIEWER'];
@@ -46,12 +49,34 @@ export function AccessGovernance({ projectId, organizationId }: { projectId: str
       <label>{t.membersRoleLabel}<select value={role} onChange={(event) => setRole(event.target.value)}>{PROJECT_ROLES.map((item) => <option key={item}>{item}</option>)}</select></label>
       <Button type="submit">{t.membersInviteAction}</Button>
     </form>
-    {invitations.length === 0 ? <p className="state-empty">{t.membersInvitationsEmpty}</p> : <div className="ds-table-wrap"><table className="ds-table"><thead><tr><th>{t.membersInviteeIdLabel}</th><th>{t.membersRoleLabel}</th><th>{t.membersInvitationState}</th><th>{t.membersActions}</th></tr></thead><tbody>
-      {invitations.map((invitation) => <tr key={invitation.id}><td><code>{invitation.invitee_user_id}</code></td><td>{invitation.suggested_role}</td><td>{invitation.state}</td><td className="members-list-actions">
-        {invitation.state === 'pending' && <><Button variant="secondary" onClick={() => decide(invitation.id, 'approve')}>{t.approve}</Button><Button variant="tertiary" onClick={() => decide(invitation.id, 'reject')}>{t.reject}</Button></>}
-        {(invitation.state === 'pending' || invitation.state === 'approved') && <Button variant="tertiary" onClick={() => decide(invitation.id, 'cancel')}>{t.cancel}</Button>}
-      </td></tr>)}
-    </tbody></table></div>}
+    <DataTable
+      caption={t.membersInvitationsTitle}
+      columns={[
+        {
+          key: 'invitee_user_id',
+          header: t.membersInviteeIdLabel,
+          render: (invitation) => <code>{invitation.invitee_user_id}</code>,
+        },
+        { key: 'suggested_role', header: t.membersRoleLabel },
+        { key: 'state', header: t.membersInvitationState },
+      ]}
+      rows={invitations}
+      rowKey={(invitation) => invitation.id}
+      empty={{ icon: Envelope, message: t.membersInvitationsEmpty }}
+      rowActions={(invitation) => (
+        <>
+          {invitation.state === 'pending' && (
+            <>
+              <IconButton icon={Check} label={t.approve} onClick={() => decide(invitation.id, 'approve')} />
+              <IconButton icon={X} label={t.reject} onClick={() => decide(invitation.id, 'reject')} />
+            </>
+          )}
+          {(invitation.state === 'pending' || invitation.state === 'approved') && (
+            <IconButton icon={Prohibit} label={t.cancel} onClick={() => decide(invitation.id, 'cancel')} />
+          )}
+        </>
+      )}
+    />
     <h2>{t.membersAuditTitle}</h2>
     {events.length === 0 ? <p className="state-empty">{t.membersAuditEmpty}</p> : <ol className="members-audit-list">{events.map((item) => <li key={item.id}><strong>{item.event_type}</strong><span>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.created_at))}</span><code>{item.subject_user_id ?? item.actor_user_id}</code></li>)}</ol>}
   </section>;

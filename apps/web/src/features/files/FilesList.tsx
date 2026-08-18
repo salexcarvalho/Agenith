@@ -1,9 +1,10 @@
-import { Folders } from '@phosphor-icons/react';
+import { Folders, DownloadSimple, Trash } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
-import { EmptyState } from '../../ui/EmptyState';
-import { PageHeader } from '../../ui/PageHeader';
+import type { Column } from '../../ui/DataTable';
+import { IconButton } from '../../ui/IconButton';
+import { ListPage } from '../../ui/ListPage';
 import { deleteFile, fetchDownloadUrl, fetchProjectFiles, uploadFile, type FileDto } from './api/filesClient';
 
 function formatFileSize(bytes: number): string {
@@ -16,10 +17,20 @@ export function FilesList() {
   const { t } = useLocaleContext();
   const { status, current } = useTenancyContext();
   const [files, setFiles] = useState<FileDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function reload(projectId: string) {
-    setFiles(await fetchProjectFiles(projectId));
+    setLoading(true);
+    try {
+      setFiles(await fetchProjectFiles(projectId));
+      setError(null);
+    } catch {
+      setError(t.errorGeneric);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -48,57 +59,48 @@ export function FilesList() {
     await reload(current.id);
   }
 
-  if (status !== 'ready' || !current) {
-    return (
-      <section className="files-list">
-        <PageHeader icon={Folders} title={t.filesListTitle} />
-        <p className="state-empty">{t.shellNoProjectContext}</p>
-      </section>
-    );
-  }
+  const columns: Column<FileDto>[] = [
+    { key: 'original_filename', header: t.filesListTitle },
+    { key: 'size_bytes', header: t.filesSizeColumn, render: (file) => formatFileSize(file.size_bytes) },
+    {
+      key: 'created_at',
+      header: t.filesUploadedColumn,
+      render: (file) => new Date(file.created_at).toLocaleDateString(),
+    },
+  ];
 
   return (
-    <section className="files-list">
-      <PageHeader icon={Folders} title={t.filesListTitle} />
-      <label className="files-upload-control">
-        <span>{t.filesUploadLabel}</span>
-        <input ref={inputRef} type="file" onChange={handleUpload} />
-      </label>
-      {files.length === 0 ? (
-        <EmptyState icon={Folders} message={t.filesListEmpty} />
-      ) : (
-        <div className="ds-table-wrap">
-          <table className="ds-table">
-            <thead>
-              <tr>
-                <th>{t.filesListTitle}</th>
-                <th>{t.filesSizeColumn}</th>
-                <th>{t.filesUploadedColumn}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {files.map((file) => (
-                <tr key={file.id}>
-                  <td>{file.original_filename}</td>
-                  <td>{formatFileSize(file.size_bytes)}</td>
-                  <td>{new Date(file.created_at).toLocaleDateString()}</td>
-                  <td>
-                    <div className="members-list-actions">
-                      <button type="button" onClick={() => handleDownload(file.id)}>
-                        {t.filesDownloadAction}
-                      </button>
-                      <button type="button" onClick={() => handleDelete(file.id)}>
-                        {t.filesDeleteAction}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <ListPage
+      className="files-list"
+      icon={Folders}
+      title={t.filesListTitle}
+      loading={status === 'loading' || (status === 'ready' && loading)}
+      error={error}
+      actions={
+        status === 'ready' && current ? (
+          <label className="files-upload-control">
+            <span>{t.filesUploadLabel}</span>
+            <input ref={inputRef} type="file" onChange={handleUpload} />
+          </label>
+        ) : undefined
+      }
+      columns={columns}
+      rows={files}
+      rowKey={(file) => file.id}
+      empty={{
+        icon: Folders,
+        message: status === 'ready' && current ? t.filesListEmpty : t.shellNoProjectContext,
+      }}
+      rowActions={(file) => (
+        <>
+          <IconButton
+            icon={DownloadSimple}
+            label={t.filesDownloadAction}
+            onClick={() => handleDownload(file.id)}
+          />
+          <IconButton icon={Trash} label={t.filesDeleteAction} danger onClick={() => handleDelete(file.id)} />
+        </>
       )}
-    </section>
+    />
   );
 }

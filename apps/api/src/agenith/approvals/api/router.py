@@ -173,9 +173,16 @@ def check_policy_route(
     if workspace is None:
         raise _not_found()
 
+    try:
+        risk_class = RiskClass(body.risk_class)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "invalid_risk_class"}}
+        ) from None
+
     outcome, request_id = check_policy(
         db,
-        RiskClass(body.risk_class),
+        risk_class,
         body.project_id,
         body.actor_id,
         body.action_context,

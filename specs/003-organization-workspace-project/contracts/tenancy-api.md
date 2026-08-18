@@ -22,8 +22,10 @@ caller, and a default Workspace, all in one transaction.
 
 ## `GET /organizations`
 
-**Response 200**: `{"organizations": [{"id": string, "name": string, "role": "OWNER"}]}` — lists
-only Organizations the caller has a membership row in (FR-011).
+**Response 200**: `[{"id": string, "name": string, "role": "OWNER" | "ADMIN" | "MEMBER"}]` — lists
+only Organizations the caller has a membership row in (FR-011), each carrying the caller's own
+membership role so a client can gate owner-only UI without a follow-up request per organization.
+A bare array, matching every other listing endpoint in this contract.
 
 ## `POST /workspaces`
 
@@ -68,6 +70,21 @@ transaction (data-model.md's Creation rule).
 
 **Response 422**: invalid `visibility` value.
 
+## `GET /projects/{id}`
+
+**Response 200**: `{"id": string, "workspace_id": string, "name": string, "visibility": string,
+"is_member": true, "archived_at": string | null}` — the single Project read. Requires explicit
+`ProjectMembership`; workspace visibility alone is not enough.
+
+**Response 404**: `{"error": {"code": "project_not_found"}}` — identical whether the Project does
+not exist, belongs to another tenant, or is `WORKSPACE`-visible to the caller in a listing but
+not membership-granted (FR-012 listing-only, FR-016 non-enumeration).
+
+**Response 401**: no session.
+
+Declared after `/projects/switcher` and `/projects/home` in the router so those literal paths are
+not captured as a `{project_id}` value.
+
 ## `PATCH /projects/{id}`
 
 **Request**: `{"name"?: string, "visibility"?: "PRIVATE" | "WORKSPACE"}`
@@ -90,9 +107,9 @@ caller.
 Project the caller has explicit `ProjectMembership` in, grouped by Workspace/Organization
 (FR-013). Does **not** include WORKSPACE-visibility Projects the caller can only see in a listing
 but is not a member of — the switcher is membership-scoped, not listing-scoped (listing-only
-discoverability is a separate, lower-privilege view; see `GET /workspaces/{id}/projects` below).
+discoverability is a separate, lower-privilege view; see `GET /projects/workspaces/{id}/projects` below).
 
-## `GET /workspaces/{id}/projects`
+## `GET /projects/workspaces/{id}/projects`
 
 **Response 200**: `{"projects": [{"id": string, "name": string, "visibility": string,
 "is_member": boolean}]}` — every Project in the Workspace visible to the caller: all
@@ -100,7 +117,7 @@ discoverability is a separate, lower-privilege view; see `GET /workspaces/{id}/p
 Projects regardless of membership (listing-only — `is_member: false` for ones the caller can see
 listed but not open). Requires `OrganizationMembership` for the Workspace's parent Organization.
 
-## `GET /home`
+## `GET /projects/home`
 
 **Response 200**: `{"projects": [...same shape as /projects/switcher...], "has_zero_projects":
 boolean}` (FR-014, FR-015) — aggregates the caller's accessible Projects and assigned work

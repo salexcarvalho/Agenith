@@ -1,45 +1,59 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { TenancyManagement } from '../../src/features/settings/TenancyManagement';
+import { OrganizationsPage } from '../../src/features/tenancy/OrganizationsPage';
+import { WorkspacesPage } from '../../src/features/tenancy/WorkspacesPage';
 import { renderWithProviders } from '../test-utils';
 
 function mockTenancyFetch() {
-  const activeProjects = [{ id: 'p1', workspace_id: 'w1', name: 'Active Project', visibility: 'PRIVATE', is_member: true, archived_at: null }];
-  const archivedProjects = [{ id: 'p2', workspace_id: 'w1', name: 'Old Project', visibility: 'PRIVATE', is_member: true, archived_at: new Date(0).toISOString() }];
-
   global.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString();
     const method = init?.method ?? 'GET';
 
-    if (url.includes('/projects/switcher')) return new Response(JSON.stringify([]), { status: 200 });
-    if (url === '/organizations') return new Response(JSON.stringify([{ id: 'org1', name: 'Acme' }]), { status: 200 });
+    if (url === '/organizations' && method === 'POST') {
+      return new Response(JSON.stringify({ id: 'org2', name: JSON.parse(init?.body?.toString() ?? '{}').name }), { status: 200 });
+    }
+    if (url === '/organizations') {
+      return new Response(JSON.stringify([{ id: 'org1', name: 'Acme', role: 'OWNER' }]), { status: 200 });
+    }
     if (url.includes('/workspaces?organization_id=')) {
       return new Response(JSON.stringify([{ id: 'w1', organization_id: 'org1', name: 'WS', is_default: true, archived_at: null }]), { status: 200 });
-    }
-    if (url === '/projects/workspaces/w1/projects') {
-      return new Response(JSON.stringify(activeProjects), { status: 200 });
-    }
-    if (url === '/projects/workspaces/w1/projects?include_archived=true') {
-      return new Response(JSON.stringify([...activeProjects, ...archivedProjects]), { status: 200 });
-    }
-    if (url === '/projects/p2/unarchive' && method === 'POST') {
-      archivedProjects.length = 0;
-      return new Response(JSON.stringify({ id: 'p2', workspace_id: 'w1', name: 'Old Project', visibility: 'PRIVATE', archived_at: null }), { status: 200 });
     }
     return new Response(JSON.stringify({}), { status: 200 });
   }) as typeof fetch;
 }
 
-describe('TenancyManagement archived projects (feature 027)', () => {
-  it('shows an archived project distinctly and restores it', async () => {
+describe('Tenancy screens are separate menus (feature 027)', () => {
+  it('OrganizationsPage lists organizations with the caller role', async () => {
+    mockTenancyFetch();
+    renderWithProviders(<OrganizationsPage />);
+
+    expect(await screen.findByText('Acme')).toBeTruthy();
+    // The role travels with the listing, so owner-only surfaces can be gated without a
+    // follow-up request per organization.
+    expect(screen.getByText('OWNER')).toBeTruthy();
+  });
+
+  it('OrganizationsPage creates through the header action, like every other listing', async () => {
     mockTenancyFetch();
     const user = userEvent.setup();
-    renderWithProviders(<TenancyManagement />);
+    renderWithProviders(<OrganizationsPage />);
 
-    await screen.findByText('Old Project');
-    await user.click(screen.getByRole('button', { name: 'Restore' }));
+    await screen.findByText('Acme');
+    expect(screen.queryByLabelText('Name')).toBeNull();
 
-    await waitFor(() => expect(screen.getByText('No archived projects.')).toBeTruthy());
+    await user.click(screen.getByRole('button', { name: 'Create organization' }));
+    await user.type(await screen.findByLabelText('Name'), 'New Org');
+    await user.click(screen.getAllByRole('button', { name: 'Create organization' }).at(-1)!);
+
+    await waitFor(() => expect(screen.getByText('New Org')).toBeTruthy());
+  });
+
+  it('WorkspacesPage lists workspaces scoped to the selected organization', async () => {
+    mockTenancyFetch();
+    renderWithProviders(<WorkspacesPage />);
+
+    expect(await screen.findByText('WS')).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Organization' })).toBeTruthy();
   });
 });

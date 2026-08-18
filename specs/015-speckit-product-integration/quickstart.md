@@ -7,7 +7,7 @@
 
 ## Validation Scenario 1 — Context assembly with approved-only content (User Story 1)
 
-1. `POST /api/projects/{project_id}/speckit/contexts` including one APPROVED Idea and one DRAFT
+1. `POST /projects/{project_id}/speckit/contexts` including one APPROVED Idea and one DRAFT
    Idea's id — expect 400 `content_not_approved` for the DRAFT one (or, if the endpoint silently
    filters per FR-002's "exclude" wording, expect 201 with only the APPROVED Idea present — the
    exact reject-vs-filter behavior is a plan-level choice, either satisfies FR-002).
@@ -29,7 +29,7 @@
 1. `POST .../contexts/{context_id}/export` — expect 202, `status: pending_approval`,
    `approval_request_id` populated (013's HUMAN_REQUIRED default for INTERNAL_WRITE).
 2. As the eligible approver, decide the request via 013's existing `POST
-   /api/projects/{project_id}/approvals/requests/{request_id}/decisions` with `{ "decision":
+   /projects/{project_id}/approvals/requests/{request_id}/decisions` with `{ "decision":
    "approve", "rationale": "ready" }`.
 3. `GET .../exports` — expect the finalized export now listed, referencing the
    `approval_request_id` from step 1.

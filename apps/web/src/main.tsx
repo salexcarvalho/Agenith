@@ -61,6 +61,9 @@ function AppContent() {
           <Route path="/boards/:boardId" element={<BoardDetail />} />
           <Route path="/approvals/:requestId" element={<ApprovalDetail />} />
           <Route path="/tasks/:taskId" element={<TaskDetail />} />
+          {/* `/ai-admin` was a mix of organization settings and a usage report. The settings
+              moved to /settings and /integrations; what stayed is the report, renamed. */}
+          <Route path="/ai-admin" element={<Navigate to="/ai-usage" replace />} />
           <Route path="*" element={<Navigate to={NAV_ITEMS[0].path} replace />} />
         </Routes>
       </AppShell>
@@ -75,9 +78,6 @@ function AppContent() {
 
   return (
     <main className="shell">
-      <header>
-        <strong>{t.title}</strong>
-      </header>
       <section className="hero">
         <h1>{t.title}</h1>
         <p>{t.subtitle}</p>

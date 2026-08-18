@@ -1,6 +1,8 @@
+import { Brain } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
+import { DataTable } from '../../ui/DataTable';
 import {
   deleteMemoryRecord,
   fetchMemoryFrom,
@@ -60,18 +62,18 @@ export function MemoryRecordsList({ projectId }: MemoryRecordsListProps) {
     <section className="agents-memory-records">
       <h2>{t.agentsMemoryRecordsTitle}</h2>
       {error && <p role="alert">{error}</p>}
-      {records.length === 0 ? (
-        <p className="state-empty">{t.agentsMemoryRecordsEmpty}</p>
-      ) : (
-        <ul>
-          {records.map((record) => (
-            <li key={record.id}>
-              <span>{record.content}</span>
-              <Button variant="secondary" onClick={() => handleDelete(record.id)}>{t.commentDeleteAction}</Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <DataTable
+        caption={t.agentsMemoryRecordsTitle}
+        columns={[{ key: 'content', header: t.agentsMemoryContentColumn }]}
+        rows={records}
+        rowKey={(record) => record.id}
+        empty={{ icon: Brain, message: t.agentsMemoryRecordsEmpty }}
+        rowActions={(record) => (
+          <Button variant="danger" onClick={() => handleDelete(record.id)}>
+            {t.commentDeleteAction}
+          </Button>
+        )}
+      />
 
       {inboundGrants.length > 0 && (
         <div className="agents-memory-cross-project">

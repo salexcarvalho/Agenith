@@ -300,3 +300,78 @@ if needed.
 **Incremental delivery**: Phase 4 (identity + Settings) and Phase 5 (visual consistency) each add
 value on top without breaking Phase 3's screens — deployable independently per Constitution
 XVII's backward-compatible-contracts principle (nothing in Phase 4/5 changes a Phase 3 contract).
+
+## Phase 7: One listing pattern and real Settings
+
+Added after a review of the running app found three page idioms coexisting (a table page, a grid
+of Cards each holding a raw `<ul>`, and a bare stack with no page header) and `/ai-admin` acting
+as a settings drawer while `/settings` held only two tabs. Presentation and information
+architecture only — no endpoint, capability or approval rule changes.
+
+### Shared primitives
+
+- [x] T055 `src/ui/Button.tsx` rebuilt on `.ds-button*` classes. The inline `style` object could
+  not express `:hover`, `:active` or `:disabled` at all, and an inline background outranks any
+  rule a stylesheet adds later, so the button had no interaction feedback and no loading state.
+  All seven states now live in `shell.css` against tokens; `tests/ui/button-tokens.test.tsx` and
+  `button-theme-switch.test.tsx` rewritten to assert classes and stylesheet states.
+- [x] T056 `src/ui/DataTable.tsx` — the listing surface extracted from the Projects screen:
+  columns, row actions, skeleton rows while loading (not a spinner, so the table keeps its
+  height), `EmptyState` when empty, `role="alert"` on error, and a required accessible caption.
+- [x] T057 `src/ui/ListPage.tsx` — page header, primary action, status banner, table. One page
+  shape for every listing screen.
+- [x] T058 `src/ui/Tabs.tsx` — WAI-ARIA tab pattern with roving tabindex and arrow keys. The
+  hand-rolled tablist in Settings emitted `role="tab"` with no `tabpanel`, no `aria-controls`
+  and no keyboard support.
+- [x] T059 `Dialog` gained `onSubmit`, making the dialog body the form. Screens were putting
+  their `<form>` in `children` and the Save button in `actions`, which left the button outside
+  the form it meant to submit: the Projects and Workspaces edit dialogs both shipped with a
+  Save that did nothing. Covered by `tests/ui/Dialog.test.tsx`.
+
+### Listing conversions
+
+- [x] T060 Converted to `ListPage`: Projects (the reference), Boards, Ideas, Tasks, Files,
+  Organizations, Workspaces. Create flows follow the Projects pattern — a header action opening
+  a `Dialog`, replacing the permanently visible inline forms on Boards, Organizations and
+  Workspaces.
+- [x] T061 Converted to `DataTable`: project/organization/workspace member lists, my invitations
+  (which had a table with no `<thead>` at all), access-governance invitations, notification
+  inbox, approval inbox, SpecKit export history, agent catalog, agent runs, project memory,
+  model catalog, repository links — all previously bare `<ul>` markup or divergent tables.
+- [x] T062 `AgentsPage` gained a page header and Card sections; it was a bare stack of six
+  panels and duplicated the AI usage report.
+- [x] T063 Raw `<button>` replaced by `Button` across settings, boards, tasks and agents. The
+  brainstorm canvas keeps its own compact controls — they are canvas affordances, not form
+  buttons.
+
+### Settings information architecture
+
+- [x] T064 `features/ai-admin/` split into `features/ai/settings/` and `features/ai/usage/`;
+  `tests/ai-admin/` moved to `tests/ai/`.
+- [x] T065 Provider credentials, model catalog and pricing moved to Settings › Organization;
+  the workspace model override to Settings › Workspace & project; the GitHub organization
+  connection to `/integrations`, where repository linking already lived (the Integrations screen
+  even carried a comment admitting the credential had been composed into the AI screen instead).
+- [x] T066 `/ai-admin` became `/ai-usage` — "AI usage & cost" — holding only the usage dashboard
+  and project usage report, which are reports, not settings. `/ai-admin` redirects.
+- [x] T067 `SettingsPage` rebuilt on `Tabs`: Account | Organization | Workspace & project, with
+  the active section in `?tab=` for deep linking. A caller without organization access sees an
+  explanation of who to ask, not a 403 or a dead tab.
+- [x] T068 `src/shell/useOrganizationId.ts` extracted — three screens each carried their own
+  copy of the workspace→organization lookup.
+
+### Quality
+
+- [x] T069 Anti-pattern scan clean (`detect.mjs`, 6 findings → 0): status/alert side stripes
+  replaced with tinted backgrounds plus full borders, the 3px accent edge removed from rounded
+  dialog and auth panels, and the sidebar collapse now animates a grid track instead of the
+  sidebar's own `width`.
+- [x] T070 `--color-warning` darkened to `#96571c` in the light theme: at `#c1742f` it scored
+  3.62:1 on white, below the 4.5:1 WCAG AA minimum for text. Found by rewriting
+  `tests/theme/tokens.test.ts` to parse `tokens.css` — it had hard-coded the hex values inline,
+  so it asserted arithmetic rather than the shipped palette, and three of its cases
+  (`expect([...]).toBeDefined()`) could never fail.
+- [x] T071 `tests/i18n/error-code-coverage.test.ts` added: every `AuthErrorCode` must resolve to
+  real copy in both locales. `getErrorMessageKey` silently degraded `invalid_current_password`,
+  `last_active_owner` and `confirmation_mismatch` to the generic message even though all three
+  already had translations.

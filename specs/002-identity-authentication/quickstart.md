@@ -121,8 +121,18 @@ after the 6th attempt (verify via DB query or an internal audit-listing capabili
 
 ## 7. i18n (SC-005)
 
-Repeat step 3 (wrong password) and step 1 (policy violation) with `Accept-Language: pt-BR` and
-confirm error messages render in Portuguese; repeat with `en-US` and confirm English.
+The API never returns localized prose: it answers with stable, language-neutral `error.code`
+values, and the copy lives in the Web catalog (Constitution XIII). So `Accept-Language` on a
+curl call proves nothing — validate this in the Web UI instead.
+
+```bash
+# contract side: every code the API can emit is one the Web catalog translates
+cd apps/web && npm test -- tests/i18n/error-code-coverage.test.ts
+```
+
+Then, in the browser at `http://localhost:5173`: submit a wrong password and a policy-violating
+password with the language control set to `pt-BR`, confirm both messages render in Portuguese,
+switch to `en-US` and confirm English. No raw `error.code` may ever be visible to the user.
 
 ## Cleanup
 

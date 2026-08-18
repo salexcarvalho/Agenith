@@ -36,6 +36,13 @@ class Settings(BaseSettings):
 
     AI_CREDENTIAL_ENCRYPTION_KEY: str
 
+    # Optional local-dev convenience (feature 028): if both are set, the API creates this
+    # user at startup (already email-verified, so no mailpit round-trip). Idempotent — the
+    # account is only created once; the password is never rewritten afterwards, so a stale
+    # value here cannot silently reset someone's credentials. Leave empty in staging/prod.
+    BOOTSTRAP_ADMIN_EMAIL: str = ""
+    BOOTSTRAP_ADMIN_PASSWORD: str = ""
+
     # Apprise push notification adapter (feature 020, research.md Decision 1). Empty by default —
     # a missing/blank URL means push sends fail closed (no vendor credentials to leak, FR-009)
     # rather than the app refusing to start. `{token}` is substituted with each device's push

@@ -262,12 +262,21 @@ user loses Project access on their next request.
   downgraded or duplicated.
 - **FR-012**: The system MUST reject acceptance of an invitation that is not approved, is expired,
   or was already accepted/rejected/canceled.
-- **FR-013**: The system MUST re-verify, at the moment of acceptance, that the invitee specifically
-  still holds a valid Organization membership path — an invitation created while the invitee was
-  eligible MUST NOT grant access if that eligibility no longer holds at acceptance time (Edge
-  Cases). This re-verification concerns only the invitee's own eligibility; it does not require
-  re-checking that the original inviter or approver still hold their roles at acceptance time (a
-  decision, once made by an authorized actor, stands even if that actor's role later changes).
+- **FR-013**: The system MUST, at the moment of acceptance, provision the invitee's full
+  membership path in a single transaction: an `OrganizationMembership` with role `MEMBER` and a
+  `WorkspaceMembership` with role `VIEWER` where the invitee holds none, plus the
+  `ProjectMembership` with the approved role. Existing memberships MUST be left untouched, so an
+  invitee who already holds a higher role keeps it. Acceptance is the invitee's consent and the
+  only moment any of these rows may be created — nobody is enrolled in any scope without
+  accepting, and the inviter retains cancel (before acceptance) and revoke (after it).
+
+  *Superseded*: this requirement previously demanded that the invitee already hold an
+  Organization membership at acceptance time and refuse otherwise. Since proposing an invitation
+  never required the invitee to belong to the Organization — inviting outsiders is the point —
+  and no operation in the system creates an `OrganizationMembership` except founding an
+  Organization, every real invitation was proposable and approvable but always failed at
+  acceptance with `membership_path_invalid`. No Organization could ever gain a second member.
+  Found by running `quickstart.md` against a live stack.
 - **FR-014**: The system MUST automatically expire a pending invitation, and separately MUST
   automatically expire an approved-but-not-yet-accepted invitation, after the same bounded time
   window measured from proposal — approval MUST NOT reset, extend, or exempt an invitation from

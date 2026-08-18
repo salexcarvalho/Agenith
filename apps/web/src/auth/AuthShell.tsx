@@ -17,9 +17,9 @@ import {
 } from './api/authClient';
 
 type View =
-  | 'register'
   | 'verify'
   | 'login'
+  | 'register'
   | 'forgot-password'
   | 'reset-password'
   | 'reactivate'
@@ -117,18 +117,6 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
 
-  async function onRegisterSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setMessage(null);
-    try {
-      await register(email, password);
-      setMessage(t.registerSuccess);
-      setView('verify');
-    } catch (error) {
-      handleError(error);
-    }
-  }
-
   async function onVerifySubmit(e: React.FormEvent) {
     e.preventDefault();
     setMessage(null);
@@ -152,6 +140,18 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
       if (error instanceof AuthApiError && error.code === 'account_deactivated') {
         setView('reactivate');
       }
+      handleError(error);
+    }
+  }
+
+  async function onRegisterSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    try {
+      await register(email, password);
+      setMessage(t.registerSuccess);
+      setView('verify');
+    } catch (error) {
       handleError(error);
     }
   }
@@ -225,28 +225,6 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
     <section className="auth-shell">
       {message && <p role="status">{message}</p>}
 
-      {view === 'register' && (
-        <form onSubmit={onRegisterSubmit}>
-          <h2>{t.registerTitle}</h2>
-          <label>
-            {t.registerEmailLabel}
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </label>
-          <PasswordField
-            label={t.registerPasswordLabel}
-            value={password}
-            onChange={setPassword}
-            t={t}
-            show={showPassword}
-            onToggleShow={() => setShowPassword((v) => !v)}
-          />
-          <button type="submit">{t.registerSubmit}</button>
-          <button type="button" onClick={() => setView('login')}>
-            {t.loginTitle}
-          </button>
-        </form>
-      )}
-
       {view === 'verify' && (
         <form onSubmit={onVerifySubmit}>
           <h2>{t.verifyTitle}</h2>
@@ -274,11 +252,33 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
             onToggleShow={() => setShowPassword((v) => !v)}
           />
           <button type="submit">{t.loginSubmit}</button>
-          <button type="button" onClick={() => setView('register')}>
-            {t.registerTitle}
-          </button>
           <button type="button" onClick={() => setView('forgot-password')}>
             {t.forgotPasswordLink}
+          </button>
+          <button type="button" onClick={() => setView('register')}>
+            {t.authNoAccountLink}
+          </button>
+        </form>
+      )}
+
+      {view === 'register' && (
+        <form onSubmit={onRegisterSubmit}>
+          <h2>{t.registerTitle}</h2>
+          <label>
+            {t.registerEmailLabel}
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <PasswordField
+            label={t.registerPasswordLabel}
+            value={password}
+            onChange={setPassword}
+            t={t}
+            show={showPassword}
+            onToggleShow={() => setShowPassword((v) => !v)}
+          />
+          <button type="submit">{t.registerSubmit}</button>
+          <button type="button" onClick={() => setView('login')}>
+            {t.authHaveAccountLink}
           </button>
         </form>
       )}

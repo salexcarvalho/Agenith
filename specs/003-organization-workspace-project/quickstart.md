@@ -83,7 +83,7 @@ curl -s -X PATCH "http://localhost:8000/projects/$PROJECT_ID" \
 # device-b.txt = a second user who is an OrganizationMembership member of $ORG_ID
 # but NOT a ProjectMembership member of $PROJECT_ID
 
-curl -s -X GET "http://localhost:8000/workspaces/$WORKSPACE2_ID/projects" -b device-b.txt
+curl -s -X GET "http://localhost:8000/projects/workspaces/$WORKSPACE2_ID/projects" -b device-b.txt
 # -> 200, WORKSPACE-visibility project appears with is_member: false
 
 curl -s -i -X GET "http://localhost:8000/projects/$PROJECT_ID" -b device-b.txt
@@ -108,11 +108,11 @@ curl -s -i -X GET "http://localhost:8000/projects/$PROJECT_ID" -b device-c.txt
 curl -s -X GET http://localhost:8000/projects/switcher -b cookies.txt
 # -> 200, lists exactly the caller's ProjectMembership projects (not listing-only ones)
 
-curl -s -X GET http://localhost:8000/home -b cookies.txt
+curl -s -X GET http://localhost:8000/projects/home -b cookies.txt
 # -> 200, has_zero_projects: false, projects array populated
 
 # for a freshly registered user with zero projects:
-curl -s -X GET http://localhost:8000/home -b new-user-cookies.txt
+curl -s -X GET http://localhost:8000/projects/home -b new-user-cookies.txt
 # -> 200, has_zero_projects: true, projects: []
 ```
 

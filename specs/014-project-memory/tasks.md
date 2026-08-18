@@ -159,7 +159,13 @@ everywhere; delete a record, confirm immediately gone.
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [X] T037 [P] Add pt-BR/en-US translation keys for grant/retention UI strings in `apps/web/src/features/agents/i18n/messages.ts` (Constitution XIII).
-- [ ] T038 Full quickstart.md validation run (all 3 scenarios) against a local environment.
+- [X] T038 Full quickstart.md validation run (all 3 scenarios) against a local environment.
+      Re-run as `scripts/validate/check_014_memory.py`; 20/20 checks pass — all 3 scenarios fully
+      exercised for real, including provenance capture from a genuinely completed 012 agent run
+      (no live AI provider needed: idea-analyst's steps complete without one), cross-project
+      isolation before/after grant with no grace period on revoke, and retention/deletion
+      immediacy on both the direct and cross-project read paths. Also stripped a stale `/api/`
+      prefix throughout. No defects found.
 - [X] T039 [P] API documentation review: confirm `contracts/project-memory-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

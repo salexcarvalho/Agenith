@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Topbar } from '../../src/shell/Topbar';
 import { renderWithProviders } from '../test-utils';
@@ -16,13 +17,19 @@ function mockTopbarFetch(profile: { display_name: string | null; email: string; 
   }) as typeof fetch;
 }
 
-describe('Topbar shows the signed-in user next to Log out (feature 023 — was previously absent)', () => {
-  it('shows the display name and links to Settings', async () => {
+describe('Topbar shows the signed-in user in a dropdown menu (feature 023 — was previously absent)', () => {
+  it('shows the display name and opens a menu with Profile, Settings and Sign out', async () => {
     mockTopbarFetch({ display_name: 'Ada Lovelace', email: 'ada@example.com', avatar_url: null });
+    const user = userEvent.setup();
     renderWithProviders(<Topbar onLogout={() => {}} />);
 
-    const link = await screen.findByRole('link', { name: /Ada Lovelace/ });
-    expect(link.getAttribute('href')).toBe('/settings');
+    const trigger = await screen.findByRole('button', { name: 'Profile' });
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+
+    await user.click(trigger);
+    expect(await screen.findByRole('menuitem', { name: 'Profile' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Settings' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Sign out' })).toBeTruthy();
   });
 
   it('falls back to email when no display name is set', async () => {

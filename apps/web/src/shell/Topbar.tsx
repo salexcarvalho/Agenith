@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { fetchProfile, type ProfileDto } from '../features/settings/api/settingsClient';
 import { useLocaleContext } from '../i18n/LocaleProvider';
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
 import { ThemeSwitcher } from '../theme/ThemeSwitcher';
 import { ProjectSwitcher } from './ProjectSwitcher';
 import { useTenancyContext } from './useTenancyContext';
+import { UserMenu } from './UserMenu';
 
 interface TopbarProps {
   onLogout?: () => void;
@@ -40,23 +40,7 @@ export function Topbar({ onLogout }: TopbarProps) {
       <div className="shell-topbar-controls">
         <LanguageSwitcher />
         <ThemeSwitcher />
-        {profile && (
-          <Link to="/settings" className="shell-user-identity">
-            {profile.avatar_url ? (
-              <img src={profile.avatar_url} alt="" width={28} height={28} />
-            ) : (
-              <span className="shell-user-avatar-fallback">
-                {(profile.display_name ?? profile.email).slice(0, 1).toUpperCase()}
-              </span>
-            )}
-            <span>{profile.display_name ?? profile.email}</span>
-          </Link>
-        )}
-        {onLogout && (
-          <button type="button" onClick={onLogout}>
-            {t.logoutSubmit}
-          </button>
-        )}
+        {profile && <UserMenu profile={profile} onLogout={onLogout} />}
       </div>
     </header>
   );

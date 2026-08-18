@@ -4,8 +4,8 @@ import { Link } from 'react-router';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
 import { Badge, type BadgeVariant } from '../../ui/Badge';
-import { EmptyState } from '../../ui/EmptyState';
-import { PageHeader } from '../../ui/PageHeader';
+import type { Column } from '../../ui/DataTable';
+import { ListPage } from '../../ui/ListPage';
 import { fetchProjectIdeas, type IdeaListItemDto } from './api/ideasClient';
 
 const STATE_BADGE_VARIANT: Record<string, BadgeVariant> = {
@@ -24,53 +24,53 @@ export function IdeasList() {
   const { t } = useLocaleContext();
   const { status, current } = useTenancyContext();
   const [ideas, setIdeas] = useState<IdeaListItemDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (status === 'ready' && current) {
-      fetchProjectIdeas(current.id).then(setIdeas);
-    }
+    if (status !== 'ready' || !current) return;
+    setLoading(true);
+    fetchProjectIdeas(current.id)
+      .then(setIdeas)
+      .catch(() => setError(t.errorGeneric))
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, current]);
 
-  if (status !== 'ready' || !current) {
-    return (
-      <section className="ideas-list">
-        <PageHeader icon={Lightbulb} title={t.ideasListTitle} />
-        <p className="state-empty">{t.shellNoProjectContext}</p>
-      </section>
-    );
-  }
+  const columns: Column<IdeaListItemDto>[] = [
+    {
+      key: 'title',
+      header: t.ideasListTitle,
+      render: (idea) => <Link to={`/ideas/${idea.id}`}>{idea.title}</Link>,
+    },
+    {
+      key: 'state',
+      header: t.ideasListStateColumn,
+      render: (idea) => (
+        <Badge variant={STATE_BADGE_VARIANT[idea.state] ?? 'neutral'}>{idea.state}</Badge>
+      ),
+    },
+    {
+      key: 'tags',
+      header: t.ideasListTagsColumn,
+      render: (idea) => (idea.tags.length > 0 ? idea.tags.join(', ') : t.ideasListNoTags),
+    },
+  ];
 
   return (
-    <section className="ideas-list">
-      <PageHeader icon={Lightbulb} title={t.ideasListTitle} />
-      {ideas.length === 0 ? (
-        <EmptyState icon={Lightbulb} message={t.ideasListEmpty} />
-      ) : (
-        <div className="ds-table-wrap">
-          <table className="ds-table">
-            <thead>
-              <tr>
-                <th>{t.ideasListTitle}</th>
-                <th>{t.ideasListStateColumn}</th>
-                <th>{t.ideasListTagsColumn}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ideas.map((idea) => (
-                <tr key={idea.id}>
-                  <td>
-                    <Link to={`/ideas/${idea.id}`}>{idea.title}</Link>
-                  </td>
-                  <td>
-                    <Badge variant={STATE_BADGE_VARIANT[idea.state] ?? 'neutral'}>{idea.state}</Badge>
-                  </td>
-                  <td>{idea.tags.length > 0 ? idea.tags.join(', ') : t.ideasListNoTags}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
+    <ListPage
+      className="ideas-list"
+      icon={Lightbulb}
+      title={t.ideasListTitle}
+      loading={status === 'loading' || (status === 'ready' && loading)}
+      error={error}
+      columns={columns}
+      rows={ideas}
+      rowKey={(idea) => idea.id}
+      empty={{
+        icon: Lightbulb,
+        message: status === 'ready' && current ? t.ideasListEmpty : t.shellNoProjectContext,
+      }}
+    />
   );
 }

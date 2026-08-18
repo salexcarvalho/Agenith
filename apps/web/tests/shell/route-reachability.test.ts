@@ -14,3 +14,14 @@ describe('available navigation routes have concrete screen composition', () => {
     expect(featurePage).toContain('!item.available');
   });
 });
+
+describe('retired routes keep working', () => {
+  const main = readFileSync(`${process.cwd()}/src/main.tsx`, 'utf8');
+
+  it('redirects the old /ai-admin path to the usage report', () => {
+    // The screen was split: settings went to /settings and /integrations, the report stayed.
+    // A bookmark should land somewhere real rather than on the catch-all.
+    expect(main).toContain('path="/ai-admin"');
+    expect(main).toContain('to="/ai-usage"');
+  });
+});

@@ -43,10 +43,20 @@ class OrganizationRepository:
 
     def list_for_user(self, user_id: uuid.UUID) -> list[Organization]:
         """List Organizations where the user has a membership."""
+        return [organization for organization, _role in self.list_for_user_with_role(user_id)]
+
+    def list_for_user_with_role(self, user_id: uuid.UUID) -> list[tuple[Organization, str]]:
+        """List Organizations where the user has a membership, paired with that membership role.
+
+        The role travels with the listing because callers (the Web organization settings screen
+        above all) need to know whether the user may administer an Organization before rendering
+        owner-only surfaces; a second round trip per organization to find that out would be both
+        chattier and racier.
+        """
         from agenith.memberships.infrastructure.models import OrganizationMembershipModel
 
-        models = (
-            self.db.query(OrganizationModel)
+        rows = (
+            self.db.query(OrganizationModel, OrganizationMembershipModel.role)
             .join(
                 OrganizationMembershipModel,
                 OrganizationModel.id == OrganizationMembershipModel.organization_id,
@@ -54,7 +64,10 @@ class OrganizationRepository:
             .filter(OrganizationMembershipModel.user_id == user_id)
             .all()
         )
-        return [self._model_to_entity_required(model) for model in models]
+        return [
+            (self._model_to_entity_required(model), getattr(role, "value", str(role)))
+            for model, role in rows
+        ]
 
     def update(self, organization_id: uuid.UUID, **fields) -> Organization | None:
         """Update an Organization."""

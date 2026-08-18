@@ -1,54 +1,54 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { Button } from '../../src/ui/Button';
+
+/**
+ * A theme switch must not require React to re-render anything: the button names a token, and
+ * the token's value changes with `data-theme`. What has to hold is that the markup is
+ * theme-independent (same classes before and after) and that the stylesheet resolves each
+ * variant's colors from tokens the theme redefines — never from literal values.
+ */
+const SHELL_CSS = readFileSync(resolve(__dirname, '../../src/shell/shell.css'), 'utf-8');
+const TOKENS_CSS = readFileSync(resolve(__dirname, '../../src/theme/tokens.css'), 'utf-8');
+
+function variantRule(variant: string): string {
+  const selector = `.ds-button-${variant} {`;
+  const open = SHELL_CSS.indexOf('{', SHELL_CSS.indexOf(selector));
+  return SHELL_CSS.slice(open + 1, SHELL_CSS.indexOf('}', open));
+}
 
 describe('Button - Theme Switching (FR-006, FR-007)', () => {
   beforeEach(() => {
-    // Clean up any previous theme attribute
     delete document.documentElement.dataset.theme;
   });
 
-  it('button appearance changes when data-theme changes without re-rendering component styles', () => {
-    const { container } = render(<Button variant="primary">Theme Test</Button>);
-    const button = container.querySelector('button');
+  it.each(['primary', 'secondary', 'tertiary', 'danger'] as const)(
+    '%s markup is identical before and after a theme toggle',
+    (variant) => {
+      render(<Button variant={variant}>Theme Test</Button>);
+      const button = screen.getByRole('button');
+      const before = button.outerHTML;
 
-    // Initial state (light theme via prefers-color-scheme or system default)
-    const initialStyle = button!.style.backgroundColor;
-    expect(initialStyle).toContain('var(--color-accent)');
+      document.documentElement.dataset.theme = 'dark';
 
-    // Simulate theme change by updating DOM attribute
-    document.documentElement.dataset.theme = 'dark';
+      expect(button.outerHTML).toBe(before);
+    },
+  );
 
-    // Button's style attribute still contains var(--color-accent) — CSS var resolution
-    // on the browser's end handles the theme switch, not component re-render
-    expect(button!.style.backgroundColor).toBe(initialStyle);
-    // The var() reference is the same, proving the component didn't re-render its style logic
-  });
+  it('resolves variant colors from tokens the dark theme redefines', () => {
+    const darkBlock =
+      TOKENS_CSS.match(/:root\[data-theme=['"]dark['"]\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
 
-  it('primary button maintains token reference across theme toggle', () => {
-    const { container } = render(<Button variant="primary">Token Test</Button>);
-    const button = container.querySelector('button');
-
-    const styleRef = button!.style.backgroundColor;
-
-    // Switch theme
-    document.documentElement.dataset.theme = 'dark';
-
-    // Style reference should be identical (no component re-render of style logic)
-    expect(button!.style.backgroundColor).toBe(styleRef);
-    expect(styleRef).toContain('var(--color-accent)');
-  });
-
-  it('secondary variant uses surface-secondary token which changes in dark theme', () => {
-    const { container } = render(<Button variant="secondary">Secondary</Button>);
-    const button = container.querySelector('button');
-
-    expect(button!.style.backgroundColor).toContain('var(--color-surface-secondary)');
-
-    // Toggle to dark theme
-    document.documentElement.dataset.theme = 'dark';
-
-    // The CSS var token reference remains, but the computed value changes client-side
-    expect(button!.style.backgroundColor).toContain('var(--color-surface-secondary)');
+    for (const [variant, token] of [
+      ['primary', '--color-accent'],
+      ['secondary', '--color-surface-secondary'],
+      ['tertiary', '--color-accent'],
+      ['danger', '--color-error'],
+    ] as const) {
+      expect(variantRule(variant), `${variant} should use ${token}`).toContain(`var(${token})`);
+      expect(darkBlock, `${token} should be redefined for dark`).toContain(`${token}:`);
+    }
   });
 });

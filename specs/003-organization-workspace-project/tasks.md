@@ -190,6 +190,12 @@ lifecycle, and navigation complete and tested.
 
 - [X] T058 Run `ruff check` and `mypy` across the 4 new modules, fix findings.
 - [X] T059 Run quickstart.md validation end-to-end against `make dev-up` (all 7 scenario groups, including the device-b/device-c non-enumeration and listing-only checks).
+      Re-run as `scripts/validate/check_003_tenancy.py`; 30 checks pass against a live stack.
+      The run found `GET /projects/{id}` missing entirely — referenced by T029/T032 and by
+      quickstart sections 5-6, worked around client-side by mobile (019) — and `GET
+      /organizations` omitting the caller's `role` the contract specifies. Both implemented
+      with tests. Quickstart paths corrected to the ones the router actually serves
+      (`/projects/home`, `/projects/workspaces/{id}/projects`).
 - [X] T060 [P] Add CHANGELOG/docs note in `docs/architecture/ARCHITECTURE.md` if module boundaries need clarification (only if T001–T057 revealed a drift from the documented module list).
 
 ---

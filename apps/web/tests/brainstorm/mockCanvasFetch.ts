@@ -1,15 +1,16 @@
-import type { CardDto, EdgeDto } from '../../src/features/brainstorm/api/brainstormClient';
+import type { CardDto, EdgeDto, LaneDto } from '../../src/features/brainstorm/api/brainstormClient';
 
 interface MockCanvasState {
   cards: CardDto[];
   edges: EdgeDto[];
+  lanes: LaneDto[];
 }
 
 let cardCounter = 0;
 
 /** Mocks `/projects/switcher` plus every brainstorm canvas endpoint against an in-memory store. */
 export function mockCanvasFetch(projectId = 'p1'): MockCanvasState {
-  const state: MockCanvasState = { cards: [], edges: [] };
+  const state: MockCanvasState = { cards: [], edges: [], lanes: [] };
 
   global.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString();
@@ -34,9 +35,38 @@ export function mockCanvasFetch(projectId = 'p1'): MockCanvasState {
       const cards = filterMatch
         ? state.cards.filter((c) => c.idea_state === decodeURIComponent(filterMatch[1]))
         : state.cards;
-      return new Response(JSON.stringify({ canvas_id: 'canvas-1', cards, edges: state.edges }), {
+      return new Response(JSON.stringify({ canvas_id: 'canvas-1', lanes: state.lanes, cards, edges: state.edges }), {
         status: 200,
       });
+    }
+
+    if (url.includes(`/projects/${projectId}/brainstorm/lanes`) && method === 'POST') {
+      const body = JSON.parse((init?.body as string) ?? '{}');
+      const lane: LaneDto = {
+        id: `lane-${state.lanes.length + 1}`,
+        canvas_id: 'canvas-1',
+        name: body.name,
+        position: `${state.lanes.length + 1}`,
+      };
+      state.lanes.push(lane);
+      return new Response(JSON.stringify(lane), { status: 201 });
+    }
+
+    const laneMatch = url.match(/\/brainstorm\/lanes\/([^/]+)$/);
+    if (laneMatch && method === 'PATCH') {
+      const body = JSON.parse((init?.body as string) ?? '{}');
+      const lane = state.lanes.find((l) => l.id === laneMatch[1]);
+      if (lane) {
+        if (typeof body.name === 'string') lane.name = body.name;
+        if (typeof body.position === 'string') lane.position = body.position;
+      }
+      return new Response(JSON.stringify(lane), { status: 200 });
+    }
+
+    if (laneMatch && method === 'DELETE') {
+      state.lanes = state.lanes.filter((l) => l.id !== laneMatch[1]);
+      state.cards = state.cards.map((c) => (c.lane_id === laneMatch[1] ? { ...c, lane_id: null } : c));
+      return new Response(null, { status: 204 });
     }
 
     if (url.includes(`/projects/${projectId}/brainstorm/cards`) && method === 'POST') {
@@ -49,11 +79,22 @@ export function mockCanvasFetch(projectId = 'p1'): MockCanvasState {
         idea_state: 'DRAFT',
         position_x: body.position_x,
         position_y: body.position_y,
+        lane_id: null,
         ai_validation_ref: null,
         updated_at: new Date(0).toISOString(),
       };
       state.cards.push(card);
       return new Response(JSON.stringify(card), { status: 201 });
+    }
+
+    const assignLaneMatch = url.match(/\/brainstorm\/cards\/([^/]+)\/lane$/);
+    if (assignLaneMatch && method === 'PATCH') {
+      const body = JSON.parse((init?.body as string) ?? '{}');
+      const card = state.cards.find((c) => c.id === assignLaneMatch[1]);
+      if (card) {
+        card.lane_id = body.lane_id;
+      }
+      return new Response(JSON.stringify(card), { status: 200 });
     }
 
     const moveMatch = url.match(/\/brainstorm\/cards\/([^/]+)$/);

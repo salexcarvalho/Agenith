@@ -57,7 +57,8 @@ curl -s -i -X GET "http://localhost:8000/projects/$PROJECT_ID" -b invitee.txt
 
 ```bash
 curl -s -X POST "http://localhost:8000/invitations/$INVITATION_ID/accept" -b invitee.txt
-# -> 200 {"project_id":"...","role":"EDITOR","workspace_membership_created":true}
+# -> 200 {"project_id":"...","role":"EDITOR","organization_membership_created":true,
+#         "workspace_membership_created":true}
 
 curl -s -i -X GET "http://localhost:8000/projects/$PROJECT_ID" -b invitee.txt
 # -> 200 (invitee now has access)
@@ -95,6 +96,8 @@ curl -s -i -X GET "http://localhost:8000/projects/$PROJECT_ID" -b invitee.txt
 
 ```bash
 curl -s -X GET http://localhost:8000/authorization-audit-events -b owner.txt
+# optionally narrow to one Organization:
+curl -s -X GET "http://localhost:8000/authorization-audit-events?organization_id=$ORG_ID" -b owner.txt
 # -> 200, includes role_assigned, invitation_proposed, invitation_approved,
 #    invitation_accepted, invitation_canceled, membership_revoked events with
 #    actor/subject/timestamps (FR-017)

@@ -137,3 +137,96 @@
 .brainstorm-card-remove:hover {
   color: var(--color-error);
 }
+
+/* Lane layout (feature 028) — extends the prior redesign's canvas styling. */
+
+.brainstorm-lanes-container {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: var(--space-3);
+}
+
+.brainstorm-lane {
+  flex: 0 0 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 8rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-primary);
+}
+
+.brainstorm-lane-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.brainstorm-lane-name {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.brainstorm-lane-card-count {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.brainstorm-lane-actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.brainstorm-lane-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1);
+  background: transparent;
+  border: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.brainstorm-lane-actions button:hover {
+  color: var(--color-accent);
+  background: var(--color-surface-secondary);
+}
+
+.brainstorm-lane-rename-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+}
+
+.brainstorm-lane-rename-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.brainstorm-lane-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.brainstorm-lane-empty {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.brainstorm-card[data-layout='flow'] .brainstorm-card-lane-select {
+  font-size: var(--font-size-sm);
+  max-width: 7rem;
+}
+

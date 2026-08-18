@@ -25,6 +25,29 @@ class BrainstormCanvasModel(Base):
     __table_args__ = (UniqueConstraint("project_id", name="uq_brainstorm_canvases_project_id"),)
 
 
+class BrainstormLaneModel(Base):
+    __tablename__ = "brainstorm_lanes"
+
+    id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    canvas_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("brainstorm_canvases.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(nullable=False)
+    position: Mapped[str] = mapped_column(nullable=False)
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (
+        Index("ix_brainstorm_lanes_canvas_id", "canvas_id"),
+        UniqueConstraint("canvas_id", "name", name="uq_brainstorm_lanes_canvas_id_name"),
+    )
+
+
 class BrainstormCardModel(Base):
     __tablename__ = "brainstorm_cards"
 
@@ -45,8 +68,13 @@ class BrainstormCardModel(Base):
         nullable=False, server_default=func.now(), onupdate=func.now()
     )
     ai_validation_ref: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    lane_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("brainstorm_lanes.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
 
-    __table_args__ = (Index("ix_brainstorm_cards_canvas_id", "canvas_id"),)
+    __table_args__ = (Index("ix_brainstorm_cards_canvas_id", "canvas_id"), Index("ix_brainstorm_cards_lane_id", "lane_id"),)
 
 
 class BrainstormEdgeModel(Base):

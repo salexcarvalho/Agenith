@@ -1,3 +1,10 @@
+export interface LaneDto {
+  id: string;
+  canvas_id: string;
+  name: string;
+  position: string;
+}
+
 export interface CardDto {
   id: string;
   idea_id: string;
@@ -7,6 +14,7 @@ export interface CardDto {
   position_y: number;
   ai_validation_ref: string | null;
   updated_at: string;
+  lane_id: string | null;
 }
 
 export interface EdgeDto {
@@ -17,6 +25,7 @@ export interface EdgeDto {
 
 export interface CanvasDto {
   canvas_id: string;
+  lanes: LaneDto[];
   cards: CardDto[];
   edges: EdgeDto[];
 }
@@ -114,4 +123,42 @@ export async function removeEdge(projectId: string, edgeId: string): Promise<voi
     credentials: 'include',
   });
   return handle<void>(response);
+}
+
+export async function createLane(projectId: string, name: string): Promise<LaneDto> {
+  const response = await fetch(`/projects/${projectId}/brainstorm/lanes`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+  return handle<LaneDto>(response);
+}
+
+export async function renameLane(projectId: string, laneId: string, name: string, position: string): Promise<LaneDto> {
+  const response = await fetch(`/projects/${projectId}/brainstorm/lanes/${laneId}`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, position }),
+  });
+  return handle<LaneDto>(response);
+}
+
+export async function deleteLane(projectId: string, laneId: string): Promise<void> {
+  const response = await fetch(`/projects/${projectId}/brainstorm/lanes/${laneId}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  return handle<void>(response);
+}
+
+export async function assignCardLane(projectId: string, cardId: string, laneId: string | null): Promise<CardDto> {
+  const response = await fetch(`/projects/${projectId}/brainstorm/cards/${cardId}/lane`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lane_id: laneId }),
+  });
+  return handle<CardDto>(response);
 }

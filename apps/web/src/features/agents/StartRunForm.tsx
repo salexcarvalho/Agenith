@@ -1,6 +1,9 @@
+import { Robot } from '@phosphor-icons/react';
 import { FormEvent, useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
+import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
+import { DataTable } from '../../ui/DataTable';
 import { AgentDto, RunSummaryDto, fetchCatalog, listRuns, startRun } from './api/agentsClient';
 import { RunTimeline } from './RunTimeline';
 
@@ -66,19 +69,25 @@ export function StartRunForm({ projectId }: StartRunFormProps) {
       {error && <p role="alert">{error}</p>}
 
       <h2>{t.agentsRunsTitle}</h2>
-      {runs.length === 0 ? (
-        <p>{t.agentsNoRuns}</p>
-      ) : (
-        <ul>
-          {runs.map((run) => (
-            <li key={run.id}>
-              <button type="button" onClick={() => setSelectedRunId(run.id)}>
-                {run.agent_id} — {run.status}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <DataTable
+        caption={t.agentsRunsTitle}
+        columns={[
+          { key: 'agent_id', header: t.agentsRunAgentColumn },
+          {
+            key: 'status',
+            header: t.agentsRunStatusColumn,
+            render: (run) => <Badge variant="neutral">{run.status}</Badge>,
+          },
+        ]}
+        rows={runs}
+        rowKey={(run) => run.id}
+        empty={{ icon: Robot, message: t.agentsNoRuns }}
+        rowActions={(run) => (
+          <Button variant="secondary" onClick={() => setSelectedRunId(run.id)}>
+            {t.agentsRunOpenAction}
+          </Button>
+        )}
+      />
 
       {selectedRunId && <RunTimeline projectId={projectId} runId={selectedRunId} />}
     </section>

@@ -1,6 +1,8 @@
+import { Check, Envelope } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
-import { Button } from '../../ui/Button';
+import { DataTable } from '../../ui/DataTable';
+import { IconButton } from '../../ui/IconButton';
 import { acceptInvitation, fetchMyInvitations, type MyInvitationDto } from './api/membersClient';
 
 /** Discoverable "my invitations" view (feature 027) — closes the gap where accepting an
@@ -26,24 +28,20 @@ export function MyInvitations() {
   return (
     <section className="my-invitations">
       <h2>{t.myInvitationsTitle}</h2>
-      {error && <p role="alert">{error}</p>}
-      {invitations.length === 0 ? (
-        <p className="state-empty">{t.myInvitationsEmpty}</p>
-      ) : (
-        <div className="ds-table-wrap">
-          <table className="ds-table">
-            <tbody>
-              {invitations.map((invitation) => (
-                <tr key={invitation.id}>
-                  <td>{invitation.project_name}</td>
-                  <td>{invitation.suggested_role}</td>
-                  <td><Button onClick={() => handleAccept(invitation.id)}>{t.myInvitationsAccept}</Button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {error && <p className="state-error" role="alert">{error}</p>}
+      <DataTable
+        caption={t.myInvitationsTitle}
+        columns={[
+          { key: 'project_name', header: t.myInvitationsProjectColumn },
+          { key: 'suggested_role', header: t.membersRoleLabel },
+        ]}
+        rows={invitations}
+        rowKey={(invitation) => invitation.id}
+        empty={{ icon: Envelope, message: t.myInvitationsEmpty }}
+        rowActions={(invitation) => (
+          <IconButton icon={Check} label={t.myInvitationsAccept} onClick={() => handleAccept(invitation.id)} />
+        )}
+      />
     </section>
   );
 }

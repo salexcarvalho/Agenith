@@ -166,7 +166,11 @@ clear filter, navigate to Idea detail.
 
 - [X] T046 [P] Add pt-BR/en-US translation keys for all brainstorm UI strings in `apps/web/src/features/brainstorm/i18n/messages.ts` (Constitution XIII, FR-017) — no hardcoded strings remain.
 - [X] T047 [P] Accessibility pass: confirm all core actions (add card, open card, filter, navigate) have keyboard-operable paths per FR-018/SC-004, documented in quickstart.md Scenario coverage.
-- [ ] T048 Full quickstart.md validation run (all 5 scenarios) against a local environment.
+- [X] T048 Full quickstart.md validation run (all 5 scenarios) against a local environment.
+      Re-run as `scripts/validate/check_009_brainstorm.py`; 20/20 checks pass (canvas
+      auto-creation, cross-project idea/edge link rejection, position updates, edge
+      creation/deletion, cross-member layout consistency via a real 004 invitation flow,
+      idea_state filtering, tenant-isolation 404). No defects found.
 - [X] T049 [P] API documentation review: confirm `contracts/brainstorm-api.md` matches final route implementations exactly (paths, status codes, error bodies).
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

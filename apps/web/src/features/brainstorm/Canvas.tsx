@@ -1,14 +1,16 @@
-import { Brain, MagnifyingGlassMinus, MagnifyingGlassPlus } from '@phosphor-icons/react';
+import { Brain, MagnifyingGlassMinus, MagnifyingGlassPlus, Plus } from '@phosphor-icons/react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
 import { Button } from '../../ui/Button';
 import { PageHeader } from '../../ui/PageHeader';
+import { rankBetween } from '../boards/ordering';
 import './brainstorm.css';
 import { CanvasFilters } from './CanvasFilters';
 import { Card } from './Card';
 import { EdgeLayer } from './EdgeLayer';
+import { Lane } from './Lane';
 import { useCanvasLayout } from './useCanvasLayout';
 import { useCanvasZoom } from './useCanvasZoom';
 
@@ -19,12 +21,28 @@ export function Canvas() {
   const navigate = useNavigate();
   const { status, current } = useTenancyContext();
   const projectId = status === 'ready' && current ? current.id : null;
-  const { cards, edges, ideaStateFilter, setIdeaStateFilter, addCard, moveCard, removeCard, linkCards, removeEdge } =
-    useCanvasLayout(projectId);
+  const {
+    cards,
+    edges,
+    lanes,
+    ideaStateFilter,
+    setIdeaStateFilter,
+    addCard,
+    moveCard,
+    removeCard,
+    linkCards,
+    removeEdge,
+    createLane,
+    renameLane,
+    deleteLane,
+    assignCardLane,
+  } = useCanvasLayout(projectId);
   const { scale, zoomIn, zoomOut } = useCanvasZoom();
 
   const [isAddingCard, setIsAddingCard] = useState(false);
   const [newCardTitle, setNewCardTitle] = useState('');
+  const [isAddingLane, setIsAddingLane] = useState(false);
+  const [newLaneName, setNewLaneName] = useState('');
   const [linkFromCardId, setLinkFromCardId] = useState('');
   const [linkToCardId, setLinkToCardId] = useState('');
 
@@ -34,6 +52,39 @@ export function Canvas() {
     await addCard(newCardTitle, DEFAULT_NEW_CARD_POSITION.x, DEFAULT_NEW_CARD_POSITION.y);
     setNewCardTitle('');
     setIsAddingCard(false);
+  }
+
+  async function handleAddLaneSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (newLaneName.trim().length === 0) return;
+    await createLane(newLaneName.trim());
+    setNewLaneName('');
+    setIsAddingLane(false);
+  }
+
+  async function handleRenameLane(laneId: string, name: string) {
+    const lane = lanes.find((l) => l.id === laneId);
+    if (!lane) return;
+    await renameLane(laneId, name, lane.position);
+  }
+
+  async function handleReorderLane(laneId: string, direction: 'left' | 'right') {
+    const index = lanes.findIndex((l) => l.id === laneId);
+    if (index === -1) return;
+    const lane = lanes[index];
+    let lower: string | null;
+    let upper: string | null;
+    if (direction === 'left') {
+      if (index === 0) return;
+      lower = index - 2 >= 0 ? lanes[index - 2].position : null;
+      upper = lanes[index - 1].position;
+    } else {
+      if (index === lanes.length - 1) return;
+      lower = lanes[index + 1].position;
+      upper = index + 2 < lanes.length ? lanes[index + 2].position : null;
+    }
+    const position = rankBetween(lower, upper);
+    await renameLane(laneId, lane.name, position);
   }
 
   function handleOpenIdea(ideaId: string) {
@@ -57,6 +108,19 @@ export function Canvas() {
     );
   }
 
+  const laneCardCounts = new Map<string, number>();
+  for (const lane of lanes) {
+    laneCardCounts.set(lane.id, cards.filter((card) => card.lane_id === lane.id).length);
+  }
+  const unassignedCards = cards.filter((card) => card.lane_id === null);
+  const laneCardProps = {
+    lanes,
+    onMoveEnd: moveCard,
+    onRemove: removeCard,
+    onOpenIdea: handleOpenIdea,
+    onAssignLane: assignCardLane,
+  };
+
   return (
     <section className="brainstorm-canvas-page">
       <PageHeader icon={Brain} title={t.brainstormCanvasTitle} description={t.brainstormPageDescription} />
@@ -73,6 +137,9 @@ export function Canvas() {
               type="text"
               value={newCardTitle}
               onChange={(event) => setNewCardTitle(event.target.value)}
+              // The field only exists after the user opened this inline editor, so moving
+              // focus into it is the expected behavior, not a page-load focus steal.
+              // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
             />
             <Button type="submit">{t.brainstormAddCardSubmit}</Button>
@@ -88,6 +155,37 @@ export function Canvas() {
             </Button>
           </form>
         )}
+        {!isAddingLane && (
+          <Button variant="secondary" onClick={() => setIsAddingLane(true)}>
+            <Plus size={16} weight="bold" aria-hidden="true" /> {t.brainstormCreateLane}
+          </Button>
+        )}
+        {isAddingLane && (
+          <form onSubmit={handleAddLaneSubmit} className="brainstorm-add-lane-form">
+            <label htmlFor="brainstorm-new-lane-name">{t.brainstormCreateLane}</label>
+            <input
+              id="brainstorm-new-lane-name"
+              type="text"
+              value={newLaneName}
+              onChange={(event) => setNewLaneName(event.target.value)}
+              // The field only exists after the user opened this inline editor, so moving
+              // focus into it is the expected behavior, not a page-load focus steal.
+              // eslint-disable-next-line jsx-a11y/no-autofocus
+              autoFocus
+            />
+            <Button type="submit">{t.save}</Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setIsAddingLane(false);
+                setNewLaneName('');
+              }}
+            >
+              {t.cancel}
+            </Button>
+          </form>
+        )}
         <div className="brainstorm-zoom-controls">
           <button type="button" onClick={zoomOut} aria-label={t.brainstormZoomOut}>
             <MagnifyingGlassMinus size={16} weight="regular" aria-hidden="true" />
@@ -99,7 +197,7 @@ export function Canvas() {
         </div>
       </div>
 
-      {cards.length === 0 && <p>{t.brainstormEmptyState}</p>}
+      {cards.length === 0 && lanes.length === 0 && <p>{t.brainstormEmptyState}</p>}
 
       {cards.length >= 2 && (
         <form onSubmit={handleLinkSubmit} className="brainstorm-link-form">
@@ -143,6 +241,34 @@ export function Canvas() {
             </li>
           ))}
         </ul>
+      )}
+
+      {lanes.length > 0 && (
+        <div className="brainstorm-lanes-container">
+          {lanes.map((lane) => (
+            <Lane
+              key={lane.id}
+              lane={lane}
+              cards={cards.filter((card) => card.lane_id === lane.id)}
+              onRename={handleRenameLane}
+              onDelete={deleteLane}
+              onReorder={handleReorderLane}
+              {...laneCardProps}
+            />
+          ))}
+          <section className="brainstorm-lane" data-testid="brainstorm-lane-unassigned">
+            <header className="brainstorm-lane-header">
+              <h3 className="brainstorm-lane-name">{t.brainstormUnassigned}</h3>
+              <span className="brainstorm-lane-card-count">{unassignedCards.length}</span>
+            </header>
+            <div className="brainstorm-lane-cards">
+              {unassignedCards.map((card) => (
+                <Card key={card.id} card={card} layout="flow" {...laneCardProps} />
+              ))}
+              {unassignedCards.length === 0 && <p className="brainstorm-lane-empty">{t.brainstormEmptyLane}</p>}
+            </div>
+          </section>
+        </div>
       )}
 
       <div className="brainstorm-viewport" data-testid="brainstorm-viewport">

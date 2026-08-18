@@ -1,15 +1,15 @@
 from logging.config import fileConfig
 
-# Import all models first so they register with the Base
-import agenith.identity.infrastructure.models  # noqa: F401
-import agenith.organizations.infrastructure.models  # noqa: F401
-import agenith.workspaces.infrastructure.models  # noqa: F401
-import agenith.projects.infrastructure.models  # noqa: F401
-import agenith.memberships.infrastructure.models  # noqa: F401
 from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import create_engine
 
+# Imported for their side effect: each module registers its tables on the shared Base.
+import agenith.identity.infrastructure.models
+import agenith.memberships.infrastructure.models
+import agenith.organizations.infrastructure.models
+import agenith.projects.infrastructure.models
+import agenith.workspaces.infrastructure.models  # noqa: F401  (side effect only)
 from agenith.config import get_settings
 from agenith.db.base import Base  # Shared Base for all models
 

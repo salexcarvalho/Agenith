@@ -62,12 +62,12 @@ export function TaskDetail() {
         <form onSubmit={(event: FormEvent) => { event.preventDefault(); mutate(() => updateTask(task.id, { title, description: description || null, priority: task.priority, due_date: task.due_date, labels: task.labels })); }}>
           <label>{t.taskTitleLabel}<input value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
           <label>{t.taskDescriptionLabel}<textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={5} /></label>
-          <button type="submit">{t.settingsSave}</button>
+          <Button type="submit">{t.settingsSave}</Button>
         </form>
       </section>
       <section className="ds-card"><h2>{t.taskChecklistTitle}</h2>
         {checklist.length === 0 ? <p className="state-empty">{t.taskChecklistEmpty}</p> : <ul>{checklist.map((item) => <li key={item.id}><label><input type="checkbox" checked={item.completed} onChange={(event) => mutate(() => updateChecklistItem(task.id, item.id, event.target.checked))} />{item.text}</label></li>)}</ul>}
-        <form onSubmit={(event) => { event.preventDefault(); mutate(() => addChecklistItem(task.id, newChecklist), () => setNewChecklist('')); }}><label>{t.taskChecklistNew}<input value={newChecklist} onChange={(event) => setNewChecklist(event.target.value)} required /></label><button type="submit">{t.taskChecklistAdd}</button></form>
+        <form onSubmit={(event) => { event.preventDefault(); mutate(() => addChecklistItem(task.id, newChecklist), () => setNewChecklist('')); }}><label>{t.taskChecklistNew}<input value={newChecklist} onChange={(event) => setNewChecklist(event.target.value)} required /></label><Button type="submit">{t.taskChecklistAdd}</Button></form>
       </section>
       <section className="ds-card"><h2>{t.taskCommentsTitle}</h2>
         {comments.length === 0 ? <p className="state-empty">{t.taskCommentsEmpty}</p> : <ul>{comments.filter((comment) => !comment.deleted_at).map((comment) => <li key={comment.id}>
@@ -80,7 +80,7 @@ export function TaskDetail() {
             </>
           )}
         </li>)}</ul>}
-        <form onSubmit={(event) => { event.preventDefault(); mutate(() => addTaskComment(task.id, newComment), () => setNewComment('')); }}><label>{t.taskCommentNew}<textarea value={newComment} onChange={(event) => setNewComment(event.target.value)} required /></label><button type="submit">{t.taskCommentAdd}</button></form>
+        <form onSubmit={(event) => { event.preventDefault(); mutate(() => addTaskComment(task.id, newComment), () => setNewComment('')); }}><label>{t.taskCommentNew}<textarea value={newComment} onChange={(event) => setNewComment(event.target.value)} required /></label><Button type="submit">{t.taskCommentAdd}</Button></form>
       </section>
       {editingComment && (
         <div className="ds-dialog-backdrop">
@@ -101,7 +101,7 @@ export function TaskDetail() {
       )}
       <section className="ds-card"><h2>{t.taskDependenciesTitle}</h2>
         {dependencies.length === 0 ? <p className="state-empty">{t.taskDependenciesEmpty}</p> : <ul>{dependencies.map((dependency) => <li key={dependency.id}>{dependency.blocking_task_id} → {dependency.blocked_task_id}</li>)}</ul>}
-        <form onSubmit={(event) => { event.preventDefault(); mutate(() => addTaskDependency(task.id, blockedTaskId), () => setBlockedTaskId('')); }}><label>{t.taskBlockedTaskId}<input value={blockedTaskId} onChange={(event) => setBlockedTaskId(event.target.value)} required /></label><button type="submit">{t.taskDependencyAdd}</button></form>
+        <form onSubmit={(event) => { event.preventDefault(); mutate(() => addTaskDependency(task.id, blockedTaskId), () => setBlockedTaskId('')); }}><label>{t.taskBlockedTaskId}<input value={blockedTaskId} onChange={(event) => setBlockedTaskId(event.target.value)} required /></label><Button type="submit">{t.taskDependencyAdd}</Button></form>
       </section>
       <section className="ds-card"><h2>{t.taskActivityTitle}</h2>{activity.length === 0 ? <p className="state-empty">{t.taskActivityEmpty}</p> : <ul>{activity.map((event, index) => <li key={`${event.timestamp}-${index}`}>{event.type}</li>)}</ul>}</section>
       <section className="ds-card task-github"><IssueStatusBadge taskId={task.id} /><IssueDraftReview taskId={task.id} onSubmitted={reload} /></section>

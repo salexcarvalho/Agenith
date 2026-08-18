@@ -143,7 +143,19 @@ complete and tested.
 **Purpose**: Improvements that affect multiple user stories.
 
 - [X] T040 Run `ruff check` and `mypy` across `storage`/`files` modules, fix findings.
-- [ ] T041 Run quickstart.md validation end-to-end against `make dev-up` (all 3 scenario groups, against real RustFS).
+- [X] T041 Run quickstart.md validation end-to-end against `make dev-up` (all 3 scenario groups, against real RustFS).
+      Re-run as `scripts/validate/check_008_files.py`, including a *real* `PUT`/`GET` round-trip
+      against RustFS through the presigned URLs (not just the API's bookkeeping) — 15/15 checks
+      pass. Found and fixed one real, severe defect first: `RUSTFS_BUCKET` was never provisioned
+      anywhere — not in any `docker-compose*.yml`, not in `scripts/dev-up.sh`, not in the storage
+      adapter. `001`'s `S3StorageAdapter.ping()` explicitly deferred "bucket lifecycle" to this
+      feature (see its comment), but 008 never actually implemented it — every presigned
+      upload/download URL 404'd with RustFS's `NoSuchBucket` against a freshly provisioned
+      instance, meaning file upload/download had never worked end-to-end in this environment.
+      Fixed with an idempotent `S3StorageAdapter.ensure_bucket()` (head-then-create,
+      `BucketAlreadyOwnedByYou`/`BucketAlreadyExists` treated as success, anything else
+      propagates) called once at API startup in `main.py`'s lifespan, alongside the existing
+      idempotent bootstrap-admin call. 4 new unit tests in `apps/api/tests/storage/test_s3_adapter.py`.
 - [X] T042 [P] Document `purge_expired.py`'s invocation mechanism (manual/ops-triggered vs. future scheduled-job feature) in `docs/architecture/` — no scheduling infrastructure exists yet in this codebase (research.md Decision 4); this task records the operational gap explicitly rather than leaving it undocumented.
 
 ---

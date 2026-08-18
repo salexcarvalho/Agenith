@@ -23,22 +23,29 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
+from agenith.brainstorm.application.assign_card_lane import (
+    assign_card_lane as assign_card_lane_service,
+)
 from agenith.brainstorm.application.create_card import (
     create_card_existing_idea,
     create_card_new_idea,
 )
 from agenith.brainstorm.application.create_edge import create_edge as create_edge_service
+from agenith.brainstorm.application.create_lane import create_lane as create_lane_service
+from agenith.brainstorm.application.delete_lane import delete_lane as delete_lane_service
 from agenith.brainstorm.application.get_or_create_canvas import get_or_create_canvas
 from agenith.brainstorm.application.list_cards_filtered import list_cards_filtered
 from agenith.brainstorm.application.move_card import move_card as move_card_service
 from agenith.brainstorm.application.remove_card import remove_card as remove_card_service
 from agenith.brainstorm.application.remove_edge import remove_edge as remove_edge_service
+from agenith.brainstorm.application.rename_lane import rename_lane as rename_lane_service
 from agenith.brainstorm.domain.errors import (
     CanvasNotFound,
     CardNotFound,
     CrossProjectEdge,
     CrossProjectIdeaLink,
     EdgeNotFound,
+    LaneHasCards,
     SelfEdge,
 )
 from agenith.brainstorm.infrastructure.repository import BrainstormRepository
@@ -83,6 +90,7 @@ class CardResponse(BaseModel):
     idea_state: str
     position_x: float
     position_y: float
+    lane_id: UUID | None = None
     ai_validation_ref: UUID | None
     updated_at: datetime
 
@@ -95,50 +103,21 @@ class EdgeResponse(BaseModel):
 
 class CanvasResponse(BaseModel):
     canvas_id: UUID
+    lanes: list[_LaneResponse]
     cards: list[CardResponse]
     edges: list[EdgeResponse]
 
 
-# ---------------------------------------------------------------------------
-# Canvas (US1/US3)
-# ---------------------------------------------------------------------------
-
-
-@router.get("/projects/{project_id}/brainstorm/canvas")
-def get_canvas_route(
-    project_id: UUID,
-    idea_state: IdeaState | None = Query(default=None),
-    session: SessionEntity = Depends(get_current_session),
-    db=Depends(get_db),
-) -> CanvasResponse:
-    membership_repo = MembershipRepository(db)
-    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_VIEW)
-
-    canvas = get_or_create_canvas(db, project_id)
-    cards = list_cards_filtered(db, canvas.id, idea_state_filter=idea_state)
-    edges = BrainstormRepository(db).list_edges(canvas.id)
-
-    return CanvasResponse(
-        canvas_id=canvas.id,
-        cards=[
-            CardResponse(
-                id=c.card.id,
-                idea_id=c.card.idea_id,
-                idea_title=c.idea_title,
-                idea_state=c.idea_state.value,
-                position_x=c.card.position_x,
-                position_y=c.card.position_y,
-                ai_validation_ref=c.card.ai_validation_ref,
-                updated_at=c.card.updated_at,
-            )
-            for c in cards
-        ],
-        edges=[EdgeResponse(id=e.id, from_card_id=e.from_card_id, to_card_id=e.to_card_id) for e in edges],
-    )
+class _LaneResponse(BaseModel):
+    id: UUID
+    canvas_id: UUID
+    name: str
+    position: str
 
 
 # ---------------------------------------------------------------------------
 # Cards (US1)
+# ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
 
 
@@ -170,6 +149,7 @@ def _card_to_response(db, card) -> CardResponse:
         idea_state=idea.state.value,
         position_x=card.position_x,
         position_y=card.position_y,
+        lane_id=card.lane_id,
         ai_validation_ref=card.ai_validation_ref,
         updated_at=card.updated_at,
     )
@@ -280,8 +260,186 @@ def remove_card_route(
 
 
 # ---------------------------------------------------------------------------
-# Edges (US2)
+# Lanes (US1/US2)
 # ---------------------------------------------------------------------------
+
+
+class CreateLaneRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=200)
+
+
+class UpdateLaneRequest(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    position: str | None = None
+
+
+@router.post("/projects/{project_id}/brainstorm/lanes", status_code=status.HTTP_201_CREATED)
+def create_lane_route(
+    project_id: UUID,
+    body: CreateLaneRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> _LaneResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_EDGE_MANAGE)
+
+    canvas = get_or_create_canvas(db, project_id)
+    lane = create_lane_service(
+        db=db,
+        canvas_id=canvas.id,
+        name=body.name,
+        created_by=session.user_id,
+    )
+    return _LaneResponse(
+        id=lane.id,
+        canvas_id=lane.canvas_id,
+        name=lane.name,
+        position=lane.position,
+    )
+
+
+@router.patch("/projects/{project_id}/brainstorm/lanes/{lane_id}")
+def rename_lane_route(
+    project_id: UUID,
+    lane_id: UUID,
+    body: UpdateLaneRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> _LaneResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_EDGE_MANAGE)
+
+    canvas = get_or_create_canvas(db, project_id)
+    repo = BrainstormRepository(db)
+    lane = repo.get_lane_by_id(lane_id)
+    if lane is None or lane.canvas_id != canvas.id:
+        raise _not_found()
+
+    updated = rename_lane_service(
+        db=db,
+        lane_id=lane_id,
+        name=body.name,
+        position=body.position,
+    )
+    return _LaneResponse(
+        id=updated.id,
+        canvas_id=updated.canvas_id,
+        name=updated.name,
+        position=updated.position,
+    )
+
+
+@router.delete("/projects/{project_id}/brainstorm/lanes/{lane_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_lane_route(
+    project_id: UUID,
+    lane_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> None:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_EDGE_MANAGE)
+
+    canvas = get_or_create_canvas(db, project_id)
+    repo = BrainstormRepository(db)
+    lane = repo.get_lane_by_id(lane_id)
+    if lane is None or lane.canvas_id != canvas.id:
+        raise _not_found()
+
+    try:
+        delete_lane_service(db=db, lane_id=lane_id)
+    except LaneHasCards as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={"error": {"code": "lane_has_cards", "card_count": e.card_count}},
+        ) from None
+
+
+# ---------------------------------------------------------------------------
+# Card-to-lane assignment (US1)
+# ---------------------------------------------------------------------------
+
+
+class AssignCardLaneRequest(BaseModel):
+    lane_id: UUID | None = None
+
+
+@router.patch("/projects/{project_id}/brainstorm/cards/{card_id}/lane")
+def assign_card_lane_route(
+    project_id: UUID,
+    card_id: UUID,
+    body: AssignCardLaneRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> CardResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_CARD_EDIT)
+
+    canvas = get_or_create_canvas(db, project_id)
+    repo = BrainstormRepository(db)
+    card = repo.get_card_by_id(card_id)
+    if card is None or card.canvas_id != canvas.id:
+        raise _not_found()
+
+    try:
+        assign_card_lane_service(
+            db=db,
+            card_id=card_id,
+            lane_id=body.lane_id,
+        )
+    except ValueError:
+        raise _not_found() from None
+
+    updated = repo.get_card_by_id(card_id)
+    assert updated is not None
+    return _card_to_response(db, updated)
+
+
+# ---------------------------------------------------------------------------
+# Canvas (US1/US3) — additive lanes field
+# ---------------------------------------------------------------------------
+
+@router.get("/projects/{project_id}/brainstorm/canvas")
+def get_canvas_route(
+    project_id: UUID,
+    idea_state: IdeaState | None = Query(default=None),
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> CanvasResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_VIEW)
+
+    canvas = get_or_create_canvas(db, project_id)
+    cards = list_cards_filtered(db, canvas.id, idea_state_filter=idea_state)
+    lanes = BrainstormRepository(db).list_lanes_for_canvas(canvas.id)
+    edges = BrainstormRepository(db).list_edges(canvas.id)
+
+    return CanvasResponse(
+        canvas_id=canvas.id,
+        lanes=[
+            _LaneResponse(
+                id=lane.id,
+                canvas_id=lane.canvas_id,
+                name=lane.name,
+                position=lane.position,
+            )
+            for lane in lanes
+        ],
+        cards=[
+            CardResponse(
+                id=c.card.id,
+                idea_id=c.card.idea_id,
+                idea_title=c.idea_title,
+                idea_state=c.idea_state.value,
+                position_x=c.card.position_x,
+                position_y=c.card.position_y,
+                lane_id=c.card.lane_id,
+                ai_validation_ref=c.card.ai_validation_ref,
+                updated_at=c.card.updated_at,
+            )
+            for c in cards
+        ],
+        edges=[EdgeResponse(id=e.id, from_card_id=e.from_card_id, to_card_id=e.to_card_id) for e in edges],
+    )
 
 
 class CreateEdgeRequest(BaseModel):

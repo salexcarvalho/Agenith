@@ -208,7 +208,13 @@ complete and tested.
 **Purpose**: Improvements that affect multiple user stories.
 
 - [X] T058 Run `ruff check` and `mypy` across the extended modules, fix findings.
-- [ ] T059 Run quickstart.md validation end-to-end against `make dev-up` (all 7 scenario groups).
+- [x] T059 Run quickstart.md validation end-to-end against `make dev-up` (all 7 scenario groups).
+      Automated as `scripts/validate/check_004_rbac.py`; 25 checks pass against a live stack.
+      The run found three defects, all fixed with regression tests: acceptance could never
+      succeed because it demanded an OrganizationMembership nothing could create (FR-013,
+      rewritten); the audit listing required an `organization_id` the contract never mentioned;
+      and invitation-lifecycle events stored only `project_id`, so the FR-017 trail was written
+      but unreadable through the only endpoint that reads it.
 - [X] T060 [P] Verify FR-019 non-enumeration: sweep all new endpoints for any response that would distinguish "exists but unauthorized" from "does not exist" outside the intentionally-403 capability-denial cases documented in contracts/rbac-invitations-api.md.
 
 ---

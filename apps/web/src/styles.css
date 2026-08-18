@@ -32,31 +32,14 @@ small {
   font-size: var(--font-size-sm);
 }
 
-/* Pre-auth shell: brand strip on top, editorial hero left, auth card right. */
+/* Pre-auth shell: editorial hero left, auth card right. */
 .shell {
   min-height: 100vh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: 1fr;
   grid-template-columns: 1.1fr 0.9fr;
-  grid-template-areas: 'header header' 'hero auth';
+  grid-template-areas: 'hero auth';
   background: var(--color-surface-secondary);
-}
-
-.shell > header {
-  grid-area: header;
-  display: flex;
-  align-items: center;
-  height: 64px;
-  padding: 0 var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface-primary);
-}
-
-.shell > header strong {
-  font-family: var(--font-family-display);
-  font-size: var(--font-size-heading-sm);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: -0.01em;
 }
 
 .hero {
@@ -135,7 +118,6 @@ small {
   max-width: 22rem;
   background: var(--color-surface-primary);
   border: 1px solid var(--color-border);
-  border-top: 3px solid var(--color-accent);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   padding: var(--space-5);
@@ -164,7 +146,7 @@ small {
   background: var(--color-surface-primary);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  padding: var(--space-2);
+  padding: var(--space-1) var(--space-2);
 }
 
 .auth-shell input:focus-visible {
@@ -237,13 +219,13 @@ small {
 
 button {
   font-family: var(--font-family-base);
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   border: 1px solid var(--color-border);
   background: var(--color-surface-primary);
   color: var(--color-text-primary);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  padding: 0.375rem 0.75rem;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
@@ -291,6 +273,26 @@ button:hover {
 .tenancy-management-grid form, .tenancy-management-grid label { display: grid; gap: var(--space-1); }
 @media (max-width: 767px) { .tenancy-management-grid { grid-template-columns: 1fr; } }
 
+.tenancy-management-pane {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 34rem;
+}
+.tenancy-management-pane > h2 {
+  margin: 0;
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+.tenancy-management-pane label,
+.tenancy-create-form {
+  display: grid;
+  gap: var(--space-1);
+}
+.tenancy-create-form {
+  margin-top: var(--space-1);
+}
+
 @media (max-width: 767px) {
   .members-invitation-form,
   .members-audit-list li { grid-template-columns: 1fr; }
@@ -324,7 +326,7 @@ button:hover {
 @media (max-width: 900px) {
   .shell {
     grid-template-columns: 1fr;
-    grid-template-areas: 'header' 'hero' 'auth';
+    grid-template-areas: 'hero' 'auth';
   }
 
   .hero {

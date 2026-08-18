@@ -13,11 +13,15 @@ describe('AppShell navigation renders all PRD §5 items (US3, FR-010)', () => {
   });
 
   it('has the 10 project entries plus reachable Approvals and Notifications (feature 024)', () => {
-    expect(NAV_ITEMS).toHaveLength(14);
+    expect(NAV_ITEMS).toHaveLength(17);
   });
 
   it('has no AI entry and marks Boards/Tasks/Files/Integrations available (feature 023)', () => {
     expect(NAV_ITEMS.find((item) => item.path === '/ai')).toBeUndefined();
+    // `/ai-admin` was configuration wearing a report's name. The configuration moved to
+    // Settings and Integrations; what is left is a report, so the entry says so.
+    expect(NAV_ITEMS.find((item) => item.path === '/ai-admin')).toBeUndefined();
+    expect(NAV_ITEMS.find((item) => item.path === '/ai-usage')?.available).toBe(true);
     for (const path of ['/boards', '/tasks', '/files', '/integrations']) {
       expect(NAV_ITEMS.find((item) => item.path === path)?.available).toBe(true);
     }

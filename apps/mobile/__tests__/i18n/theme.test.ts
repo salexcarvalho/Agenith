@@ -4,7 +4,6 @@ import { lightTokens, darkTokens } from '../../src/theme/tokens';
 
 // apps/web's own catalog — imported directly to prove mobile isn't a parallel/divergent set
 // (FR-008/FR-009): shared keys must carry the same copy as Web's.
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const webMessages = require('../../../web/src/i18n/messages').messages;
 
 describe('i18n reuses 005s key structure, not a parallel catalog', () => {

@@ -27,6 +27,28 @@ const API_PATH_PREFIXES = [
 // /projects above).
 const API_RESOURCE_PATH_PATTERNS = ['^/boards/[^/]+', '^/tasks/[^/]+', '^/files/[^/]+'];
 
+// Client-side page routes that share a top-level prefix with an API router. A browser navigation
+// (Accept: text/html) to one of these must be served the SPA entry, never the proxied API response.
+const SPA_PAGE_PATHS = [
+  '/overview',
+  '/projects',
+  '/organizations',
+  '/workspaces',
+  '/brainstorm',
+  '/ideas',
+  '/boards',
+  '/tasks',
+  '/approvals',
+  '/speckit',
+  '/runs',
+  '/ai-admin',
+  '/members',
+  '/integrations',
+  '/files',
+  '/notifications',
+  '/settings',
+];
+
 /** `/boards/:id` and `/tasks/:id` are both SPA detail routes and API resources. Document
  * navigations advertise `text/html`; rewrite only those to the SPA entry before the proxy sees
  * them. Application fetches keep their normal URL and are proxied to FastAPI. */
@@ -38,6 +60,9 @@ function spaApiCollisionGuard(): Plugin {
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
         const acceptsHtml = request.headers.accept?.includes('text/html');
         if (acceptsHtml && /^\/(boards|tasks)\/[^/]+\/?$/.test(pathname)) {
+          request.url = '/';
+        }
+        if (acceptsHtml && SPA_PAGE_PATHS.includes(pathname)) {
           request.url = '/';
         }
         next();

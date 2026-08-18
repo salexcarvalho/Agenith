@@ -164,7 +164,14 @@ across repeated retrieval.
 
 - [X] T042 [P] Add pt-BR/en-US translation keys for all speckit UI strings in `apps/web/src/features/speckit/i18n/messages.ts` (Constitution XIII).
 - [X] T043 [P] Code-structure test confirming zero references to Claude Code execution, `/speckit.tasks`, or any implementation-triggering mechanism anywhere in `apps/api/src/agenith/speckit/` (FR-014, SC-005) — `apps/api/tests/speckit/test_no_autonomous_implementation.py`.
-- [ ] T044 Full quickstart.md validation run (all 4 scenarios) against a local environment.
+- [X] T044 Full quickstart.md validation run (all 4 scenarios) against a local environment.
+      Re-run as `scripts/validate/check_015_speckit.py`; 16/16 checks pass, 1 declared skip
+      (accepting/declining a real draft suggestion requires a live AI provider round-trip; the
+      "unavailable" degradation itself — FR-006 — is verified for real). Context immutability,
+      approved-only content gating, the export approval gate (both approve and reject paths via
+      013's real decision endpoint), and version-history immutability across repeated reads all
+      pass against a live stack. Also stripped a stale `/api/` prefix from two examples. No
+      defects found.
 - [X] T045 [P] API documentation review: confirm `contracts/speckit-integration-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

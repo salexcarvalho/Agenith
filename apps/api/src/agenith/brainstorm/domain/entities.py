@@ -30,6 +30,25 @@ class BrainstormCard:
     created_at: datetime
     updated_at: datetime
     ai_validation_ref: uuid.UUID | None
+    lane_id: uuid.UUID | None = None
+
+
+@dataclass(frozen=True)
+class BrainstormLane:
+    """A named, orderable group on a Brainstorm canvas (feature 028).
+
+    A lane is a named, orderable group scoped to one Project's Brainstorm board.
+    Cards may be assigned to at most one lane; unassigned cards appear in the
+    default "unassigned" group.
+    """
+
+    id: uuid.UUID
+    canvas_id: uuid.UUID
+    name: str
+    position: str
+    created_by: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
 
 
 @dataclass(frozen=True)

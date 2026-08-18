@@ -1,18 +1,24 @@
-"""Repository for BrainstormCanvas/Card/Edge persistence (feature 009)."""
+"""Repository for BrainstormCanvas/Card/Edge/Lane persistence (feature 009 + 028)."""
 
 from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session as DbSession
 
-from agenith.brainstorm.domain.entities import BrainstormCanvas, BrainstormCard, BrainstormEdge
+from agenith.brainstorm.domain.entities import (
+    BrainstormCanvas,
+    BrainstormCard,
+    BrainstormEdge,
+    BrainstormLane,
+)
 from agenith.brainstorm.infrastructure.models import (
     BrainstormCanvasModel,
     BrainstormCardModel,
     BrainstormEdgeModel,
+    BrainstormLaneModel,
 )
 
 
@@ -148,6 +154,69 @@ class BrainstormRepository:
         self.db.flush()
         return True
 
+    # Lane
+
+    def create_lane(
+        self,
+        canvas_id: uuid.UUID,
+        name: str,
+        position: str,
+        created_by: uuid.UUID,
+    ) -> BrainstormLane:
+        now = datetime.now(UTC)
+        model = BrainstormLaneModel(
+            id=uuid.uuid4(),
+            canvas_id=canvas_id,
+            name=name,
+            position=position,
+            created_by=created_by,
+            created_at=now,
+            updated_at=now,
+        )
+        self.db.add(model)
+        self.db.flush()
+        return self._lane_model_to_entity(model)
+
+    def get_lane_by_id(self, lane_id: uuid.UUID) -> BrainstormLane | None:
+        model = self.db.query(BrainstormLaneModel).filter_by(id=lane_id).first()
+        return self._lane_model_to_entity(model) if model is not None else None
+
+    def list_lanes_for_canvas(self, canvas_id: uuid.UUID) -> list[BrainstormLane]:
+        models = (
+            self.db.query(BrainstormLaneModel)
+            .filter(BrainstormLaneModel.canvas_id == canvas_id)
+            .order_by(BrainstormLaneModel.position.asc())
+            .all()
+        )
+        return [self._lane_model_to_entity(m) for m in models]
+
+    def count_cards_in_lane(self, lane_id: uuid.UUID) -> int:
+        return self.db.execute(
+            select(func.count()).select_from(BrainstormCardModel).where(BrainstormCardModel.lane_id == lane_id)
+        ).scalar_one()
+
+    def update_lane_fields(
+        self,
+        lane_id: uuid.UUID,
+        name: str | None = None,
+        position: str | None = None,
+    ) -> BrainstormLane | None:
+        model = self.db.query(BrainstormLaneModel).filter_by(id=lane_id).first()
+        if model is None:
+            return None
+        if name is not None:
+            model.name = name
+        if position is not None:
+            model.position = position
+        self.db.flush()
+        return self._lane_model_to_entity(model)
+
+    def delete_lane(self, lane_id: uuid.UUID) -> None:
+        model = self.db.query(BrainstormLaneModel).filter_by(id=lane_id).first()
+        if model is not None:
+            self.db.delete(model)
+            self.db.flush()
+
     # Entity converters
 
     @staticmethod
@@ -171,6 +240,19 @@ class BrainstormRepository:
             created_at=model.created_at,
             updated_at=model.updated_at,
             ai_validation_ref=model.ai_validation_ref,
+            lane_id=model.lane_id,
+        )
+
+    @staticmethod
+    def _lane_model_to_entity(model: BrainstormLaneModel) -> BrainstormLane:
+        return BrainstormLane(
+            id=model.id,
+            canvas_id=model.canvas_id,
+            name=model.name,
+            position=model.position,
+            created_by=model.created_by,
+            created_at=model.created_at,
+            updated_at=model.updated_at,
         )
 
     @staticmethod

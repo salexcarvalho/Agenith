@@ -69,6 +69,12 @@ export async function renameProject(projectId: string, name: string): Promise<vo
   );
 }
 
+export async function archiveProject(projectId: string): Promise<void> {
+  await handle(
+    await fetch(`/projects/${projectId}/archive`, { method: 'POST', credentials: 'include' }),
+  );
+}
+
 export async function renameWorkspace(workspaceId: string, name: string): Promise<void> {
   await handle(
     await fetch(`/workspaces/${workspaceId}`, {
@@ -86,7 +92,9 @@ export async function archiveWorkspace(workspaceId: string): Promise<void> {
   );
 }
 
-export interface OrganizationDto { id: string; name: string }
+/** `role` is the caller's own membership role, returned by `GET /organizations`. Absent on the
+ *  create response, which reports the new organization only. */
+export interface OrganizationDto { id: string; name: string; role?: string }
 export interface WorkspaceDto { id: string; organization_id: string; name: string; is_default: boolean; archived_at: string | null }
 export interface ProjectDto { id: string; workspace_id: string; name: string; visibility: string; is_member?: boolean; archived_at?: string | null }
 

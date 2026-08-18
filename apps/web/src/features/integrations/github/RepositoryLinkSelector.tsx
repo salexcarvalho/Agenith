@@ -2,7 +2,7 @@ import { GitBranch } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../../i18n/LocaleProvider';
 import { Button } from '../../../ui/Button';
-import { EmptyState } from '../../../ui/EmptyState';
+import { DataTable } from '../../../ui/DataTable';
 import { linkRepository, listRepositoryLinks, RepositoryLinkDto } from './api/githubClient';
 
 interface RepositoryLinkSelectorProps {
@@ -51,17 +51,19 @@ export function RepositoryLinkSelector({ projectId }: RepositoryLinkSelectorProp
         {t.githubLinkRepositorySubmit}
       </Button>
       {error && <p role="alert">{error}</p>}
-      {links.length === 0 ? (
-        <EmptyState icon={GitBranch} message={t.githubNoRepositoryLinks} />
-      ) : (
-        <ul>
-          {links.map((link) => (
-            <li key={link.id}>
-              {link.repository_owner}/{link.repository_name}
-            </li>
-          ))}
-        </ul>
-      )}
+      <DataTable
+        caption={t.integrationsRepositoryColumn}
+        columns={[
+          {
+            key: 'repository',
+            header: t.integrationsRepositoryColumn,
+            render: (link) => `${link.repository_owner}/${link.repository_name}`,
+          },
+        ]}
+        rows={links}
+        rowKey={(link) => link.id}
+        empty={{ icon: GitBranch, message: t.githubNoRepositoryLinks }}
+      />
     </section>
   );
 }

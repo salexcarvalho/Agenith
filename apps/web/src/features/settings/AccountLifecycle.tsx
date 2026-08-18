@@ -50,9 +50,9 @@ export function AccountLifecycle() {
       <h2>{t.lifecycleDeactivateTitle}</h2>
       <p>{t.lifecycleDeactivateHelp}</p>
       {deactivateError && <p role="alert">{deactivateError}</p>}
-      <button type="button" onClick={() => setConfirmingDeactivate(true)}>
+      <Button variant="danger" onClick={() => setConfirmingDeactivate(true)}>
         {t.lifecycleDeactivateAction}
-      </button>
+      </Button>
       {confirmingDeactivate && (
         <div className="ds-dialog-backdrop">
           <section className="ds-dialog" role="dialog" aria-modal="true" aria-labelledby="deactivate-confirm-title">
@@ -82,9 +82,9 @@ export function AccountLifecycle() {
             required
           />
         </label>
-        <button type="submit" disabled={deleteConfirmation !== DELETE_CONFIRMATION}>
+        <Button type="submit" variant="danger" disabled={deleteConfirmation !== DELETE_CONFIRMATION}>
           {t.lifecycleDeleteAction}
-        </button>
+        </Button>
       </form>
     </section>
   );

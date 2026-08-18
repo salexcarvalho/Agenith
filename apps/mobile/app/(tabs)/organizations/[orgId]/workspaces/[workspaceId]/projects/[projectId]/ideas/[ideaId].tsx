@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { AiAssistTrigger } from '../../../../../../../../../src/ai-assist/AiAssistTrigger';
 import { ApiError, type ApiErrorKind } from '../../../../../../../../../src/api/client';
 import { useApiResource } from '../../../../../../../../../src/api/useApiResource';

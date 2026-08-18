@@ -10,7 +10,6 @@ export function rankBetween(lower: string | null, upper: string | null): string 
   const upperStr = upper ?? '';
   const result: string[] = [];
   let i = 0;
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     const lowerVal = i < lowerStr.length ? ALPHABET.indexOf(lowerStr[i]) : 0;
     const upperVal = i < upperStr.length ? ALPHABET.indexOf(upperStr[i]) : BASE;

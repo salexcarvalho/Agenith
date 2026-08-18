@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
+import { Button } from '../../ui/Button';
+import { Card } from '../../ui/Card';
 import { archiveWorkspace, renameProject, renameWorkspace } from './api/settingsClient';
 
 export function ProjectWorkspaceSettings() {
@@ -51,34 +53,40 @@ export function ProjectWorkspaceSettings() {
   }
 
   return (
-    <div className="project-workspace-settings">
-      {message && <p role="status">{message}</p>}
-      {error && <p role="alert">{error}</p>}
+    <div className="project-workspace-settings workspace-module-grid">
+      {message && (
+        <p className="state-success" role="status">
+          {message}
+        </p>
+      )}
+      {error && (
+        <p className="state-error" role="alert">
+          {error}
+        </p>
+      )}
 
-      <section>
-        <h2>{t.settingsProjectTitle}</h2>
-        <form onSubmit={handleRenameProject}>
+      <Card title={t.settingsProjectTitle}>
+        <form className="app-shell-content-form" onSubmit={handleRenameProject}>
           <label>
             {t.settingsProjectNameLabel}
             <input value={projectName} onChange={(e) => setProjectName(e.target.value)} required />
           </label>
-          <button type="submit">{t.settingsSave}</button>
+          <Button type="submit">{t.settingsSave}</Button>
         </form>
-      </section>
+      </Card>
 
-      <section>
-        <h2>{t.settingsWorkspaceTitle}</h2>
-        <form onSubmit={handleRenameWorkspace}>
+      <Card title={t.settingsWorkspaceTitle}>
+        <form className="app-shell-content-form" onSubmit={handleRenameWorkspace}>
           <label>
             {t.settingsWorkspaceNameLabel}
             <input value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} required />
           </label>
-          <button type="submit">{t.settingsSave}</button>
+          <Button type="submit">{t.settingsSave}</Button>
         </form>
-        <button type="button" onClick={handleArchiveWorkspace}>
+        <Button variant="danger" onClick={handleArchiveWorkspace}>
           {t.settingsArchiveWorkspace}
-        </button>
-      </section>
+        </Button>
+      </Card>
     </div>
   );
 }

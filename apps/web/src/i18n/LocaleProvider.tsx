@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
 import { DEFAULT_LOCALE, messages, type Locale, type Messages } from './messages';
 import { lookupMessage } from './useLocale';
 

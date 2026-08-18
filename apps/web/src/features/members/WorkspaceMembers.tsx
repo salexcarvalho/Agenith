@@ -1,7 +1,10 @@
+import { PencilSimple } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
+import { DataTable } from '../../ui/DataTable';
+import { IconButton } from '../../ui/IconButton';
 import { fetchWorkspaceMembers, updateWorkspaceMember, type WorkspaceMemberDto } from './api/membersClient';
 
 const ROLES = ['OWNER', 'ADMIN', 'MEMBER', 'VIEWER'];
@@ -19,31 +22,20 @@ export function WorkspaceMembers({ workspaceId }: { workspaceId: string }) {
       <h2>{t.membersWorkspaceTitle}</h2>
       {error ? (
         <p className="state-forbidden">{t.membersWorkspaceForbidden}</p>
-      ) : members.length === 0 ? (
-        <p className="state-empty">{t.membersWorkspaceEmpty}</p>
       ) : (
-        <div className="ds-table-wrap">
-          <table className="ds-table">
-            <thead>
-              <tr>
-                <th>{t.membersEmailColumn}</th>
-                <th>{t.membersRoleLabel}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((member) => (
-                <tr key={member.user_id}>
-                  <td>{member.email}</td>
-                  <td>{member.role}</td>
-                  <td>
-                    <Button variant="secondary" onClick={() => setEditing(member)}>{t.membersEditAction}</Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption={t.membersWorkspaceTitle}
+          columns={[
+            { key: 'email', header: t.membersEmailColumn },
+            { key: 'role', header: t.membersRoleLabel },
+          ]}
+          rows={members}
+          rowKey={(member) => member.user_id}
+          empty={{ message: t.membersWorkspaceEmpty }}
+          rowActions={(member) => (
+            <IconButton icon={PencilSimple} label={t.membersEditAction} onClick={() => setEditing(member)} />
+          )}
+        />
       )}
       {editing && (
         <Dialog

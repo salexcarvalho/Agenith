@@ -93,16 +93,19 @@ state (`accepted`/`rejected`/`expired`/already `canceled`).
 Caller must be the invitation's `invitee_user_id` (enforced — not a path param, taken from the
 authenticated session, so no one can accept on another user's behalf).
 
-**Response 200**: `{"project_id": string, "role": string, "workspace_membership_created": boolean}`
-(FR-011) — atomically creates the `WorkspaceMembership` (role VIEWER) if the invitee had none for
-that Workspace, plus the `ProjectMembership` with the approved role, in one transaction.
+**Response 200**: `{"project_id": string, "role": string, "organization_membership_created":
+boolean, "workspace_membership_created": boolean}` (FR-011) — atomically creates the
+`OrganizationMembership` (role MEMBER) and `WorkspaceMembership` (role VIEWER) the invitee lacked,
+plus the `ProjectMembership` with the approved role, in one transaction.
 
 **Response 403**: caller is not the invitation's invitee.
 
 **Response 409**: `{"error": {"code": "invitation_not_approved", ...}}` if not in `approved`
-state, `{"error": {"code": "invitation_expired", ...}}` if past `expires_at` (FR-012, FR-014),
-or `{"error": {"code": "membership_path_invalid", ...}}` if the invitee's Organization membership
-no longer holds at acceptance time (FR-013).
+state, or `{"error": {"code": "invitation_expired", ...}}` if past `expires_at` (FR-012, FR-014).
+
+Acceptance provisions the whole membership path (FR-013): the response reports
+`organization_membership_created` and `workspace_membership_created` so a client can tell a first
+-time join from a pre-existing one. Roles the invitee already holds are never downgraded.
 
 ## `POST /projects/{id}/members/{user_id}/revoke`
 
@@ -120,6 +123,10 @@ string, "state": string, "proposed_at": string, "expires_at": string}]}` — lis
 (any state) for the Project. Requires `ProjectMembership`.
 
 ## `GET /authorization-audit-events`
+
+Optional `organization_id` query parameter narrows the listing to one Organization (404 if the
+caller has no membership in it). Omitted, the listing spans every Organization the caller belongs
+to. Every event carries its full Organization/Workspace/Project path, resolved at write time.
 
 **Response 200**: `{"events": [{"id": string, "event_type": string, "actor_user_id": string,
 "subject_user_id": string | null, "organization_id": string | null, "workspace_id": string | null,

@@ -9,7 +9,7 @@
 
 1. As the Organization OWNER, `POST .../integrations/github/connection` with a token — expect 201,
    masked response only.
-2. `POST /api/projects/{project_id}/integrations/github/repositories` with `{
+2. `POST /projects/{project_id}/integrations/github/repositories` with `{
    "repository_owner": "acme", "repository_name": "widgets" }` — expect 201.
 3. Attempt drafting (Scenario 2) against a Task in a Project with no linked repository — expect 400
    `no_repository_linked`.
@@ -17,17 +17,17 @@
 
 ## Validation Scenario 2 — Draft assistance (User Story 2)
 
-1. `POST /api/tasks/{task_id}/integrations/github/draft` with an instruction — expect 201,
+1. `POST /tasks/{task_id}/integrations/github/draft` with an instruction — expect 201,
    `status: draft`, editable title/body.
 2. Simulate a gateway (011) failure during drafting — expect the member can still submit `{
    "title", "body" }` manually and proceed.
 
 ## Validation Scenario 3 — Approval-gated creation (User Story 3)
 
-1. `POST /api/tasks/{task_id}/integrations/github/issue` — expect 202, `status:
+1. `POST /tasks/{task_id}/integrations/github/issue` — expect 202, `status:
    pending_approval`, `approval_request_id` populated (013's EXTERNAL_WRITE default).
 2. As the eligible approver, approve via 013's existing decision endpoint.
-3. `GET /api/tasks/{task_id}/integrations/github/issue` — expect `status: created`,
+3. `GET /tasks/{task_id}/integrations/github/issue` — expect `status: created`,
    `external_id`/`external_url` populated.
 4. Repeat step 1 against the SAME Task — expect 400 `duplicate_issue_link` (FR-012).
 5. On a new Task, repeat steps 1-2 but mock the GitHub API call to fail — expect 502

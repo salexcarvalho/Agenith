@@ -23,9 +23,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
-  min-height: 64px;
-  padding: var(--space-2) var(--space-3);
+  gap: var(--space-1) var(--space-2);
+  min-height: 48px;
+  padding: var(--space-1) var(--space-2);
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface-primary);
 }
@@ -88,12 +88,13 @@
   align-items: center;
   gap: var(--space-2);
   max-width: 20rem;
-  padding: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   color: var(--color-text-primary);
   background: var(--color-surface-primary);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   font: inherit;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
 }
 
@@ -128,13 +129,14 @@
 .shell-project-switcher-option {
   display: block;
   width: 100%;
-  padding: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-primary);
   text-align: left;
   font: inherit;
+  font-size: var(--font-size-sm);
   cursor: pointer;
 }
 
@@ -154,23 +156,30 @@
   gap: var(--space-3);
 }
 
+/* The sidebar collapse animates the grid track rather than the sidebar's own `width`.
+   Transitioning `width` reflows the whole content area on every frame; a grid track is
+   interpolated by the layout engine once and leaves the sidebar itself untouched. */
 .app-shell-body {
   flex: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--sidebar-width-expanded) minmax(0, 1fr);
+  transition: grid-template-columns var(--transition-base);
+}
+
+.app-shell-body:has(.shell-sidebar[data-collapsed='true']) {
+  grid-template-columns: var(--sidebar-width-collapsed) minmax(0, 1fr);
 }
 
 .shell-sidebar {
-  width: var(--sidebar-width-expanded);
-  flex-shrink: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: var(--color-surface-secondary);
   border-right: 1px solid var(--color-border);
-  transition: width var(--transition-base);
 }
 
-.shell-sidebar[data-collapsed='true'] {
-  width: var(--sidebar-width-collapsed);
+@media (prefers-reduced-motion: reduce) {
+  .app-shell-body { transition-duration: 1ms; }
 }
 
 .shell-sidebar ul {
@@ -185,7 +194,7 @@
 }
 
 .shell-nav-section-label {
-  padding: var(--space-3) var(--space-2) var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-1);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   text-transform: uppercase;
@@ -195,7 +204,7 @@
 
 .shell-nav-divider {
   height: 1px;
-  margin: var(--space-2) var(--space-1);
+  margin: var(--space-1) var(--space-1);
   background: var(--color-border);
 }
 
@@ -203,7 +212,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   border-left: 2px solid transparent;
   color: var(--color-text-primary);
@@ -291,14 +300,14 @@
 .app-shell-content {
   flex: 1;
   min-width: 0;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-3) var(--space-4);
   max-width: var(--content-max-width);
 }
 
 /* Opt-in cap for single-column/form screens (Settings, dialogs) — dense screens (boards,
    tables, the brainstorm canvas) use the full --content-max-width instead. */
 .content-narrow {
-  max-width: 44rem;
+  max-width: 40rem;
 }
 
 /* Shared state language. RBAC errors use the semantic error edge; unavailable capability
@@ -308,8 +317,8 @@
 [role='status'],
 [role='alert'] {
   max-width: 42rem;
-  margin: var(--space-2) 0;
-  padding: var(--space-2) var(--space-3);
+  margin: var(--space-1) 0;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
   background: var(--color-surface-secondary);
   color: var(--color-text-secondary);
@@ -340,17 +349,19 @@
 }
 
 [role='status'] {
-  border-left: 3px solid var(--color-success);
+  border: 1px solid color-mix(in srgb, var(--color-success) 40%, var(--color-border));
+  background: color-mix(in srgb, var(--color-success) 8%, transparent);
 }
 
 [role='alert'] {
-  border-left: 3px solid var(--color-error);
+  border: 1px solid color-mix(in srgb, var(--color-error) 40%, var(--color-border));
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
   color: var(--color-error);
 }
 
 /* Card, table, and dialog primitives. They intentionally contain no product-specific layout. */
 .ds-card {
-  padding: var(--space-3);
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-primary);
@@ -372,10 +383,10 @@
 
 .ds-table th,
 .ds-table td {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-2);
   border-bottom: 1px solid var(--color-border);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .ds-table th {
@@ -399,12 +410,11 @@
 }
 
 .ds-dialog {
-  width: min(32rem, 100%);
+  width: min(30rem, 100%);
   max-height: calc(100vh - var(--space-6));
   overflow-y: auto;
-  padding: var(--space-4);
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
-  border-top: 3px solid var(--color-accent);
   border-radius: var(--radius-lg);
   background: var(--color-surface-primary);
   box-shadow: var(--shadow-lg);
@@ -415,7 +425,7 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 /* Page header — replaces the bare `<h1>` every top-level screen used to open with. Gives
@@ -426,42 +436,43 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   flex-wrap: wrap;
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-border);
 }
 
 .page-header-heading {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .page-header-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.75rem;
+  height: 1.75rem;
   flex-shrink: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-accent-secondary);
   color: var(--color-accent);
 }
 
 .page-header h1 {
   font-family: var(--font-family-display);
-  font-size: var(--font-size-heading-xl);
+  font-size: var(--font-size-heading-lg);
   font-weight: var(--font-weight-medium);
   margin: 0;
 }
 
 .page-header-description {
-  margin: var(--space-1) 0 0;
+  margin: 0 0 0;
   color: var(--color-text-secondary);
   max-width: 60ch;
+  font-size: var(--font-size-sm);
 }
 
 .page-header-actions {
@@ -476,7 +487,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 .ds-card-header h2 {
@@ -504,7 +515,7 @@
 .ds-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px var(--space-2);
+  padding: 1px var(--space-2);
   border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
@@ -547,8 +558,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-6) var(--space-4);
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-3);
   text-align: center;
   color: var(--color-text-secondary);
 }
@@ -563,6 +574,42 @@
 
 .ds-empty-state-action {
   margin-top: var(--space-1);
+}
+
+/* Icon-only row action (ui/IconButton.tsx). Compact square hit-target with a tooltip —
+   used in dense tables/lists in place of labeled text buttons. */
+.ds-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.ds-icon-button:hover {
+  background: var(--color-surface-tertiary);
+  color: var(--color-text-primary);
+}
+
+.ds-icon-button:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.ds-icon-button-danger {
+  color: var(--color-error);
+}
+
+.ds-icon-button-danger:hover {
+  background: var(--color-surface-secondary);
+  color: var(--color-error);
 }
 
 /* Forms outside the pre-auth shell use the same vertical rhythm and native controls. */
@@ -588,12 +635,13 @@
 .app-shell-content textarea {
   width: 100%;
   min-width: 0;
-  padding: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface-primary);
   color: var(--color-text-primary);
   font: inherit;
+  font-size: var(--font-size-body);
 }
 
 /* Shared row-list pattern: one bordered card of stacked rows, used by every "list of
@@ -620,7 +668,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   background: var(--color-surface-primary);
 }
 
@@ -688,7 +736,7 @@
   background: var(--color-surface-secondary);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: var(--space-3);
+  padding: var(--space-2);
 }
 
 .board-column h2 {
@@ -711,10 +759,10 @@
 .github-issue-draft-review { display: grid; gap: var(--space-2); }
 .github-issue-draft-review label { display: grid; gap: var(--space-1); }
 
-.workspace-module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: var(--space-3); align-items: start; }
-.workspace-module-grid > section { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.workspace-module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--space-2); align-items: start; }
+.workspace-module-grid > section { padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .workspace-module-grid ul { list-style: none; margin: 0; padding: 0; }
-.workspace-module-grid li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+.workspace-module-grid li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-1) 0; border-bottom: 1px solid var(--color-border); }
 .detail-list { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2); }
 .detail-list dt { color: var(--color-text-muted); }
 .detail-list dd { margin: 0; overflow-wrap: anywhere; }
@@ -793,6 +841,89 @@
 .shell-user-avatar-fallback { width: 28px; height: 28px; }
 .account-settings-avatar-fallback { width: 64px; height: 64px; }
 
+.shell-user-menu {
+  position: relative;
+}
+
+.shell-user-menu .shell-user-identity {
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.shell-user-menu .shell-user-identity:hover {
+  background: var(--color-surface-secondary);
+}
+
+.shell-user-menu-popover {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  min-width: 13rem;
+  max-width: 18rem;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.shell-user-menu-header {
+  display: grid;
+  gap: 1px;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shell-user-menu-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.shell-user-menu-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.shell-user-menu-popover a,
+.shell-user-menu-popover button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.shell-user-menu-popover a:hover,
+.shell-user-menu-popover button:hover {
+  background: var(--color-surface-secondary);
+}
+
+.shell-user-menu-popover .shell-user-menu-logout {
+  color: var(--color-error);
+}
+
 .settings-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -810,13 +941,13 @@
 .account-settings,
 .project-workspace-settings {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   max-width: 44rem;
 }
 
 .account-settings > section,
 .project-workspace-settings > section {
-  padding: var(--space-3);
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-primary);
@@ -854,7 +985,7 @@
 .overview-stat { display: flex; flex-direction: column; gap: var(--space-1); }
 .overview-stat strong { font: var(--font-weight-medium) var(--font-size-heading-xl)/1 var(--font-family-display); }
 .overview-stat span { color: var(--color-text-secondary); }
-.overview-action { font-weight: var(--font-weight-medium); border-left: 3px solid var(--color-accent); }
+.overview-action { font-weight: var(--font-weight-medium); color: var(--color-accent); }
 
 .task-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
 .task-detail-grid ul { margin: 0 0 var(--space-3); padding-left: var(--space-3); }
@@ -862,12 +993,12 @@
 
 .agents-page {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   max-width: 48rem;
 }
 
 .agents-page > section {
-  padding: var(--space-3);
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-primary);
@@ -894,12 +1025,12 @@
    Integrations, Settings, ...) instead of being redeclared per screen's own class. */
 .app-shell-content > section > h1 {
   font-family: var(--font-family-display);
-  font-size: var(--font-size-heading-xl);
+  font-size: var(--font-size-heading-lg);
   font-weight: var(--font-weight-medium);
-  padding-bottom: var(--space-2);
+  padding-bottom: var(--space-1);
   border-bottom: 3px solid var(--color-accent);
   display: inline-block;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 /* Theme switcher: 3-way segmented control built from an accessible
@@ -962,6 +1093,10 @@
     flex-direction: column;
   }
 
+  .app-shell-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .shell-sidebar {
     width: auto;
     border-right: none;
@@ -1020,4 +1155,214 @@
 
 @media (prefers-reduced-motion: reduce) {
   .state-loading::before { animation: none; }
+}
+
+/* Button — the one button vocabulary (feature 023 phase 6).
+   Classes, not inline styles: hover/active/disabled are pseudo-classes and cannot be
+   expressed inline, and an inline background outranks anything a stylesheet adds later. */
+.ds-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    border-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.ds-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ds-button[aria-busy='true'] {
+  cursor: progress;
+}
+
+.ds-button-primary {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverted);
+}
+
+.ds-button-primary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-accent) 85%, black);
+}
+
+.ds-button-primary:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-accent) 72%, black);
+}
+
+.ds-button-secondary {
+  background-color: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+.ds-button-secondary:hover:not(:disabled) {
+  background-color: var(--color-surface-tertiary);
+}
+
+.ds-button-secondary:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-surface-tertiary) 85%, black);
+}
+
+.ds-button-tertiary {
+  background-color: transparent;
+  color: var(--color-accent);
+  border-color: var(--color-border);
+}
+
+.ds-button-tertiary:hover:not(:disabled) {
+  background-color: var(--color-accent-secondary);
+}
+
+.ds-button-tertiary:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-accent-secondary) 85%, black);
+}
+
+.ds-button-danger {
+  background-color: transparent;
+  color: var(--color-error);
+  border-color: var(--color-border);
+}
+
+.ds-button-danger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-error) 12%, transparent);
+  border-color: var(--color-error);
+}
+
+.ds-button-danger:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-error) 20%, transparent);
+}
+
+.ds-button-spinner {
+  width: 0.75em;
+  height: 0.75em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ds-button-spin 600ms linear infinite;
+}
+
+@keyframes ds-button-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-button-spinner { animation-duration: 2s; }
+  .ds-button { transition-duration: 1ms; }
+}
+
+/* Listing surface (feature 023 phase 6) */
+.ds-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ds-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ds-table-row-actions {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: flex-end;
+}
+
+/* Skeleton rows keep the table at its real height while loading, so the page does not jump
+   when data lands. A spinner in the middle of the content cannot do that. */
+.ds-skeleton-bar {
+  display: block;
+  height: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-secondary) 25%,
+    var(--color-surface-tertiary) 50%,
+    var(--color-surface-secondary) 75%
+  );
+  background-size: 200% 100%;
+  animation: ds-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes ds-skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-skeleton-bar {
+    animation: none;
+    background: var(--color-surface-secondary);
+  }
+}
+
+/* Tabs (WAI-ARIA tab pattern) */
+.ds-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-3);
+}
+
+.ds-tab {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: var(--space-2);
+  cursor: pointer;
+  transition: color var(--transition-base), border-color var(--transition-base);
+}
+
+.ds-tab:hover {
+  color: var(--color-text-primary);
+}
+
+.ds-tab[aria-selected='true'] {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.ds-tabpanel:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The organization filter sits with the page actions, so the listing is not preceded by a
+   loose control the way a bare `<label>` above the table used to be. */
+.workspaces-org-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.files-upload-control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
 }

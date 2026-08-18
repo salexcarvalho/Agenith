@@ -162,7 +162,20 @@ non-retroactivity behaviors.
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [X] T043 [P] Add pt-BR/en-US translation keys for policy/inbox UI strings in `apps/web/src/features/approvals/i18n/messages.ts` (Constitution XIII).
-- [ ] T044 Full quickstart.md validation run (all 4 scenarios) against a local environment.
+- [X] T044 Full quickstart.md validation run (all 4 scenarios) against a local environment.
+      Re-run as `scripts/validate/check_013_approvals.py`; 25/25 checks pass. Found and fixed one
+      real defect plus one doc bug: (1) `POST /internal/approvals/check` crashed with a raw 500
+      on an unrecognized `risk_class` (`RiskClass(body.risk_class)` raised an unhandled
+      `ValueError`, unlike `set_policy_route` which already guarded this) — this endpoint is also
+      called internally by other modules on every risk-gated action, so a malformed value could
+      crash a real caller instead of failing cleanly; fixed with a 400 `invalid_risk_class`, regression
+      test in `test_check_policy.py`. (2) quickstart.md's Scenario 2 step 4 said "Configure
+      READ_ONLY for a risk class" — `READ_ONLY` is actually an `AutonomyLevel` (a hard ceiling),
+      not a `RiskClass`; the wording conflated the two and, taken literally, is what triggered
+      defect (1). Fixed the wording. Also stripped a stale `/api/` prefix from one example. The
+      Prerequisites section already names `ProjectMembership.approver = true` as a precondition;
+      the harness now actually grants it via 004's `PATCH /projects/{id}/members/{user_id}`
+      rather than assuming it.
 - [X] T045 [P] API documentation review: confirm `contracts/approval-engine-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

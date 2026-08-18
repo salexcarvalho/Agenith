@@ -1,14 +1,17 @@
 import {
   Brain,
   Bell,
+  Buildings,
+  Stack,
   ChatCircleDots,
   FileText,
+  FolderSimple,
   Folders,
   GitBranch,
   Kanban,
   Lightbulb,
   Robot,
-  Sparkle,
+  ChartLineUp,
   SquaresFour,
   UsersThree,
   Gear,
@@ -24,7 +27,7 @@ export interface NavItem {
   labelKey: keyof Messages;
   available: boolean;
   icon: Icon;
-  /** Omitted for items pinned outside any section (Overview, Notifications, Settings). */
+  /** Omitted for items pinned outside any section (Overview, Projects, Notifications, Settings). */
   section?: NavSection;
 }
 
@@ -37,14 +40,15 @@ export const NAV_SECTION_LABEL_KEYS: Record<NavSection, keyof Messages> = {
 // PRD §5 Project navigation list. `available` reflects what actually has a screen behind
 // it, backed by a real RBAC-checked endpoint — never aspiration (feature 023's audit.md is
 // the record of how each item below was actually verified, not assumed). `section` groups
-// items in the sidebar (redesign phase 5) — Overview/Notifications/Settings stay pinned
-// outside any section.
+// items in the sidebar (redesign phase 5) — Overview/Projects/Notifications/Settings stay
+// pinned outside any section.
 //
 // `AI` was retired as a separate item (feature 023): the existing `Runs` screen (spec 012's
 // agent catalog/start-run/timeline) already covers project-facing AI usage; a second, empty
 // "AI" entry would only have duplicated it.
 export const NAV_ITEMS: NavItem[] = [
   { path: '/overview', labelKey: 'navOverview', available: true, icon: SquaresFour },
+  { path: '/projects', labelKey: 'navProjects', available: true, icon: FolderSimple },
   { path: '/brainstorm', labelKey: 'navBrainstorm', available: true, icon: Brain, section: 'plan-build' },
   { path: '/ideas', labelKey: 'navIdeas', available: true, icon: Lightbulb, section: 'plan-build' },
   { path: '/boards', labelKey: 'navBoards', available: true, icon: Kanban, section: 'plan-build' },
@@ -52,7 +56,9 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/approvals', labelKey: 'navApprovals', available: true, icon: ChatCircleDots, section: 'plan-build' },
   { path: '/speckit', labelKey: 'navSpecKit', available: true, icon: FileText, section: 'plan-build' },
   { path: '/runs', labelKey: 'navRuns', available: true, icon: Robot, section: 'automate' },
-  { path: '/ai-admin', labelKey: 'navAIAdmin', available: true, icon: Sparkle, section: 'automate' },
+  { path: '/ai-usage', labelKey: 'navAIUsage', available: true, icon: ChartLineUp, section: 'automate' },
+  { path: '/organizations', labelKey: 'navOrganizations', available: true, icon: Buildings, section: 'team-connections' },
+  { path: '/workspaces', labelKey: 'navWorkspaces', available: true, icon: Stack, section: 'team-connections' },
   { path: '/members', labelKey: 'navMembers', available: true, icon: UsersThree, section: 'team-connections' },
   { path: '/integrations', labelKey: 'navIntegrations', available: true, icon: GitBranch, section: 'team-connections' },
   { path: '/files', labelKey: 'navFiles', available: true, icon: Folders, section: 'team-connections' },

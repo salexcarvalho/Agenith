@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { AgentsPage } from '../features/agents/AgentsPage';
-import { AIAdminPage } from '../features/ai-admin/AIAdminPage';
+import { AIUsagePage } from '../features/ai/usage/AIUsagePage';
 import { BoardsList } from '../features/boards/BoardsList';
 import { ApprovalsPage } from '../features/approvals/ApprovalsPage';
 import { Canvas } from '../features/brainstorm/Canvas';
@@ -10,6 +10,9 @@ import { IntegrationsPage } from '../features/integrations/IntegrationsPage';
 import { MembersList } from '../features/members/MembersList';
 import { ProjectOverview } from '../features/overview/ProjectOverview';
 import { NotificationsPage } from '../features/notifications/NotificationsPage';
+import { ProjectsPage } from '../features/projects/ProjectsPage';
+import { OrganizationsPage } from '../features/tenancy/OrganizationsPage';
+import { WorkspacesPage } from '../features/tenancy/WorkspacesPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { SpecKitPage } from '../features/speckit/SpecKitPage';
 import { TasksList } from '../features/tasks/TasksList';
@@ -27,6 +30,9 @@ interface RenderContext {
 
 const RENDERERS: Record<string, (ctx: RenderContext) => ReactElement | null> = {
   '/overview': () => <ProjectOverview />,
+  '/projects': () => <ProjectsPage />,
+  '/organizations': () => <OrganizationsPage />,
+  '/workspaces': () => <WorkspacesPage />,
   '/brainstorm': () => <Canvas />,
   '/ideas': () => <IdeasList />,
   '/runs': ({ projectId }) => (projectId ? <AgentsPage projectId={projectId} /> : null),
@@ -36,7 +42,7 @@ const RENDERERS: Record<string, (ctx: RenderContext) => ReactElement | null> = {
   '/approvals': () => <ApprovalsPage />,
   '/speckit': () => <SpecKitPage />,
   '/notifications': () => <NotificationsPage />,
-  '/ai-admin': () => <AIAdminPage />,
+  '/ai-usage': () => <AIUsagePage />,
   '/files': () => <FilesList />,
   '/integrations': () => <IntegrationsPage />,
   '/settings': () => <SettingsPage />,

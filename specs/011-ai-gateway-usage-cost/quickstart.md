@@ -7,7 +7,7 @@
 
 ## Validation Scenario 1 — Invocation and normalization (User Story 1)
 
-1. `POST /api/projects/{project_id}/ai/invoke` with an eligible `model_id` and a minimal prompt —
+1. `POST /projects/{project_id}/ai/invoke` with an eligible `model_id` and a minimal prompt —
    expect 200, normalized `content`/`finish_reason`.
 2. Repeat with a `model_id` NOT in the Workspace's effective catalog — expect 403
    `model_not_eligible`, and confirm (via Scenario 2) no usage record was created for this attempt.
@@ -16,7 +16,7 @@
 
 ## Validation Scenario 2 — Usage capture (User Story 2)
 
-1. After Scenario 1 step 1, `GET /api/projects/{project_id}/ai/usage` — expect exactly one record
+1. After Scenario 1 step 1, `GET /projects/{project_id}/ai/usage` — expect exactly one record
    matching the invocation's provider/model/tokens/latency.
 2. After Scenario 1 step 2 (rejected invocation), repeat the usage query — expect no new record
    (FR-007).
@@ -26,7 +26,7 @@
 
 ## Validation Scenario 3 — Cost estimation (User Story 3)
 
-1. `POST /api/organizations/{org_id}/ai/pricing` with rates for the model used in Scenario 1.
+1. `POST /organizations/{org_id}/ai/pricing` with rates for the model used in Scenario 1.
 2. Re-invoke the gateway (Scenario 1 step 1) — expect the new usage record's `estimated_cost`
    populated, `estimated_cost_available: true`.
 3. Invoke with a model that has no pricing metadata — expect `estimated_cost_available: false`,
@@ -36,7 +36,7 @@
 
 ## Validation Scenario 4 — Dashboard (User Story 4)
 
-1. `GET /api/organizations/{org_id}/ai/usage-dashboard?scope=project&scope_id={project_id}` —
+1. `GET /organizations/{org_id}/ai/usage-dashboard?scope=project&scope_id={project_id}` —
    expect aggregates matching Scenario 2's records, `cost_is_estimate: true` present.
 2. As a user without access to the Organization, attempt the same — expect 404.
 

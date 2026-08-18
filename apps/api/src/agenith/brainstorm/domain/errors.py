@@ -27,3 +27,11 @@ class CrossProjectEdge(BrainstormDomainError):
 
 class SelfEdge(BrainstormDomainError):
     """An edge's from_card_id and to_card_id are the same card."""
+
+
+class LaneHasCards(BrainstormDomainError):
+    """Deletion of a Lane is blocked because it still contains one or more cards."""
+
+    def __init__(self, card_count: int):
+        super().__init__(f"Lane still contains {card_count} card(s)")
+        self.card_count = card_count

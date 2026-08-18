@@ -169,6 +169,18 @@ Extends the `001` monorepo (see plan.md Project Structure): `apps/api/src/agenit
 - [x] T058 [P] Implement Web pages `apps/web/src/auth/pages/{RegisterPage,VerifyEmailPage,LoginPage,ForgotPasswordPage,ResetPasswordPage,SessionsPage}.tsx`, reusing `001`'s `useTheme`/`useLocale` hooks (Constitution XIII/XIV).
 - [x] T059 Wire auth routes into `apps/web/src/main.tsx`.
 - [x] T060 Run `quickstart.md`'s 7 scenarios manually against a live `001`-provisioned stack (`make dev-up`) and record results.
+      Re-run as `scripts/validate/check_002_identity.py`; 26 checks pass against a live stack.
+      The run found that the login limiter counted every attempt and never reset on success,
+      so five successful sign-ins in 15 minutes locked an account out — plan.md always said
+      "5 failed attempts". Fixed with regression tests. Section 7 also asserted localized
+      prose from the API, which contradicts Constitution XIII; the quickstart now checks the
+      error-code contract instead, with the copy verified on the Web side.
+      **Addendum (found during 005's live browser validation)**: the Web registration screen
+      was completely unreachable — `AuthShell`'s view state never included `'register'`, so no
+      user could create an account through the UI (API-level tests always call `register()`
+      directly and never exercised the screen). Fixed by wiring the missing view + login↔register
+      links in `apps/web/src/auth/AuthShell.tsx`; see `specs/005-i18n-theme-design-system/tasks.md`
+      T048 for the full writeup and regression test.
 - [x] T061 Update `docs/architecture/ARCHITECTURE.md` if implementation reveals any real deviation from the planned `identity`/`notifications` module shape (Constitution XX); otherwise no doc change needed.
 
 **Checkpoint**: Feature complete, all quickstart scenarios pass, i18n and audit coverage verified.

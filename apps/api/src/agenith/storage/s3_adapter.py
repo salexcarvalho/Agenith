@@ -25,6 +25,28 @@ class S3StorageAdapter:
         except (BotoCoreError, ClientError):
             return False
 
+    def ensure_bucket(self) -> None:
+        """Idempotent create-if-missing for `RUSTFS_BUCKET` (008-files-storage: bucket
+        lifecycle, deferred by 001's foundation — see `ping()`'s comment above). Called once at
+        API startup so a freshly provisioned RustFS instance doesn't 404 every upload/download
+        with `NoSuchBucket` until someone creates the bucket by hand. Safe to call on every boot:
+        a concurrent create from another replica surfaces as `BucketAlreadyOwnedByYou` (RustFS)
+        or `BucketAlreadyExists`, both treated as success; any other error propagates so a real
+        misconfiguration (bad credentials, unreachable endpoint) fails startup loudly instead of
+        being silently swallowed.
+        """
+        try:
+            self._client.head_bucket(Bucket=self._bucket)
+            return
+        except ClientError:
+            pass
+        try:
+            self._client.create_bucket(Bucket=self._bucket)
+        except ClientError as exc:
+            code = exc.response.get("Error", {}).get("Code", "")
+            if code not in ("BucketAlreadyOwnedByYou", "BucketAlreadyExists"):
+                raise
+
     def presigned_upload_url(self, key: str, content_type: str, max_size_bytes: int) -> str:
         # max_size_bytes is validated by the application layer before this is called
         # (FR-003) — it is accepted here for interface symmetry/future enforcement via

@@ -17,10 +17,11 @@ class ListOrganizations:
     def __init__(self, org_repo: OrganizationRepository):
         self.org_repo = org_repo
 
-    def execute(self, user_id: uuid.UUID) -> list[Organization]:
+    def execute(self, user_id: uuid.UUID) -> list[tuple[Organization, str]]:
         """List Organizations where the user has a membership.
 
         Returns:
-            List of Organization entities.
+            (Organization, membership role) pairs — the contract's listing shape includes the
+            caller's role so clients can gate owner-only UI without a follow-up request.
         """
-        return self.org_repo.list_for_user(user_id)
+        return self.org_repo.list_for_user_with_role(user_id)

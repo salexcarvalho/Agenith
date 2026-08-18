@@ -9,13 +9,13 @@ from agenith.memberships.application.record_audit_event import record_audit_even
 from agenith.memberships.domain.entities import (
     AuthorizationAuditEventType,
     InvitationState,
+    OrganizationRole,
     ProjectRole,
     WorkspaceRole,
 )
 from agenith.memberships.domain.errors import (
     InvitationExpired,
     InvitationNotApproved,
-    MembershipPathInvalid,
     NotFound,
 )
 from agenith.memberships.domain.invitation_state_machine import validate_transition
@@ -29,6 +29,7 @@ class AcceptInvitationResult:
     project_id: uuid.UUID
     role: ProjectRole
     workspace_membership_created: bool
+    organization_membership_created: bool
 
 
 def accept_invitation(
@@ -38,10 +39,19 @@ def accept_invitation(
 ) -> AcceptInvitationResult:
     """Accept an approved Project invitation.
 
-    Atomically creates the minimum WorkspaceMembership (role VIEWER) if the
-    invitee had none for that Workspace, plus the ProjectMembership with the
-    approved role, in one transaction (FR-011). Re-verifies the invitee's
-    Organization membership still holds at acceptance time (FR-013).
+    Acceptance is the invitee's consent, and it provisions the whole membership path in one
+    transaction (FR-011): the minimum OrganizationMembership (role MEMBER) and
+    WorkspaceMembership (role VIEWER) where the invitee had none, plus the ProjectMembership
+    with the approved role.
+
+    Provisioning the Organization row here is what makes the flow reachable at all. Proposing
+    an invitation never required the invitee to already belong to the Organization — the whole
+    point is inviting someone from outside — yet acceptance used to demand a pre-existing
+    OrganizationMembership, and nothing in the system creates one except founding an
+    Organization. The result was that every invitation could be proposed and approved and then
+    always failed at `accept` with `membership_path_invalid`, so no Organization could ever
+    gain a second member. Consent is preserved: nobody is enrolled in any scope without
+    accepting, and the owner keeps `cancel` before acceptance and `revoke` after it.
 
     Args:
         db: Database session
@@ -49,10 +59,9 @@ def accept_invitation(
         invitation_id: Invitation to accept
 
     Raises:
-        NotFound: If the invitation does not exist.
+        NotFound: If the invitation, its Project, or its Workspace does not exist.
         InvitationNotApproved: If caller is not the invitee, or invitation is not `approved`.
         InvitationExpired: If the invitation is past `expires_at`.
-        MembershipPathInvalid: If the invitee's Organization membership no longer holds.
     """
     membership_repo = MembershipRepository(db)
 
@@ -75,12 +84,18 @@ def accept_invitation(
     if workspace is None:
         raise NotFound("Workspace not found")
 
-    # FR-013: re-verify Organization membership still holds at acceptance time,
-    # since it may have been revoked between invitation approval and acceptance.
-    if not membership_repo.has_organization_membership(actor_user_id, workspace.organization_id):
-        raise MembershipPathInvalid("Invitee's Organization membership no longer holds")
-
     validate_transition(invitation.state, InvitationState.ACCEPTED)
+
+    organization_membership_created = False
+    if not membership_repo.has_organization_membership(actor_user_id, workspace.organization_id):
+        membership_repo.create_organization_membership(
+            id=uuid.uuid4(),
+            organization_id=workspace.organization_id,
+            user_id=actor_user_id,
+            role=OrganizationRole.MEMBER,
+            created_at=None,
+        )
+        organization_membership_created = True
 
     workspace_membership_created = False
     if not membership_repo.has_workspace_membership(actor_user_id, workspace.id):
@@ -116,11 +131,16 @@ def accept_invitation(
         organization_id=workspace.organization_id,
         workspace_id=workspace.id,
         project_id=project.id,
-        event_metadata={"invitation_id": str(invitation_id)},
+        event_metadata={
+            "invitation_id": str(invitation_id),
+            "organization_membership_created": organization_membership_created,
+            "workspace_membership_created": workspace_membership_created,
+        },
     )
 
     return AcceptInvitationResult(
         project_id=project.id,
         role=invitation.suggested_role,
         workspace_membership_created=workspace_membership_created,
+        organization_membership_created=organization_membership_created,
     )

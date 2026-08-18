@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import type { ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { useDismissable } from './useDismissable';
 
 interface DialogProps {
@@ -8,6 +8,12 @@ interface DialogProps {
   title: string;
   children: ReactNode;
   actions?: ReactNode;
+  /** Makes the dialog body a form, so a `type="submit"` button in `actions` submits it.
+   *
+   *  Without this, a screen puts its `<form>` in `children` and its Save button in `actions`;
+   *  the button then sits outside the form it means to submit and silently does nothing. That
+   *  is exactly what happened to the Projects and Workspaces edit dialogs. */
+  onSubmit?: (event: FormEvent) => void;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -16,7 +22,7 @@ const FOCUSABLE_SELECTOR =
 /** Centralizes focus trap, initial focus, Escape-to-close, backdrop-click-to-close and focus
     restoration for `.ds-dialog` (see design-system.md) — the responsibility every feature dialog
     used to reimplement (or, for OwnershipTransferDialog, skip) on its own. */
-export function Dialog({ open, onClose, title, children, actions }: DialogProps) {
+export function Dialog({ open, onClose, title, children, actions, onSubmit }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -54,12 +60,24 @@ export function Dialog({ open, onClose, title, children, actions }: DialogProps)
 
   if (!open) return null;
 
+  const body = (
+    <>
+      {children}
+      {actions && <div className="ds-dialog-actions">{actions}</div>}
+    </>
+  );
+
   return (
     <div className="ds-dialog-backdrop">
       <div ref={panelRef} className="ds-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <h2 id={titleId}>{title}</h2>
-        {children}
-        {actions && <div className="ds-dialog-actions">{actions}</div>}
+        {onSubmit ? (
+          <form className="app-shell-content-form" onSubmit={onSubmit}>
+            {body}
+          </form>
+        ) : (
+          body
+        )}
       </div>
     </div>
   );

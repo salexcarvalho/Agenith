@@ -310,3 +310,37 @@ def get_home(
             for p in result.projects
         ],
     }
+
+
+# Declared after `/switcher` and `/home` on purpose: a `/{project_id}` route registered
+# earlier would swallow those literal paths and reject them as malformed UUIDs.
+@router.get("/{project_id}", status_code=status.HTTP_200_OK)
+def get_project(
+    project_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> ProjectResponse:
+    """Read a single project the caller is a member of.
+
+    Membership is what grants content access, not workspace visibility: a WORKSPACE-visible
+    project is listing-only for non-members (FR-012), so it answers 404 here exactly like a
+    project that does not exist. Non-enumeration (FR-016) means the same 404 covers "no such
+    project", "not your tenant" and "listed but not yours" — the response never distinguishes.
+    """
+    project_repo = ProjectRepository(db)
+    membership_repo = MembershipRepository(db)
+
+    project = project_repo.get_by_id(project_id)
+    if project is None or membership_repo.get_project_membership(session.user_id, project_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail={"error": {"code": "project_not_found"}}
+        )
+
+    return ProjectResponse(
+        id=project.id,
+        workspace_id=project.workspace_id,
+        name=project.name,
+        visibility=project.visibility.value,
+        is_member=True,
+        archived_at=project.archived_at,
+    )

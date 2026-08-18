@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  assignCardLane as assignCardLaneRequest,
   createCardNewIdea,
   createEdge as createEdgeRequest,
+  createLane as createLaneRequest,
+  deleteLane as deleteLaneRequest,
   fetchCanvas,
   moveCard as moveCardRequest,
   removeCard as removeCardRequest,
   removeEdge as removeEdgeRequest,
+  renameLane as renameLaneRequest,
   type CardDto,
   type EdgeDto,
+  type LaneDto,
 } from './api/brainstormClient';
 
 export function useCanvasLayout(projectId: string | null) {
   const [cards, setCards] = useState<CardDto[]>([]);
   const [edges, setEdges] = useState<EdgeDto[]>([]);
+  const [lanes, setLanes] = useState<LaneDto[]>([]);
   const [ideaStateFilter, setIdeaStateFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -23,6 +29,7 @@ export function useCanvasLayout(projectId: string | null) {
       const canvas = await fetchCanvas(projectId, ideaStateFilter ?? undefined);
       setCards(canvas.cards);
       setEdges(canvas.edges);
+      setLanes(canvas.lanes ?? []);
     } finally {
       setLoading(false);
     }
@@ -62,9 +69,34 @@ export function useCanvasLayout(projectId: string | null) {
     await reload();
   }
 
+  async function createLane(name: string) {
+    if (!projectId) return;
+    await createLaneRequest(projectId, name);
+    await reload();
+  }
+
+  async function renameLane(laneId: string, name: string, position: string) {
+    if (!projectId) return;
+    await renameLaneRequest(projectId, laneId, name, position);
+    await reload();
+  }
+
+  async function deleteLane(laneId: string) {
+    if (!projectId) return;
+    await deleteLaneRequest(projectId, laneId);
+    await reload();
+  }
+
+  async function assignCardLane(cardId: string, laneId: string | null) {
+    if (!projectId) return;
+    setCards((prev) => prev.map((c) => (c.id === cardId ? { ...c, lane_id: laneId } : c)));
+    await assignCardLaneRequest(projectId, cardId, laneId);
+  }
+
   return {
     cards,
     edges,
+    lanes,
     loading,
     ideaStateFilter,
     setIdeaStateFilter,
@@ -73,6 +105,10 @@ export function useCanvasLayout(projectId: string | null) {
     removeCard,
     linkCards,
     removeEdge,
+    createLane,
+    renameLane,
+    deleteLane,
+    assignCardLane,
     reload,
   };
 }

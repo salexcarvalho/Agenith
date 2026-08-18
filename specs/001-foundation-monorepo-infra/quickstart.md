@@ -66,11 +66,14 @@ only the overlay file and env vars differ.
 ## 5. Missing secret fails fast (validates FR-010, Edge Cases)
 
 ```bash
-env -u POSTGRES_PASSWORD docker compose -f docker-compose.yml up postgres
+# `env -u POSTGRES_PASSWORD` alone proves nothing: Compose still auto-loads `.env` from the
+# working directory. Point it at an empty env file to actually exercise the missing-secret path.
+docker compose --env-file /dev/null -f docker-compose.yml config
 ```
 
-**Expected**: Compose refuses to start with an explicit error naming `POSTGRES_PASSWORD`, not a
-silently empty password.
+**Expected**: Compose refuses with an explicit `required variable ... is missing a value` error
+naming the first unset guarded secret, not a silently empty password. Every secret in
+`docker-compose.yml` carries the same `${VAR:?set VAR}` guard.
 
 ## 6. CI (validates US3, FR-013/014)
 

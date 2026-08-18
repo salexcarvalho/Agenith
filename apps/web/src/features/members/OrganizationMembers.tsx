@@ -1,7 +1,15 @@
+import {
+  PencilSimple,
+  UserMinus,
+  UserPlus,
+  UsersThree,
+} from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
+import { DataTable } from '../../ui/DataTable';
+import { IconButton } from '../../ui/IconButton';
 import {
   administrativeDeactivate,
   administrativeReactivate,
@@ -67,45 +75,47 @@ export function OrganizationMembers({ organizationId }: { organizationId: string
     <section className="organization-members">
       <h2>{t.membersOrganizationTitle}</h2>
       {error && <p className="state-error" role="alert">{error}</p>}
-      {members.length === 0 ? (
-        <p className="state-empty">{t.membersListEmpty}</p>
-      ) : (
-        <div className="ds-table-wrap">
-          <table className="ds-table">
-            <thead>
-              <tr>
-                <th>{t.membersEmailColumn}</th>
-                <th>{t.membersRoleLabel}</th>
-                <th>{t.membersLifecycleStateLabel}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((member) => (
-                <tr key={member.user_id}>
-                  <td>{member.email}</td>
-                  <td>{member.role}</td>
-                  <td>{t[LIFECYCLE_LABEL_KEY[member.lifecycle_state]]}</td>
-                  <td>
-                    <div className="members-list-actions">
-                      <Button variant="secondary" onClick={() => setEditing(member)}>{t.membersEditAction}</Button>
-                      {member.role === 'OWNER' && (
-                        <Button variant="secondary" onClick={() => setTransferring(true)}>{t.membersTransferOwnershipAction}</Button>
-                      )}
-                      {member.lifecycle_state === 'active' && (
-                        <Button variant="secondary" onClick={() => setDeactivating(member)}>{t.membersDeactivateAction}</Button>
-                      )}
-                      {member.lifecycle_state === 'inactive' && (
-                        <Button variant="secondary" onClick={() => handleReactivate(member)}>{t.membersReactivateAction}</Button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <DataTable
+        caption={t.membersOrganizationTitle}
+        columns={[
+          { key: 'email', header: t.membersEmailColumn },
+          { key: 'role', header: t.membersRoleLabel },
+          {
+            key: 'lifecycle_state',
+            header: t.membersLifecycleStateLabel,
+            render: (member) => t[LIFECYCLE_LABEL_KEY[member.lifecycle_state]],
+          },
+        ]}
+        rows={members}
+        rowKey={(member) => member.user_id}
+        empty={{ icon: UsersThree, message: t.membersListEmpty }}
+        rowActions={(member) => (
+          <>
+            <IconButton icon={PencilSimple} label={t.membersEditAction} onClick={() => setEditing(member)} />
+            {member.role === 'OWNER' && (
+              <IconButton
+                icon={UsersThree}
+                label={t.membersTransferOwnershipAction}
+                onClick={() => setTransferring(true)}
+              />
+            )}
+            {member.lifecycle_state === 'active' && (
+              <IconButton
+                icon={UserMinus}
+                label={t.membersDeactivateAction}
+                onClick={() => setDeactivating(member)}
+              />
+            )}
+            {member.lifecycle_state === 'inactive' && (
+              <IconButton
+                icon={UserPlus}
+                label={t.membersReactivateAction}
+                onClick={() => handleReactivate(member)}
+              />
+            )}
+          </>
+        )}
+      />
       {editing && (
         <Dialog
           open

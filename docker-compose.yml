@@ -36,6 +36,9 @@ services:
       RUSTFS_CONSOLE_ENABLE: "true"
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?set RUSTFS_ACCESS_KEY}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY}
+      # Local dev runs all erasure endpoints on a single volume; RustFS safety-check
+      # refuses shared physical disks. Safe for dev/CI only, never for production.
+      RUSTFS_UNSAFE_BYPASS_DISK_CHECK: "true"
     volumes:
       - rustfs_data:/data
     healthcheck:
@@ -69,6 +72,9 @@ services:
       SMTP_PORT: ${SMTP_PORT}
       SMTP_FROM: ${SMTP_FROM}
       AI_CREDENTIAL_ENCRYPTION_KEY: ${AI_CREDENTIAL_ENCRYPTION_KEY}
+      APPRISE_PUSH_URL: ${APPRISE_PUSH_URL:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -91,6 +97,9 @@ services:
       SMTP_PORT: ${SMTP_PORT}
       SMTP_FROM: ${SMTP_FROM}
       AI_CREDENTIAL_ENCRYPTION_KEY: ${AI_CREDENTIAL_ENCRYPTION_KEY}
+      APPRISE_PUSH_URL: ${APPRISE_PUSH_URL:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       # Optional (feature 021) — unset by default, so core start/health/function is identical
       # whether the `observability` profile is enabled or not (FR-006/FR-011). Set to the
       # profile's OTel Collector endpoint (compose.observability.yml) to enable OTLP export.
@@ -128,6 +137,9 @@ services:
       SMTP_PORT: ${SMTP_PORT}
       SMTP_FROM: ${SMTP_FROM}
       AI_CREDENTIAL_ENCRYPTION_KEY: ${AI_CREDENTIAL_ENCRYPTION_KEY}
+      APPRISE_PUSH_URL: ${APPRISE_PUSH_URL:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       OTEL_EXPORTER_ENDPOINT: ${OTEL_EXPORTER_ENDPOINT:-}
     depends_on:
       migrate:

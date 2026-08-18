@@ -146,7 +146,15 @@ entry still works.
 ## Phase 6: Polish & Cross-Cutting Concerns
 
 - [X] T041 [P] Add pt-BR/en-US translation keys for all github-integration UI strings in `apps/web/src/features/integrations/github/i18n/messages.ts` (Constitution XIII).
-- [ ] T042 Full quickstart.md validation run (all 3 scenarios) against a local environment.
+- [X] T042 Full quickstart.md validation run (all 3 scenarios) against a local environment.
+      Re-run as `scripts/validate/check_016_github.py`; 11/11 HTTP-reachable checks pass
+      (non-owner connect rejection, link-without-connection, draft/issue-creation blocked without
+      a linked repository, empty-state reads). By explicit prior user decision (011), no real
+      third-party calls are made from this harness — `connect_account` validates the token
+      against GitHub for real with no local format-check path, so the entire happy path
+      (connect → link → draft → create issue) is unreachable without a genuine GitHub token; all
+      3 scenarios' live-call-dependent parts are `SKIP`ped with the reason recorded, not silently
+      passed. Also stripped a stale `/api/` prefix from four examples.
 - [X] T043 [P] API documentation review: confirm `contracts/github-integration-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

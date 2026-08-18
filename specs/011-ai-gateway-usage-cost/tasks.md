@@ -162,7 +162,17 @@ scoped aggregates.
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [X] T042 [P] Add pt-BR/en-US translation keys for dashboard/pricing UI strings in `apps/web/src/features/ai-admin/i18n/messages.ts` (Constitution XIII).
-- [ ] T043 Full quickstart.md validation run (all 4 scenarios) against a local environment.
+- [X] T043 Full quickstart.md validation run (all 4 scenarios) against a local environment.
+      Re-run as `scripts/validate/check_011_ai_gateway.py`; 11/11 HTTP-reachable checks pass
+      (pre-dispatch eligibility rejection with zero usage records, project/org access control,
+      pricing CRUD, dashboard shape). By explicit user decision, no real third-party provider
+      calls are made from this harness — the only fake-transport injection point
+      (`invoke_gateway(..., transport=...)`) is a Python-level seam the backend's own pytest
+      suite reaches via `monkeypatch`, not reachable over HTTP. 3 scenarios genuinely requiring a
+      live provider round-trip (successful invocation + normalized response, simulated failure →
+      502 + failure usage record, cost-estimate population) are `SKIP`ped with the reason
+      recorded — a declared gap, not a false pass. Also stripped a stale `/api/` prefix from
+      every example in quickstart.md (no route in this codebase has one).
 - [X] T044 [P] API documentation review: confirm `contracts/ai-gateway-usage-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.

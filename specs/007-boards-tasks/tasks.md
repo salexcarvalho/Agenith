@@ -192,7 +192,14 @@ attempt rejected.
 **Purpose**: Improvements that affect multiple user stories.
 
 - [X] T055 Run `ruff check` and `mypy` across the `boards`/`tasks` modules, fix findings.
-- [ ] T056 Run quickstart.md validation end-to-end against `make dev-up` (all 5 scenario groups).
+- [X] T056 Run quickstart.md validation end-to-end against `make dev-up` (all 5 scenario groups).
+      Re-run as `scripts/validate/check_007_boards_tasks.py`; 27/27 checks pass (default 5-column
+      template, WIP limits, checklist/comments/dependencies with cycle detection, merged activity
+      timeline, idea link with cross-project rejection, tenant-isolation 404). One doc-only
+      finding: quickstart.md's `PATCH /boards/{id}/columns` example omitted the required `name`
+      field (contracts/boards-tasks-api.md always required it — a partial update by `id`, but
+      each listed item is a full record, not a sparse patch); the code was already correct, the
+      example was under-specified. Fixed the example in quickstart.md.
 - [X] T057 [P] Schema test: `TaskAttachmentRef`/`TaskGithubRef`/`TaskSpecRef` tables exist with only `id`/`task_id`/`created_at`, zero rows written by this feature's own code (SC-006 structural review) — `apps/api/tests/tasks/test_structural_refs_schema.py`.
 
 ---

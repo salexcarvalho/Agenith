@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
+import { Button } from '../../ui/Button';
 import { createTask, deleteBoardColumn, fetchBoard, fetchBoardTasks, moveTask, updateBoardColumns, type BoardDto, type TaskDto } from './api/boardsClient';
 import { lastPositionInColumn, rankBetween } from './ordering';
 
@@ -10,7 +11,7 @@ function ColumnSettings({ column, onSave, t }: { column: BoardDto['columns'][num
   return <form className="board-column-settings" onSubmit={(event) => { event.preventDefault(); onSave(name.trim(), wipLimit === '' ? null : Number(wipLimit)); }}>
     <label>{t.boardColumnNameLabel}<input aria-label={`${t.boardColumnNameLabel}: ${column.name}`} value={name} onChange={(event) => setName(event.target.value)} required /></label>
     <label>{t.boardColumnWipLabel}<input aria-label={`${t.boardColumnWipLabel}: ${column.name}`} type="number" min="1" value={wipLimit} onChange={(event) => setWipLimit(event.target.value)} /></label>
-    <button type="submit">{t.boardColumnSave}</button>
+    <Button type="submit">{t.boardColumnSave}</Button>
   </form>;
 }
 
@@ -111,13 +112,13 @@ export function BoardDetail() {
       <div className="board-authoring">
         <form className="inline-create-form" onSubmit={handleAddColumn}>
           <label>{t.boardColumnNameLabel}<input value={columnName} onChange={(event) => setColumnName(event.target.value)} required /></label>
-          <button type="submit">{t.boardAddColumn}</button>
+          <Button type="submit">{t.boardAddColumn}</Button>
         </form>
         {board.columns.length > 0 && (
           <form className="inline-create-form" onSubmit={handleCreateTask}>
             <label>{t.taskTitleLabel}<input value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} required /></label>
             <label>{t.taskColumnLabel}<select value={taskColumnId} onChange={(event) => setTaskColumnId(event.target.value)}>{board.columns.map((column) => <option key={column.id} value={column.id}>{column.name}</option>)}</select></label>
-            <button type="submit">{t.taskCreateSubmit}</button>
+            <Button type="submit">{t.taskCreateSubmit}</Button>
           </form>
         )}
       </div>
@@ -131,7 +132,7 @@ export function BoardDetail() {
             <div className="board-column" key={column.id}>
               <h2>{column.name}</h2>
               <ColumnSettings column={column} onSave={(name, wipLimit) => handleUpdateColumn(column.id, name, wipLimit)} t={t} />
-              <button className="button-danger-subtle" type="button" onClick={() => handleDeleteColumn(column.id)}>{t.boardDeleteColumn}</button>
+              <Button variant="danger" onClick={() => handleDeleteColumn(column.id)}>{t.boardDeleteColumn}</Button>
               {columnTasks.length === 0 ? (
                 <p className="state-empty">{t.boardColumnEmpty}</p>
               ) : (
