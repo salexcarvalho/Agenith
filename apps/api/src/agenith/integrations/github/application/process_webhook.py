@@ -124,6 +124,13 @@ def _apply_issue_event(
         applied = True
         db.flush()
         recompute_divergence(db, ref.task_id)
+        if event.state == "closed":
+            from agenith.integrations.github.application.sync_settings import maybe_auto_move
+
+            task = db.get(TaskModel, ref.task_id)
+            if task is not None:
+                maybe_auto_move(db, task.project_id, ref.task_id)
+                recompute_divergence(db, ref.task_id)
     return "applied" if applied else "stale"
 
 

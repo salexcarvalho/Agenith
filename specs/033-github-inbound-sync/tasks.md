@@ -26,9 +26,9 @@
 - [X] T015 [US2] Web: diverged badge on TaskDetail/board + i18n in apps/web/src/features/tasks/TaskDetail.tsx
 
 ## Phase 5: US3 — Auto-move (P3)
-- [ ] T016 [US3] project_sync_settings routes (GET/PUT, admin capability) + auto-move via 013 INTERNAL_WRITE (AUTO move+record; HUMAN_REQUIRED approval request; approved re-drive) in apps/api/src/agenith/integrations/github/application/sync_settings.py & process_webhook.py
-- [ ] T017 [P] [US3] Tests: default OFF no move, AUTO moves+records, HUMAN_REQUIRED zero moves until approve, removed column = OFF in apps/api/tests/integrations/github/test_webhook_automove.py
-- [ ] T018 [US3] Web: settings toggle + target column picker + i18n in apps/web/src/features/settings/
+- [X] T016 [US3] project_sync_settings routes (GET/PUT, admin capability) + auto-move via 013 INTERNAL_WRITE (AUTO move+record; HUMAN_REQUIRED approval request; approved re-drive) in apps/api/src/agenith/integrations/github/application/sync_settings.py & process_webhook.py
+- [X] T017 [P] [US3] Tests: default OFF no move, AUTO moves+records, HUMAN_REQUIRED zero moves until approve, removed column = OFF in apps/api/tests/integrations/github/test_webhook_automove.py
+- [X] T018 [US3] Web: settings toggle + target column picker + i18n in apps/web/src/features/settings/
 
 ## Phase 6: Polish
 - [ ] T019 [P] check_033_inbound_sync.py registered in scripts/validate/run.py

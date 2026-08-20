@@ -146,3 +146,24 @@ export async function fetchMirror(taskId: string): Promise<MirrorRefDto[] | null
   const body = await handle<{ refs: MirrorRefDto[] }>(response);
   return body.refs;
 }
+
+export interface SyncSettingsDto {
+  auto_move_on_issue_close: boolean;
+  target_column_id: string | null;
+}
+
+/** Feature 033: per-project inbound sync settings (auto-move on issue close, default off). */
+export async function fetchSyncSettings(projectId: string): Promise<SyncSettingsDto> {
+  const response = await fetch(`/projects/${projectId}/github/sync-settings`, { credentials: 'include' });
+  return handle<SyncSettingsDto>(response);
+}
+
+export async function updateSyncSettings(projectId: string, settings: SyncSettingsDto): Promise<SyncSettingsDto> {
+  const response = await fetch(`/projects/${projectId}/github/sync-settings`, {
+    method: 'PUT',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(settings),
+  });
+  return handle<SyncSettingsDto>(response);
+}

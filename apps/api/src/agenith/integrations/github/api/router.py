@@ -326,6 +326,66 @@ def create_issue_route(
     return {"approval_request_id": str(request_id), "status": "pending_approval"}
 
 
+class SyncSettingsRequest(BaseModel):
+    auto_move_on_issue_close: bool
+    target_column_id: uuid.UUID | None = None
+
+
+class SyncSettingsResponse(BaseModel):
+    auto_move_on_issue_close: bool
+    target_column_id: uuid.UUID | None
+
+
+@router.get("/projects/{project_id}/github/sync-settings")
+def get_sync_settings_route(
+    project_id: uuid.UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+) -> SyncSettingsResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(
+        membership_repo, session.user_id, project_id, Capability.INTEGRATIONS_GITHUB_LINK
+    )
+    from agenith.integrations.github.application.sync_settings import get_sync_settings
+
+    current = get_sync_settings(db, project_id)
+    return SyncSettingsResponse(
+        auto_move_on_issue_close=current.auto_move_on_issue_close,
+        target_column_id=current.target_column_id,
+    )
+
+
+@router.put("/projects/{project_id}/github/sync-settings")
+def put_sync_settings_route(
+    project_id: uuid.UUID,
+    body: SyncSettingsRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+) -> SyncSettingsResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(
+        membership_repo, session.user_id, project_id, Capability.INTEGRATIONS_GITHUB_LINK
+    )
+    from agenith.integrations.github.application.sync_settings import (
+        InvalidTargetColumn,
+        update_sync_settings,
+    )
+
+    try:
+        updated = update_sync_settings(
+            db, session.user_id, project_id, body.auto_move_on_issue_close, body.target_column_id
+        )
+    except InvalidTargetColumn:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": {"code": "invalid_target_column"}},
+        ) from None
+    return SyncSettingsResponse(
+        auto_move_on_issue_close=updated.auto_move_on_issue_close,
+        target_column_id=updated.target_column_id,
+    )
+
+
 def _find_pending_issue_request_id(db: DbSession, project_id: uuid.UUID, task_id: uuid.UUID) -> uuid.UUID | None:
     """No row exists yet for a pending creation (research.md Decision 3), so the only place a
     pending request is discoverable from is 013's own ApprovalRequest.action_context — scanned
@@ -358,6 +418,14 @@ def get_mirror_route(
     _require_project_capability(
         membership_repo, session.user_id, project_id, Capability.INTEGRATIONS_GITHUB_CREATE_ISSUE
     )
+
+    from agenith.integrations.github.application.process_webhook import recompute_divergence
+    from agenith.integrations.github.application.sync_settings import (
+        finalize_auto_move_if_approved,
+    )
+
+    finalize_auto_move_if_approved(db, project_id, task_id)
+    recompute_divergence(db, task_id)
 
     refs = list(
         db.execute(
