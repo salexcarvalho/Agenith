@@ -13,15 +13,15 @@ atomicity negatives.
 **Organization**: US1 (generate, P1) · US2 (review+apply, P2) · US3 (re-generate, P3).
 
 ## Phase 1: Setup
-- [ ] T001 Confirm dev Postgres up, venv synced, web deps installed
+- [X] T001 Confirm dev Postgres up, venv synced, web deps installed
 
 ## Phase 2: Foundational
-- [ ] T002 TaskPlan/TaskPlanEntry entities + statuses in apps/api/src/agenith/tasks/domain/entities.py
-- [ ] T003 [P] Domain errors in apps/api/src/agenith/tasks/domain/errors.py
-- [ ] T004 Models: task_plans, task_plan_entries, task_spec_refs.specification_id in apps/api/src/agenith/tasks/infrastructure/models.py
-- [ ] T005 Migration 0024_task_plans (additive) in apps/api/migrations/versions/
-- [ ] T006 Repository: plan/entry CRUD, supersede, mark-applied in apps/api/src/agenith/tasks/infrastructure/repository.py
-- [ ] T007 [P] task_plan_prompt.py: prompt + strict array validation in apps/api/src/agenith/tasks/domain/
+- [X] T002 TaskPlan/TaskPlanEntry entities + statuses in apps/api/src/agenith/tasks/domain/entities.py
+- [X] T003 [P] Domain errors in apps/api/src/agenith/tasks/domain/errors.py
+- [X] T004 Models: task_plans, task_plan_entries, task_spec_refs.specification_id in apps/api/src/agenith/tasks/infrastructure/models.py
+- [X] T005 Migration 0024_task_plans (additive) in apps/api/migrations/versions/
+- [X] T006 Repository: plan/entry CRUD, supersede, mark-applied in apps/api/src/agenith/tasks/infrastructure/repository.py
+- [X] T007 [P] task_plan_prompt.py: prompt + strict array validation in apps/api/src/agenith/tasks/domain/
 
 ## Phase 3: US1 — Generate (P1)
 - [ ] T008 [US1] generate_task_plan service (current-spec guard, busy, run via Task Writing Assistant, validation, supersession) in apps/api/src/agenith/tasks/application/generate_task_plan.py
