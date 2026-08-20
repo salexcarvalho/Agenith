@@ -47,3 +47,30 @@ class CrossProjectIdeaLink(TaskDomainError):
 
 class InvalidSchedule(TaskDomainError):
     """Feature 034 — start_date after due_date, or non-positive estimate."""
+
+class NoCurrentSpecification(TaskDomainError):
+    """The Idea has no current Specification to generate a plan from (031 FR-001)."""
+
+
+class PlanGenerationRunning(TaskDomainError):
+    """A plan is already being generated for this Specification (031 FR-004)."""
+
+
+class PlanNotFound(TaskDomainError):
+    """Requested TaskPlan does not exist (or not in this project)."""
+
+
+class PlanNotProposed(TaskDomainError):
+    """The action requires the plan to be in `proposed` status."""
+
+
+class PlanEntryNotFound(TaskDomainError):
+    """Requested TaskPlanEntry does not exist (or not on this plan)."""
+
+
+class InvalidPlanTarget(TaskDomainError):
+    """The chosen board/column does not exist or does not belong to this project (031 FR-008)."""
+
+
+class InvalidPlanOutput(TaskDomainError):
+    """Model output failed strict validation — no partial plan (031 FR-002)."""

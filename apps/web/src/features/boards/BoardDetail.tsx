@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
+import { createIssueBatch, type IssueBatchResultDto } from '../integrations/github/api/githubClient';
 import { createTask, deleteBoardColumn, fetchBoard, fetchBoardTasks, moveTask, updateBoardColumns, type BoardDto, type TaskDto } from './api/boardsClient';
 import { lastPositionInColumn, rankBetween } from './ordering';
 
@@ -24,6 +25,10 @@ export function BoardDetail() {
   const [taskTitle, setTaskTitle] = useState('');
   const [taskColumnId, setTaskColumnId] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
+  const [batchResult, setBatchResult] = useState<IssueBatchResultDto | null>(null);
+  const [batchError, setBatchError] = useState<string | null>(null);
+  const [batchBusy, setBatchBusy] = useState(false);
 
   async function reload() {
     if (!boardId) return;
@@ -85,6 +90,32 @@ export function BoardDetail() {
     } catch { setError(t.boardMutationError); }
   }
 
+  function toggleTaskSelection(taskId: string) {
+    setSelectedTaskIds((current) => {
+      const next = new Set(current);
+      if (next.has(taskId)) next.delete(taskId);
+      else next.add(taskId);
+      return next;
+    });
+  }
+
+  async function handleIssueBatch() {
+    const projectId = tasks[0]?.project_id;
+    if (!projectId || selectedTaskIds.size === 0 || batchBusy) return;
+    setBatchError(null);
+    setBatchResult(null);
+    setBatchBusy(true);
+    try {
+      const result = await createIssueBatch(projectId, [...selectedTaskIds]);
+      setBatchResult(result);
+      setSelectedTaskIds(new Set());
+    } catch {
+      setBatchError(t.githubBatchError);
+    } finally {
+      setBatchBusy(false);
+    }
+  }
+
   async function handleCreateTask(event: FormEvent) {
     event.preventDefault();
     if (!boardId || !taskTitle.trim() || !taskColumnId) return;
@@ -124,6 +155,34 @@ export function BoardDetail() {
         )}
       </div>
       {error && <p role="alert">{error}</p>}
+      {selectedTaskIds.size > 0 && (
+        <div className="board-batch-bar">
+          <Button onClick={handleIssueBatch} disabled={batchBusy}>{t.githubBatchAction} ({selectedTaskIds.size})</Button>
+          <Button variant="secondary" onClick={() => setSelectedTaskIds(new Set())}>{t.githubBatchClear}</Button>
+        </div>
+      )}
+      {batchError && <p role="alert">{batchError}</p>}
+      {batchResult?.status === 'pending_approval' && <p role="status">{t.githubBatchPendingApproval}</p>}
+      {batchResult?.status === 'completed' && (
+        <section className="board-batch-outcomes">
+          <h2>{t.githubBatchOutcomesTitle}</h2>
+          <ul>
+            {batchResult.outcomes.map((outcome) => {
+              const task = tasks.find((candidate) => candidate.id === outcome.task_id);
+              return (
+                <li key={outcome.task_id}>
+                  <span>{task?.title ?? outcome.task_id}</span>{' '}
+                  {outcome.status === 'created'
+                    ? (outcome.issue_url
+                      ? <a href={outcome.issue_url} target="_blank" rel="noreferrer">{t.githubBatchOutcomeCreated}</a>
+                      : <span>{t.githubBatchOutcomeCreated}</span>)
+                    : <span>{t.githubBatchOutcomeFailed}{outcome.error ? ` — ${outcome.error}` : ''}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       <div className="board-columns">
         {board.columns.map((column) => {
           const columnTasks = tasks
@@ -140,6 +199,12 @@ export function BoardDetail() {
                 <ul>
                   {columnTasks.map((task) => (
                     <li key={task.id}>
+                      <input
+                        type="checkbox"
+                        aria-label={`${t.githubBatchSelectTask}: ${task.title}`}
+                        checked={selectedTaskIds.has(task.id)}
+                        onChange={() => toggleTaskSelection(task.id)}
+                      />
                       <Link to={`/tasks/${task.id}`}>{task.title}</Link>
                       <select
                         aria-label={t.boardTaskMoveLabel}

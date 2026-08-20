@@ -4,11 +4,8 @@ Additive per ADR-0014: webhook delivery dedup, mirrored ref items, mirror/diverg
 columns on task_github_refs, per-project sync settings, and the org webhook secret.
 
 Revision ID: 0025_github_inbound_sync
-Revises: 0021_brainstorm_lanes
+Revises: 0024_task_plans
 Create Date: 2026-08-20
-
-NOTE: down_revision points at main's head (0021). When the 029-031 stack merges
-(0022-0024), re-point this to 0024_task_plans (tasks.md T021).
 """
 
 from collections.abc import Sequence
@@ -19,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = "0025_github_inbound_sync"
-down_revision: str | Sequence[str] | None = "0021_brainstorm_lanes"
+down_revision: str | Sequence[str] | None = "0024_task_plans"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

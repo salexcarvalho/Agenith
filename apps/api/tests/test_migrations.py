@@ -258,9 +258,13 @@ def test_alembic_upgrade_and_downgrade_clean() -> None:
         }
         assert "uq_task_dependencies_edge" in task_dependencies_unique
 
-        for structural_table in ("task_attachment_refs", "task_spec_refs"):
-            cols = {col["name"] for col in inspector.get_columns(structural_table)}
-            assert cols == {"id", "task_id", "created_at"}
+        cols = {col["name"] for col in inspector.get_columns("task_attachment_refs")}
+        assert cols == {"id", "task_id", "created_at"}
+
+        # task_spec_refs was 007's inert extensibility point; feature 031 activated it
+        # additively with the specification it links to (mirrors task_github_refs below).
+        spec_ref_columns = {col["name"] for col in inspector.get_columns("task_spec_refs")}
+        assert {"id", "task_id", "created_at", "specification_id"}.issubset(spec_ref_columns)
 
         # task_github_refs is deliberately extended additively (016 issue link, 033 mirror).
         github_ref_columns = {col["name"] for col in inspector.get_columns("task_github_refs")}

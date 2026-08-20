@@ -167,3 +167,32 @@ export async function updateSyncSettings(projectId: string, settings: SyncSettin
   });
   return handle<SyncSettingsDto>(response);
 }
+
+export interface IssueBatchOutcomeDto {
+  task_id: string;
+  status: 'created' | 'failed';
+  issue_url: string | null;
+  error: string | null;
+}
+
+export interface IssueBatchResultDto {
+  status: 'completed' | 'pending_approval';
+  approval_request_id?: string;
+  outcomes: IssueBatchOutcomeDto[];
+}
+
+/** Feature 032: submits one batch of Tasks as GitHub issues behind a single approval check. */
+export async function createIssueBatch(projectId: string, taskIds: string[]): Promise<IssueBatchResultDto> {
+  const response = await fetch(`/projects/${projectId}/github/issue-batches`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ task_ids: taskIds }),
+  });
+  if (response.status === 202) {
+    const body = await response.json();
+    return { status: 'pending_approval', approval_request_id: body.approval_request_id, outcomes: [] };
+  }
+  const body = await handle<{ outcomes: IssueBatchOutcomeDto[] }>(response);
+  return { status: 'completed', outcomes: body.outcomes };
+}
