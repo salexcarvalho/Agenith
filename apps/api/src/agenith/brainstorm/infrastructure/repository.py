@@ -9,12 +9,18 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session as DbSession
 
 from agenith.brainstorm.domain.entities import (
+    AnalysisEntry,
+    AnalysisGroup,
+    BoardAnalysis,
     BrainstormCanvas,
     BrainstormCard,
     BrainstormEdge,
     BrainstormLane,
 )
 from agenith.brainstorm.infrastructure.models import (
+    BrainstormAnalysisEntryModel,
+    BrainstormAnalysisGroupModel,
+    BrainstormAnalysisModel,
     BrainstormCanvasModel,
     BrainstormCardModel,
     BrainstormEdgeModel,
@@ -218,6 +224,160 @@ class BrainstormRepository:
             self.db.flush()
 
     # Entity converters
+
+    # --- Board analyses (feature 029) ---
+
+    def create_analysis(
+        self,
+        project_id: uuid.UUID,
+        canvas_id: uuid.UUID,
+        run_id: uuid.UUID,
+        triggered_by: uuid.UUID,
+        status: str,
+    ) -> BoardAnalysis:
+        model = BrainstormAnalysisModel(
+            project_id=project_id, canvas_id=canvas_id, run_id=run_id,
+            status=status, triggered_by=triggered_by,
+        )
+        self.db.add(model)
+        self.db.flush()
+        return self._analysis_model_to_entity(model)
+
+    def add_analysis_group(
+        self, analysis_id: uuid.UUID, name: str, position: str
+    ) -> AnalysisGroup:
+        model = BrainstormAnalysisGroupModel(analysis_id=analysis_id, name=name, position=position)
+        self.db.add(model)
+        self.db.flush()
+        return self._analysis_group_model_to_entity(model)
+
+    def add_analysis_entry(
+        self, analysis_id: uuid.UUID, group_id: uuid.UUID, card_id: uuid.UUID, justification: str
+    ) -> AnalysisEntry:
+        model = BrainstormAnalysisEntryModel(
+            analysis_id=analysis_id, group_id=group_id, card_id=card_id,
+            justification=justification, resolution="pending",
+        )
+        self.db.add(model)
+        self.db.flush()
+        return self._analysis_entry_model_to_entity(model)
+
+    def get_analysis_by_id(self, analysis_id: uuid.UUID) -> BoardAnalysis | None:
+        model = self.db.get(BrainstormAnalysisModel, analysis_id)
+        return self._analysis_model_to_entity(model) if model else None
+
+    def get_current_analysis(self, project_id: uuid.UUID) -> BoardAnalysis | None:
+        """The single applicable proposal, if any (FR-019)."""
+        model = self.db.scalars(
+            select(BrainstormAnalysisModel)
+            .where(
+                BrainstormAnalysisModel.project_id == project_id,
+                BrainstormAnalysisModel.status == "proposed",
+            )
+        ).first()
+        return self._analysis_model_to_entity(model) if model else None
+
+    def get_running_analysis(self, project_id: uuid.UUID) -> BoardAnalysis | None:
+        model = self.db.scalars(
+            select(BrainstormAnalysisModel)
+            .where(
+                BrainstormAnalysisModel.project_id == project_id,
+                BrainstormAnalysisModel.status == "running",
+            )
+        ).first()
+        return self._analysis_model_to_entity(model) if model else None
+
+    def list_analysis_groups(self, analysis_id: uuid.UUID) -> list[AnalysisGroup]:
+        models = self.db.scalars(
+            select(BrainstormAnalysisGroupModel)
+            .where(BrainstormAnalysisGroupModel.analysis_id == analysis_id)
+            .order_by(BrainstormAnalysisGroupModel.position)
+        ).all()
+        return [self._analysis_group_model_to_entity(m) for m in models]
+
+    def list_analysis_entries(self, analysis_id: uuid.UUID) -> list[AnalysisEntry]:
+        models = self.db.scalars(
+            select(BrainstormAnalysisEntryModel)
+            .where(BrainstormAnalysisEntryModel.analysis_id == analysis_id)
+        ).all()
+        return [self._analysis_entry_model_to_entity(m) for m in models]
+
+    def set_analysis_status(
+        self,
+        analysis_id: uuid.UUID,
+        status: str,
+        applied_by: uuid.UUID | None = None,
+        approval_request_id: uuid.UUID | None = None,
+    ) -> BoardAnalysis | None:
+        model = self.db.get(BrainstormAnalysisModel, analysis_id)
+        if model is None:
+            return None
+        model.status = status
+        if applied_by is not None:
+            model.applied_by = applied_by
+        if approval_request_id is not None:
+            model.approval_request_id = approval_request_id
+        self.db.flush()
+        return self._analysis_model_to_entity(model)
+
+    def supersede_current(self, project_id: uuid.UUID) -> None:
+        """Flip any `proposed` analysis to `superseded` (FR-019) before a new one lands."""
+        current = self.db.scalars(
+            select(BrainstormAnalysisModel).where(
+                BrainstormAnalysisModel.project_id == project_id,
+                BrainstormAnalysisModel.status == "proposed",
+            )
+        ).first()
+        if current is not None:
+            current.status = "superseded"
+            self.db.flush()
+
+    def rename_analysis_group(self, group_id: uuid.UUID, name: str) -> AnalysisGroup | None:
+        model = self.db.get(BrainstormAnalysisGroupModel, group_id)
+        if model is None:
+            return None
+        model.name = name
+        self.db.flush()
+        return self._analysis_group_model_to_entity(model)
+
+    def set_group_lane(self, group_id: uuid.UUID, lane_id: uuid.UUID) -> None:
+        model = self.db.get(BrainstormAnalysisGroupModel, group_id)
+        if model is not None:
+            model.lane_id = lane_id
+            self.db.flush()
+
+    def resolve_entry(self, entry_id: uuid.UUID, resolution: str) -> AnalysisEntry | None:
+        model = self.db.get(BrainstormAnalysisEntryModel, entry_id)
+        if model is None:
+            return None
+        model.resolution = resolution
+        model.resolved_at = datetime.now(UTC)
+        self.db.flush()
+        return self._analysis_entry_model_to_entity(model)
+
+    @staticmethod
+    def _analysis_model_to_entity(model: BrainstormAnalysisModel) -> BoardAnalysis:
+        return BoardAnalysis(
+            id=model.id, project_id=model.project_id, canvas_id=model.canvas_id,
+            run_id=model.run_id, status=model.status, triggered_by=model.triggered_by,
+            applied_by=model.applied_by, approval_request_id=model.approval_request_id,
+            created_at=model.created_at, updated_at=model.updated_at,
+        )
+
+    @staticmethod
+    def _analysis_group_model_to_entity(model: BrainstormAnalysisGroupModel) -> AnalysisGroup:
+        return AnalysisGroup(
+            id=model.id, analysis_id=model.analysis_id, name=model.name,
+            position=model.position, lane_id=model.lane_id,
+        )
+
+    @staticmethod
+    def _analysis_entry_model_to_entity(model: BrainstormAnalysisEntryModel) -> AnalysisEntry:
+        return AnalysisEntry(
+            id=model.id, analysis_id=model.analysis_id, group_id=model.group_id,
+            card_id=model.card_id, justification=model.justification,
+            resolution=model.resolution, resolved_at=model.resolved_at,
+        )
 
     @staticmethod
     def _canvas_model_to_entity(model: BrainstormCanvasModel) -> BrainstormCanvas:

@@ -146,6 +146,24 @@ class GithubRepository:
 
     # --- Conversion helpers ---
 
+    # --- Webhook secret (feature 033) ---
+
+    def set_webhook_secret(self, connection_id: uuid.UUID, encrypted_secret: bytes) -> None:
+        model = self.db.get(GithubConnectionModel, connection_id)
+        if model is None:
+            raise ValueError("connection not found")
+        model.encrypted_webhook_secret = encrypted_secret
+        self.db.flush()
+
+    def get_encrypted_webhook_secret(self, organization_id: uuid.UUID) -> bytes | None:
+        model = self.db.execute(
+            select(GithubConnectionModel).where(
+                GithubConnectionModel.organization_id == organization_id,
+                GithubConnectionModel.revoked_at.is_(None),
+            )
+        ).scalar_one_or_none()
+        return model.encrypted_webhook_secret if model else None
+
     def _connection_to_entity(self, model: GithubConnectionModel) -> GithubConnection:
         return GithubConnection(
             id=model.id,

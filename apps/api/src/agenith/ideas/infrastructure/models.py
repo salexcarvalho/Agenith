@@ -4,8 +4,8 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import Enum as SqlEnum
-from sqlalchemy import ForeignKey, Index, String, func
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import ForeignKey, Index, Integer, String, UniqueConstraint, func, text
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -93,3 +93,52 @@ class IdeaValidationArtifactModel(Base):
     created_at: Mapped[datetime] = mapped_column(nullable=False, server_default=func.now())
 
     __table_args__ = (Index("ix_idea_validation_artifacts_idea_id", "idea_id"),)
+
+
+class IdeaSpecificationModel(Base):
+    """A versioned, sectioned Specification for an Idea (feature 030, data-model.md).
+
+    Three partial/unique constraints carry the invariants: one generation in flight,
+    one current specification, unique version numbers — schema, not application code."""
+
+    __tablename__ = "idea_specifications"
+
+    id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    idea_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("ideas.id", ondelete="CASCADE"), nullable=False
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False)
+    sections: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    source_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("agent_runs.id"), nullable=True
+    )
+    approval_request_id: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+    )
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+    approved_at: Mapped[datetime | None] = mapped_column(nullable=True)
+
+    __table_args__ = (
+        Index("ix_idea_specifications_idea_id", "idea_id"),
+        UniqueConstraint("idea_id", "version", name="uq_idea_specifications_idea_version"),
+        Index(
+            "uq_idea_specifications_one_generating",
+            "idea_id",
+            unique=True,
+            postgresql_where=text("status = 'generating'"),
+        ),
+        Index(
+            "uq_idea_specifications_one_current",
+            "idea_id",
+            unique=True,
+            postgresql_where=text("status = 'current'"),
+        ),
+    )

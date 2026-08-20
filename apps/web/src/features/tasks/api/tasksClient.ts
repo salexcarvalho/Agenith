@@ -15,6 +15,14 @@ async function taskFetch<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const fetchTask = (taskId: string) => taskFetch<TaskDto>(`/tasks/${taskId}`);
+export interface ScheduleUpdate {
+  start_date?: string | null;
+  due_date?: string | null;
+  estimate_days?: number | null;
+  milestone?: boolean;
+  progress?: number;
+}
+export const updateTaskSchedule = (taskId: string, body: ScheduleUpdate) => taskFetch<TaskDto>(`/tasks/${taskId}`, { method: 'PATCH', body: JSON.stringify(body) });
 export const updateTask = (taskId: string, body: { title: string; description: string | null; priority: string | null; due_date: string | null; labels: string[] }) => taskFetch<TaskDto>(`/tasks/${taskId}`, { method: 'PATCH', body: JSON.stringify(body) });
 export const fetchChecklist = async (taskId: string) => (await taskFetch<{ items: ChecklistItemDto[] }>(`/tasks/${taskId}/checklist`)).items;
 export const addChecklistItem = (taskId: string, text: string) => taskFetch<ChecklistItemDto>(`/tasks/${taskId}/checklist`, { method: 'POST', body: JSON.stringify({ text }) });

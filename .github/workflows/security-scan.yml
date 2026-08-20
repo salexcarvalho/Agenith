@@ -72,6 +72,11 @@ jobs:
 
   secret-scan:
     runs-on: ubuntu-latest
+    # gitleaks-action's pull_request mode lists the PR's commits via the API before scanning;
+    # the repo's default token comes up read-less for PRs, so grant exactly what it reads.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,6 +84,10 @@ jobs:
       - name: Run gitleaks
         uses: gitleaks/gitleaks-action@v2
         env:
+          # Required on pull_request events since gitleaks-action v2's breaking update — without
+          # it the action aborts before writing results.sarif and the checker below dies on a
+          # missing file instead of reading a scan.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "true"
           GITLEAKS_ENABLE_SUMMARY: "true"
         continue-on-error: true
@@ -86,7 +95,9 @@ jobs:
       # (research.md Decision 5) instead reads gitleaks' own JSON report through the same checker
       # used for the other scan types, so a waived secret-scan finding does not block release.
       - run: pip install -r scripts/ci/requirements.txt --break-system-packages
-      - run: python3 scripts/ci/check_scan_findings.py secret results.sarif.json --waivers security-waivers.yml
+      # gitleaks-action writes `results.sarif` (no .json suffix) — the checker was pointed at a
+      # file that never exists, so this job failed even on a clean scan.
+      - run: python3 scripts/ci/check_scan_findings.py secret results.sarif --waivers security-waivers.yml
         if: always()
 
   container-scan:

@@ -6,6 +6,7 @@ import { Card } from '../../ui/Card';
 import { PageHeader } from '../../ui/PageHeader';
 import { ConnectionPanel } from './github/ConnectionPanel';
 import { RepositoryLinkSelector } from './github/RepositoryLinkSelector';
+import { SyncSettingsPanel } from './github/SyncSettingsPanel';
 
 /** Integrations, both scopes in one place.
  *
@@ -38,6 +39,9 @@ export function IntegrationsPage() {
         )}
         <Card>
           <RepositoryLinkSelector projectId={current.id} />
+        </Card>
+        <Card>
+          <SyncSettingsPanel projectId={current.id} />
         </Card>
       </div>
     </section>

@@ -41,3 +41,4 @@ prompts/*
 
 # SpecKit local preparation queue state
 .specify/queue-state.json
+.rtk/
