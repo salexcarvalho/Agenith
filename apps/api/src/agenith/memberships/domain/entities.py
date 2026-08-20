@@ -47,6 +47,8 @@ class ProjectRole(str, Enum):
     EDITOR = "EDITOR"
     MEMBER = "MEMBER"
     VIEWER = "VIEWER"
+    # feature 037 (ADR-0015): external guest scoped to the brainstorm surface
+    GUEST = "GUEST"
 
 
 class InvitationState(str, Enum):

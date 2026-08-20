@@ -14,7 +14,7 @@ import { AccessGovernance } from './AccessGovernance';
 import { WorkspaceMembers } from './WorkspaceMembers';
 import { fetchProjectMembers, revokeProjectMember, updateProjectMember, type MemberDto } from './api/membersClient';
 
-const PROJECT_ROLES = ['PROJECT_MANAGER', 'EDITOR', 'MEMBER', 'VIEWER'];
+const PROJECT_ROLES = ['PROJECT_MANAGER', 'EDITOR', 'MEMBER', 'VIEWER', 'GUEST'];
 
 /** Fallback path (feature 027, spec US4): reaches Organization/Workspace member management
  * without requiring a currently-selected Project — the persistent project selector

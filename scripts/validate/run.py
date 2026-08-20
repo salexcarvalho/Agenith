@@ -40,6 +40,7 @@ import check_033_inbound_sync  # noqa: E402
 import check_034_schedule  # noqa: E402
 import check_035_gantt  # noqa: E402
 import check_036_social_login  # noqa: E402
+import check_037_guest  # noqa: E402
 from harness import Session, die, summarize
 
 FEATURES = {
@@ -68,6 +69,7 @@ FEATURES = {
     "034": check_034_schedule.run,
     "035": check_035_gantt.run,
     "036": check_036_social_login.run,
+    "037": check_037_guest.run,
 }
 
 
