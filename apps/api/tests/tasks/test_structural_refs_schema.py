@@ -24,7 +24,9 @@ class TestStructuralRefsSchema:
             assert columns == {"id", "task_id", "created_at"}
 
         github_columns = {col["name"] for col in inspector.get_columns("task_github_refs")}
-        assert github_columns == {
+        # 016 then 033 extend this table additively; the 007 invariant is that the original
+        # extensibility columns survive, not that no feature ever adds to them.
+        assert {
             "id",
             "task_id",
             "created_at",
@@ -33,7 +35,7 @@ class TestStructuralRefsSchema:
             "status",
             "approval_request_id",
             "repository_link_id",
-        }
+        }.issubset(github_columns)
 
     def test_zero_rows_written_by_this_features_own_code_paths(self, client, sent_emails):
         """Feature 007 itself still never writes to any of these tables — task_github_refs rows
