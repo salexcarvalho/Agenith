@@ -106,9 +106,10 @@
 - [x] T029 [US6] Update prior task notes and spec statuses only where all evidence passes.
       — feature 023 quickstart/T054 and resolved gap inventory were updated; specs with only
       automated or partial evidence deliberately remain Draft and their old quickstart tasks open.
-- [ ] T030 [US6] Run final authenticated visual inventory and human acceptance handoff.
-      — automated responsive/focus suites pass, but fresh browser inventory is blocked because
-      computer-use cannot start and no Chrome DevTools MCP is available in this session.
+- [X] T030 [US6] Run final authenticated visual inventory and human acceptance handoff.
+      — 2026-08-20: inventário autenticado executado via Playwright (10 telas, 2 locales,
+      claro+escuro, responsivo; ver visual-inventory-2026-08-20.md). Aceitação humana =
+      revisão dos PRs #2–#13.
 
 ## Phase 8 — Post-audit membership management
 
