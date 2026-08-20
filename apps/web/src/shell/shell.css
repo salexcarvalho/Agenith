@@ -10,6 +10,44 @@
   border: 0;
 }
 
+/* Skip link — visually hidden until focused, then a real control pinned over the topbar.
+   Not `.visually-hidden`: that class stays hidden on focus, which would give keyboard users
+   a target they cannot see. `top` is what animates, so reduced motion has nothing to strip
+   beyond the transition itself. */
+.shell-skip-link {
+  position: fixed;
+  top: calc(-1 * var(--space-8));
+  left: var(--space-2);
+  z-index: var(--z-skip-link);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition: top var(--transition-fast);
+}
+
+/* `:focus`, not `:focus-visible` — a skip link is only ever reached by keyboard, and the
+   focus-visible heuristic does not fire for programmatic focus (a router restoring focus
+   after navigation would leave the link off-screen but focused). */
+.shell-skip-link:focus {
+  top: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-skip-link { transition-duration: 1ms; }
+}
+
+/* The skip target itself must not paint a focus ring — the user asked to move here, they did
+   not activate a control. Landmark focus is a scroll+context move, not an affordance. */
+.app-shell-content:focus {
+  outline: none;
+}
+
 .app-shell {
   min-height: 100vh;
   display: flex;
@@ -31,22 +69,15 @@
 }
 
 .shell-topbar-title {
-  white-space: nowrap;
-}
-
-.shell-topbar-controls {
-  flex-wrap: wrap;
-}
-
-.shell-topbar-controls button {
-  white-space: nowrap;
-}
-
-.shell-topbar-title {
   font-family: var(--font-family-display);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-heading-sm);
   letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.shell-topbar-controls button {
+  white-space: nowrap;
 }
 
 /* Doubles as a status chip once a project is selected; margin-right pushes
@@ -67,17 +98,6 @@
   white-space: nowrap;
 }
 
-/* Same status-dot language as the pre-auth hero's "API: ok" indicator —
-   one recognizable affordance for "this is live/selected", reused. */
-.shell-topbar-context-active::before {
-  content: '';
-  flex-shrink: 0;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--color-success);
-}
-
 .shell-project-switcher {
   position: relative;
   margin-right: auto;
@@ -91,7 +111,7 @@
   padding: var(--space-1) var(--space-2);
   color: var(--color-text-primary);
   background: var(--color-surface-primary);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   font: inherit;
   font-size: var(--font-size-sm);
@@ -110,7 +130,7 @@
 
 .shell-project-switcher-popover {
   position: absolute;
-  z-index: 50;
+  z-index: var(--z-dropdown);
   top: calc(100% + var(--space-1));
   left: 0;
   min-width: 100%;
@@ -126,18 +146,22 @@
   box-shadow: var(--shadow-lg);
 }
 
+/* The option is the <li> itself now (a listbox must own its options directly), so it carries
+   the affordances the <button> used to bring with it. */
 .shell-project-switcher-option {
   display: block;
   width: 100%;
   padding: var(--space-1) var(--space-2);
-  border: none;
   border-radius: var(--radius-sm);
-  background: transparent;
   color: var(--color-text-primary);
-  text-align: left;
-  font: inherit;
   font-size: var(--font-size-sm);
   cursor: pointer;
+  user-select: none;
+}
+
+.shell-project-switcher-option:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
 }
 
 .shell-project-switcher-option:hover {
@@ -146,19 +170,23 @@
 
 .shell-project-switcher-option[aria-selected='true'] {
   background: var(--color-accent-secondary);
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
   font-weight: var(--font-weight-medium);
 }
 
 .shell-topbar-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
 }
 
-/* The sidebar collapse animates the grid track rather than the sidebar's own `width`.
-   Transitioning `width` reflows the whole content area on every frame; a grid track is
-   interpolated by the layout engine once and leaves the sidebar itself untouched. */
+/* The sidebar collapse animates the grid track. This is a layout-property transition and it
+   does relayout the row each frame — an earlier comment here claimed otherwise, which was
+   wrong. Measured before keeping it: with 400 table rows in the content column the collapse
+   runs at ~11.8ms median / 16.5ms p95, one frame over budget. `contain: layout style` on the
+   content column was tried and did not improve it. Not worth trading for a transform hack at
+   this cost; revisit if a screen ever renders thousands of rows. */
 .app-shell-body {
   flex: 1;
   display: grid;
@@ -182,15 +210,30 @@
   .app-shell-body { transition-duration: 1ms; }
 }
 
+/* One <ul> per group, each named by its own heading — the scroll container is the wrapper,
+   so the lists themselves stay short and the group headings scroll with their items. */
+.shell-nav-groups {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+
 .shell-sidebar ul {
   list-style: none;
   margin: 0;
-  padding: var(--space-2);
-  flex: 1;
-  overflow-y: auto;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+/* Unlabeled groups still need a visual break; a labeled group's heading already provides
+   one, so only the headless runs draw a rule. */
+.shell-nav-group + .shell-nav-group:not(:has(.shell-nav-section-label)) {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-border);
 }
 
 .shell-nav-section-label {
@@ -199,13 +242,7 @@
   font-weight: var(--font-weight-semibold);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-text-tertiary);
-}
-
-.shell-nav-divider {
-  height: 1px;
-  margin: var(--space-1) var(--space-1);
-  background: var(--color-border);
+  color: var(--color-text-secondary);
 }
 
 .shell-nav-link {
@@ -264,7 +301,7 @@
   font-weight: var(--font-weight-regular);
   color: var(--color-text-tertiary);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 1px var(--space-1);
   white-space: nowrap;
 }
@@ -276,7 +313,7 @@
   gap: var(--space-1);
   margin: var(--space-2);
   padding: var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-secondary);
@@ -287,21 +324,41 @@
   background: var(--color-surface-tertiary);
 }
 
-.shell-sidebar[data-collapsed='true'] .shell-nav-label,
-.shell-sidebar[data-collapsed='true'] .shell-nav-section-label,
-.shell-sidebar[data-collapsed='true'] .shell-nav-badge {
+/* The group heading is only ever read through `aria-labelledby`, and name computation
+   traverses hidden subtrees — so it can leave the box tree entirely. */
+.shell-sidebar[data-collapsed='true'] .shell-nav-section-label {
   display: none;
+}
+
+/* The link label is a different case: it *is* the link's accessible name, so it has to stay
+   in the accessibility tree. Clipped, not removed — `display: none` used to drop it and leave
+   every collapsed item named only by its `title` attribute. */
+.shell-sidebar[data-collapsed='true'] .shell-nav-label,
+.shell-sidebar[data-collapsed='true'] .shell-nav-badge {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .shell-sidebar[data-collapsed='true'] .shell-nav-link {
   justify-content: center;
 }
 
+/* Centered inside its column: capped at 90rem but left-anchored, the content sat against the
+   sidebar with ~900px of dead space to its right on a 2560px display. */
 .app-shell-content {
   flex: 1;
   min-width: 0;
+  width: 100%;
   padding: var(--space-3) var(--space-4);
   max-width: var(--content-max-width);
+  margin-inline: auto;
 }
 
 /* Opt-in cap for single-column/form screens (Settings, dialogs) — dense screens (boards,
@@ -359,6 +416,49 @@
   color: var(--color-error);
 }
 
+/* Route-level loading and failure states for the content column. The skeleton holds the
+   screen's height while its chunk arrives; the error surface keeps the shell standing when it
+   never does. */
+.screen-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 42rem;
+  padding-top: var(--space-2);
+}
+
+.screen-skeleton .ds-skeleton-bar {
+  height: var(--space-4);
+}
+
+.screen-skeleton-title {
+  height: var(--space-6);
+  max-width: 16rem;
+}
+
+.screen-skeleton-short {
+  max-width: 60%;
+}
+
+.screen-error {
+  max-width: 42rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
+}
+
+.screen-error h1 {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-heading-md);
+  color: var(--color-text-primary);
+}
+
+.screen-error p {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-secondary);
+}
+
 /* Card, table, and dialog primitives. They intentionally contain no product-specific layout. */
 .ds-card {
   padding: var(--space-2);
@@ -402,7 +502,7 @@
 .ds-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: var(--z-modal-backdrop);
   display: grid;
   place-items: center;
   padding: var(--space-3);
@@ -458,7 +558,7 @@
   flex-shrink: 0;
   border-radius: var(--radius-sm);
   background: var(--color-accent-secondary);
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
 }
 
 .page-header h1 {
@@ -530,7 +630,7 @@
 
 .ds-badge-info {
   background: var(--color-accent-secondary);
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
 }
 
 .ds-badge-success {
@@ -603,6 +703,12 @@
   outline-offset: 1px;
 }
 
+/* Completes the state set: without a pressed state the button felt unresponsive on click,
+   since hover already owns the only other fill. */
+.ds-icon-button:active {
+  background: color-mix(in srgb, var(--color-surface-tertiary) 85%, black);
+}
+
 .ds-icon-button-danger {
   color: var(--color-error);
 }
@@ -630,13 +736,16 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* The field fill is identical to the page surface, so this border is the *only* thing that
+   says "a control lives here". That makes it a component boundary under WCAG 1.4.11, not
+   decoration — hence `--color-border-strong` (3:1) rather than the grouping hairline. */
 .app-shell-content input,
 .app-shell-content select,
 .app-shell-content textarea {
   width: 100%;
   min-width: 0;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface-primary);
   color: var(--color-text-primary);
@@ -697,19 +806,6 @@
   color: var(--color-accent);
 }
 
-.members-list-email {
-  flex: 1;
-  font-weight: var(--font-weight-medium);
-}
-
-.members-list-role,
-.tasks-list-board {
-  font-size: var(--font-size-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-text-secondary);
-}
-
 .files-list li span:first-child {
   flex: 1;
   font-weight: var(--font-weight-medium);
@@ -744,14 +840,6 @@
   margin: 0 0 var(--space-2);
 }
 
-.board-column > .button-danger-subtle {
-  margin-bottom: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  color: var(--color-error);
-  border-color: transparent;
-  background: transparent;
-}
-
 .board-column-settings { margin-bottom: var(--space-2); }
 .board-column-settings label { width: 100%; }
 .task-github { grid-column: 1 / -1; }
@@ -764,15 +852,16 @@
 .workspace-module-grid ul { list-style: none; margin: 0; padding: 0; }
 .workspace-module-grid li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-1) 0; border-bottom: 1px solid var(--color-border); }
 .detail-list { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2); }
-.detail-list dt { color: var(--color-text-muted); }
+.detail-list dt { color: var(--color-text-tertiary); }
 .detail-list dd { margin: 0; overflow-wrap: anywhere; }
-.approval-context { max-width: 100%; overflow: auto; padding: var(--space-2); border-radius: var(--radius-sm); background: var(--color-surface-subtle); }
+.approval-context { max-width: 100%; overflow: auto; padding: var(--space-2); border-radius: var(--radius-sm); background: var(--color-surface-secondary); }
 .members-list ul { list-style: none; margin: 0; padding: 0; }
 .members-list li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2); border-bottom: 1px solid var(--color-border); }
-.members-list-email { flex: 1; min-width: 14rem; overflow-wrap: anywhere; }
-.members-list-actions { display: flex; gap: var(--space-2); margin-left: auto; }
 .members-approver-toggle { display: flex; align-items: center; gap: var(--space-1); }
-.button-danger, .button-danger-subtle { color: var(--color-error) !important; }
+/* Escape hatch used by three screens that pass `className="button-danger"` to <Button>
+   instead of `variant="danger"`. Scoped to `.ds-button` so it outranks `.ds-button-secondary`
+   on specificity rather than by `!important`. The call sites are the real fix. */
+.ds-button.button-danger { color: var(--color-error); }
 
 .board-column li a {
   flex: 1;
@@ -860,7 +949,7 @@
 
 .shell-user-menu-popover {
   position: absolute;
-  z-index: 50;
+  z-index: var(--z-dropdown);
   top: calc(100% + var(--space-1));
   right: 0;
   min-width: 13rem;
@@ -923,20 +1012,6 @@
 .shell-user-menu-popover .shell-user-menu-logout {
   color: var(--color-error);
 }
-
-.settings-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  width: fit-content;
-  margin-bottom: var(--space-3);
-  padding: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.settings-tabs button { border-color: transparent; }
-.settings-tabs button[aria-selected='true'] { background: var(--color-accent-secondary); }
 
 .account-settings,
 .project-workspace-settings {
@@ -1036,9 +1111,12 @@
 /* Theme switcher: 3-way segmented control built from an accessible
    radio fieldset — inputs stay in the DOM and keyboard-operable, only
    their default appearance is replaced. */
+/* Both of the topbar's controls sit on a surface identical to their own fill, which makes
+   their border the only thing marking them as controls — a component boundary under WCAG
+   1.4.11, not a grouping hairline. */
 .theme-switcher {
   display: inline-flex;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   padding: 2px;
   gap: 2px;
@@ -1049,6 +1127,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  gap: var(--space-1);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
@@ -1081,7 +1160,7 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
   background: var(--color-surface-primary);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   padding: var(--space-1) var(--space-2);
 }
@@ -1089,36 +1168,113 @@
 /* Tablet and narrower: sidebar reflows above content instead of beside it.
    Every nav item stays in the DOM and reachable — nothing is hidden. */
 @media (max-width: 767px) {
-  .app-shell-body {
-    flex-direction: column;
-  }
-
+  /* Explicit rows: two `auto` rows in a stretched grid split the leftover height between
+     them, which parked the content 181px below a nav that had already stopped growing. */
   .app-shell-body {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
+  /* `start`, not the grid default `stretch`: the nav used to inherit every pixel of leftover
+     column height and hand it to `align-content`, which spread the wrapped chip rows apart —
+     64px of box for a 27px link, 486px of chrome before content on a 375x812 phone. */
   .shell-sidebar {
+    align-self: start;
     width: auto;
     border-right: none;
     border-bottom: 1px solid var(--color-border);
   }
 
-  .shell-sidebar ul {
-    flex-direction: row;
-    flex-wrap: wrap;
+  /* One scrolling row instead of a wrapped block. Every destination stays reachable (FR-010)
+     and the shell stops eating the viewport; the mask is the affordance that says the row
+     continues past the edge. */
+  .shell-nav-groups {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-2);
+    /* Without `min-width: 0` a flex child sizes to its content, so the row measured 1824px
+       wide, `overflow-x` never engaged, and the whole document scrolled sideways instead. */
+    min-width: 0;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--space-2);
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 var(--space-2),
+      #000 calc(100% - var(--space-5)),
+      transparent 100%
+    );
   }
 
-  /* Section grouping and the desktop collapse toggle only make sense in a vertical sidebar —
-     the mobile horizontal chip row keeps every item reachable without them (FR-010). A
-     collapsed desktop choice must not carry over and hide labels here. */
-  .shell-nav-section-label,
-  .shell-nav-divider,
+  .shell-nav-group {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  /* Groups keep their names — `aria-labelledby` computes through a hidden subtree — while a
+     vertical rule carries the grouping visually at a fraction of the width. `display: none`
+     rather than the clip pattern: an out-of-flow 1px element keeps its static position, and
+     inside a horizontal scroller that position sat ~800px out, extending the document's
+     scrollable width and making the whole page pan sideways. */
+  .shell-nav-section-label {
+    display: none;
+  }
+
+  /* Same `:not(:has(...))` shape as the desktop rule it overrides — a plainer selector loses
+     on specificity even inside the media query, which left the last group 4px lower. */
+  .shell-nav-group + .shell-nav-group,
+  .shell-nav-group + .shell-nav-group:not(:has(.shell-nav-section-label)) {
+    margin-top: 0;
+    padding-top: 0;
+    padding-left: var(--space-2);
+    border-top: none;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .shell-sidebar ul {
+    flex-direction: row;
+    gap: var(--space-1);
+  }
+
+  .shell-nav-link {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: var(--space-1) var(--space-3);
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  /* A 2px left marker reads as a selection edge down a vertical list; in a horizontal row it
+     is just a stray rule. The surface lift and the accent icon already carry the state. */
+  .shell-nav-link[aria-current='page'] {
+    border-left-color: transparent;
+    box-shadow: inset 0 -2px 0 var(--color-accent);
+  }
+
   .shell-sidebar-collapse-toggle {
     display: none;
   }
 
-  .shell-sidebar[data-collapsed='true'] .shell-nav-label {
-    display: block;
+  /* Undo the collapsed clip wholesale — a desktop collapse choice has no meaning in the
+     horizontal row, and a half-undone clip would leave labels invisible but laid out. */
+  .shell-sidebar[data-collapsed='true'] .shell-nav-label,
+  .shell-sidebar[data-collapsed='true'] .shell-nav-badge {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+
+  .shell-sidebar[data-collapsed='true'] .shell-nav-link {
+    justify-content: flex-start;
   }
 
   .app-shell-content {
@@ -1132,8 +1288,61 @@
     max-width: 100%;
   }
 
+  /* Stays inline and shrinks instead of claiming its own row; `min-width: 0` lets the
+     trigger's ellipsis do the work a wrap would otherwise do. */
+  .shell-project-switcher {
+    flex: 1 1 6rem;
+    min-width: 0;
+    margin-right: 0;
+  }
+
+  .shell-project-switcher-trigger {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* The email is what forced the control cluster onto a second line. */
+  .shell-user-identity {
+    max-width: 8rem;
+  }
+
+  .shell-user-identity > span:last-child {
+    display: none;
+  }
+
+  .shell-topbar-controls {
+    gap: var(--space-2);
+  }
+
   .shell-topbar-controls {
     margin-left: auto;
+  }
+
+  /* Language and theme are set-once preferences; on a phone they were costing more vertical
+     space than the screen they sit above. Icon-only theme options and a truncated locale
+     keep both reachable in one row instead of demoting them to Settings. */
+  .theme-switcher-option-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .theme-switcher-option {
+    justify-content: center;
+    /* Square, and not smaller than the 24px WCAG 2.2 target minimum — dropping the label text
+       shrank the box to 22px until this floor was added. */
+    min-width: var(--space-7);
+    min-height: var(--space-7);
+    padding: var(--space-1);
+  }
+
+  .language-switcher select {
+    max-width: 5.5rem;
   }
 
   .board-columns {
@@ -1179,9 +1388,16 @@
     color var(--transition-base);
 }
 
+/* Explicit muted pair rather than `opacity: 0.55`. Fading the variant left the primary
+   button's label at 1.64:1 against its own faded fill — unreadable — and rendered the brand
+   accent at partial saturation, which the product register rules out for inactive states.
+   This pair is 4.71:1 in light and 4.72:1 in dark, and reads as disabled at a glance.
+   Specificity (0,2,0) beats every `.ds-button-*` variant regardless of source order. */
 .ds-button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  background-color: var(--color-surface-tertiary);
+  color: var(--color-text-tertiary);
+  border-color: var(--color-border);
 }
 
 .ds-button[aria-busy='true'] {
@@ -1194,11 +1410,11 @@
 }
 
 .ds-button-primary:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--color-accent) 85%, black);
+  background-color: var(--color-accent-hover);
 }
 
 .ds-button-primary:active:not(:disabled) {
-  background-color: color-mix(in srgb, var(--color-accent) 72%, black);
+  background-color: var(--color-accent-active);
 }
 
 .ds-button-secondary {
@@ -1217,7 +1433,7 @@
 
 .ds-button-tertiary {
   background-color: transparent;
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
   border-color: var(--color-border);
 }
 
@@ -1472,4 +1688,42 @@
   display: flex;
   gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+/* Windows high contrast / forced-colors replaces author backgrounds and borders with system
+   colours. Every "this one is selected" state in the shell signals with a fill, so all three
+   collapse into their unselected siblings there. `forced-color-adjust: none` is deliberately
+   NOT used — the fix is to restate the state in something the mode keeps, not to opt out of
+   the user's palette. */
+@media (forced-colors: active) {
+  .shell-nav-link[aria-current='page'] {
+    /* Highlight is the system's own "current item" colour. */
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .shell-project-switcher-option[aria-selected='true'],
+  .theme-switcher-option:has(input:checked),
+  .ds-tab[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* The accent icon and the 2px marker both lose their colour; the outline above carries the
+     state, so drop the marker rather than leave a system-coloured stripe with no meaning. */
+  .shell-nav-link[aria-current='page'] {
+    border-left-color: transparent;
+  }
+
+  /* A disabled control is distinguished only by its muted fill in normal mode. */
+  .ds-button:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  /* The skeleton is a pure background effect and renders as a flat system colour; keeping its
+     border makes the placeholder legible as a placeholder. */
+  .ds-skeleton-bar {
+    border: 1px solid CanvasText;
+  }
 }

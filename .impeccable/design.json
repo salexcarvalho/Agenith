@@ -1,0 +1,580 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-19T00:00:00Z",
+  "title": "Design System: Agenith",
+  "extensions": {
+    "colorMeta": {
+      "signal-blue": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "#1868db",
+        "darkCounterpart": "#5b9df0",
+        "tonalRamp": [
+          "#08152c",
+          "#0d2450",
+          "#123774",
+          "#164c9e",
+          "#1868db",
+          "#5b9df0",
+          "#a6c8f5",
+          "#e9f2fe"
+        ]
+      },
+      "signal-blue-wash": {
+        "role": "primary",
+        "displayName": "Signal Blue Wash",
+        "canonical": "#d7e6fb",
+        "darkCounterpart": "#16264a",
+        "tonalRamp": [
+          "#0b1730",
+          "#16264a",
+          "#22406f",
+          "#3a6099",
+          "#5b9df0",
+          "#9cc4f6",
+          "#d7e6fb",
+          "#f2f7fe"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#101214",
+        "darkCounterpart": "#f3f6fb",
+        "tonalRamp": [
+          "#101214",
+          "#17191c",
+          "#1f2226",
+          "#292a2e",
+          "#6b7280",
+          "#8b95a6",
+          "#c7d2e0",
+          "#f3f6fb"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#292a2e",
+        "darkCounterpart": "#c7d2e0",
+        "tonalRamp": [
+          "#101214",
+          "#1f2226",
+          "#292a2e",
+          "#42454b",
+          "#6b7280",
+          "#8b95a6",
+          "#c7d2e0",
+          "#eef1f6"
+        ]
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Ink Tertiary",
+        "canonical": "#5d6470",
+        "darkCounterpart": "#8b95a6",
+        "tonalRamp": [
+          "#15181c",
+          "#232830",
+          "#3b424e",
+          "#535b6a",
+          "#6b7280",
+          "#8b95a6",
+          "#b6bec9",
+          "#e3e7ec"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff",
+        "darkCounterpart": "#101214",
+        "tonalRamp": [
+          "#101214",
+          "#17191c",
+          "#1f2226",
+          "#3a4048",
+          "#8b95a6",
+          "#cddcf3",
+          "#e9f2fe",
+          "#ffffff"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Surface Raised",
+        "canonical": "#e9f2fe",
+        "darkCounterpart": "#17191c",
+        "tonalRamp": [
+          "#0b1220",
+          "#17191c",
+          "#1f2226",
+          "#31435f",
+          "#6f8db7",
+          "#a9c6ea",
+          "#d7e6fb",
+          "#e9f2fe"
+        ]
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Surface Sunken",
+        "canonical": "#d7e6fb",
+        "darkCounterpart": "#1f2226",
+        "tonalRamp": [
+          "#0b1220",
+          "#17191c",
+          "#1f2226",
+          "#33455f",
+          "#6f8db7",
+          "#a9c6ea",
+          "#d7e6fb",
+          "#eef5fe"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#cddcf3",
+        "darkCounterpart": "#262b31",
+        "tonalRamp": [
+          "#121519",
+          "#1c2026",
+          "#262b31",
+          "#3d4650",
+          "#7e8ea3",
+          "#a9bcd8",
+          "#cddcf3",
+          "#eaf1fb"
+        ]
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Success Green",
+        "canonical": "#157f4a",
+        "darkCounterpart": "#3fbf7f",
+        "tonalRamp": [
+          "#04180e",
+          "#082c1a",
+          "#0d4a2b",
+          "#157f4a",
+          "#25a163",
+          "#3fbf7f",
+          "#8adcb4",
+          "#d9f4e6"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Decision Amber",
+        "canonical": "#96571c",
+        "darkCounterpart": "#e2984f",
+        "tonalRamp": [
+          "#1c1006",
+          "#33200c",
+          "#5c3812",
+          "#96571c",
+          "#c1782f",
+          "#e2984f",
+          "#f0c193",
+          "#faead9"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Error Red",
+        "canonical": "#c0311f",
+        "darkCounterpart": "#ef6461",
+        "tonalRamp": [
+          "#1d0806",
+          "#38100b",
+          "#671c12",
+          "#c0311f",
+          "#dc4a35",
+          "#ef6461",
+          "#f5a29b",
+          "#fbe0dd"
+        ]
+      },
+      "signal-blue-ink": {
+        "role": "primary",
+        "displayName": "Signal Blue Ink",
+        "canonical": "#1553ae",
+        "darkCounterpart": "#5b9df0",
+        "tonalRamp": [
+          "#060f1f",
+          "#0a1a38",
+          "#0f2a5c",
+          "#14408a",
+          "#1553ae",
+          "#1868db",
+          "#7fb4f5",
+          "#e9f2fe"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#6580a8",
+        "darkCounterpart": "#616d7c",
+        "tonalRamp": [
+          "#10151c",
+          "#1b2330",
+          "#2b3a45",
+          "#42536e",
+          "#6580a8",
+          "#93a8c8",
+          "#c2d1e4",
+          "#e9eff7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The <h1> naming a top-level screen, in .page-header beside its identity icon. Outfit. Never inside a control."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings within a screen. Outfit."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headers and dialog titles. Inter 500 at 15px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The default. Table cells, list rows, form values, prose (capped 65-75ch). Inter 400 at 13px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sidebar section labels and table column headers only. Inter 600, 11px, uppercase, 0.06em tracking."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 2px rgba(16, 42, 87, 0.06)",
+        "purpose": "The near-invisible seat under .ds-card. Maximum any in-plane surface may carry; drop it before adding to it.",
+        "dark": "0 1px 2px rgba(0, 0, 0, 0.3)"
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 4px 10px rgba(16, 42, 87, 0.08)",
+        "purpose": "Transient popovers anchored to a trigger: project switcher, dropdown menus.",
+        "dark": "0 4px 10px rgba(0, 0, 0, 0.35)"
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 12px 28px rgba(16, 42, 87, 0.14)",
+        "purpose": "Modal dialogs over the rgb(16 18 20 / 55%) backdrop.",
+        "dark": "0 12px 28px rgba(0, 0, 0, 0.45)"
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-fast",
+        "value": "100ms ease-in-out",
+        "purpose": "Icon-button hover and other micro state changes."
+      },
+      {
+        "name": "transition-base",
+        "value": "200ms ease-in-out",
+        "purpose": "Default for button and surface state transitions."
+      },
+      {
+        "name": "transition-slow",
+        "value": "500ms ease-in-out",
+        "purpose": "Sidebar collapse and other structural layout shifts."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: 1ms; spinner animation-duration: 2s",
+        "purpose": "The prefers-reduced-motion: reduce path. State still changes; the choreography does not."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sidebar-expanded",
+        "value": "13rem"
+      },
+      {
+        "name": "sidebar-collapsed",
+        "value": "3.25rem"
+      },
+      {
+        "name": "content-max",
+        "value": "90rem"
+      },
+      {
+        "name": "field-max",
+        "value": "28rem"
+      },
+      {
+        "name": "dialog-max",
+        "value": "30rem"
+      }
+    ],
+    "stacking": [
+      {
+        "name": "--z-base",
+        "value": 0
+      },
+      {
+        "name": "--z-dropdown",
+        "value": 100
+      },
+      {
+        "name": "--z-sticky",
+        "value": 200
+      },
+      {
+        "name": "--z-modal-backdrop",
+        "value": 300
+      },
+      {
+        "name": "--z-modal",
+        "value": 400
+      },
+      {
+        "name": "--z-toast",
+        "value": 500
+      },
+      {
+        "name": "--z-tooltip",
+        "value": 600
+      },
+      {
+        "name": "--z-skip-link",
+        "value": 700
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single primary action on a view. One per screen.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Approve</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--font-family-base, Inter, sans-serif); font-size: 0.75rem; font-weight: 500; line-height: 1.4; padding: 4px 8px; border-radius: 4px; border: 1px solid transparent; background-color: var(--color-accent, #1868db); color: var(--color-text-inverted, #fff); cursor: pointer; transition: background-color 200ms ease-in-out, border-color 200ms ease-in-out, color 200ms ease-in-out; } .ds-btn-primary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--color-accent, #1868db) 85%, black); } .ds-btn-primary:active:not(:disabled) { background-color: color-mix(in srgb, var(--color-accent, #1868db) 72%, black); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-focus-ring, #1868db); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The companion action next to a primary. Raised surface, hairline border.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Cancel</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-family-base, Inter, sans-serif); font-size: 0.75rem; font-weight: 500; line-height: 1.4; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--color-border, #cddcf3); background-color: var(--color-surface-secondary, #e9f2fe); color: var(--color-text-primary, #101214); cursor: pointer; transition: background-color 200ms ease-in-out; } .ds-btn-secondary:hover:not(:disabled) { background-color: var(--color-surface-tertiary, #d7e6fb); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-focus-ring, #1868db); outline-offset: 2px; } .ds-btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action. Outlined by default; a filled red confirm exists only inside the confirmation dialog.",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">Delete project</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-family-base, Inter, sans-serif); font-size: 0.75rem; font-weight: 500; line-height: 1.4; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--color-border, #cddcf3); background-color: transparent; color: var(--color-error, #c0311f); cursor: pointer; transition: background-color 200ms ease-in-out, border-color 200ms ease-in-out; } .ds-btn-danger:hover:not(:disabled) { background-color: color-mix(in srgb, var(--color-error, #c0311f) 12%, transparent); border-color: var(--color-error, #c0311f); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-focus-ring, #1868db); outline-offset: 2px; }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "button-tertiary",
+      "description": "Compact square row action for dense tables and lists. Always carries an accessible name.",
+      "html": "<button class=\"ds-icon-btn\" type=\"button\" aria-label=\"Edit task\" title=\"Edit task\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M227.31 73.37 182.63 28.68a16 16 0 0 0-22.63 0L36.69 152A15.86 15.86 0 0 0 32 163.31V208a16 16 0 0 0 16 16h44.69a15.86 15.86 0 0 0 11.31-4.69L227.31 96a16 16 0 0 0 0-22.63ZM92.69 208H48v-44.69l88-88L180.69 120ZM192 108.68 147.31 64l24-24L216 84.68Z\"/></svg></button>",
+      "css": ".ds-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--color-text-secondary, #292a2e); cursor: pointer; transition: background-color 100ms ease-in-out, color 100ms ease-in-out, border-color 100ms ease-in-out; } .ds-icon-btn:hover { background: var(--color-surface-tertiary, #d7e6fb); color: var(--color-text-primary, #101214); } .ds-icon-btn:focus-visible { outline: 2px solid var(--color-focus-ring, #1868db); outline-offset: 1px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Native control, stacked label above, capped at 28rem. Focus is the global 2px accent ring.",
+      "html": "<label class=\"ds-field\"><span>Project name</span><input class=\"ds-field-input\" type=\"text\" placeholder=\"Agenith\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; width: min(100%, 28rem); font-family: var(--font-family-base, Inter, sans-serif); font-size: 0.75rem; font-weight: 500; color: var(--color-text-secondary, #292a2e); } .ds-field-input { width: 100%; min-width: 0; padding: 4px 8px; border: 1px solid var(--color-border, #cddcf3); border-radius: 4px; background: var(--color-surface-primary, #fff); color: var(--color-text-primary, #101214); font: inherit; font-size: 0.8125rem; font-weight: 400; } .ds-field-input::placeholder { color: var(--color-text-tertiary, #6b7280); } .ds-field-input:focus-visible { outline: 2px solid var(--color-focus-ring, #1868db); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge-info",
+      "description": "Pill status label. Neutral and info are filled; success, warning and error are outlined. Text always carries the meaning.",
+      "html": "<span class=\"ds-badge ds-badge-info\">AI proposal</span> <span class=\"ds-badge ds-badge-warning\">Awaiting approval</span> <span class=\"ds-badge ds-badge-success\">Approved</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 9999px; font-family: var(--font-family-base, Inter, sans-serif); font-size: 0.6875rem; font-weight: 500; line-height: 1.4; white-space: nowrap; } .ds-badge-info { background: var(--color-accent-secondary, #d7e6fb); color: var(--color-accent, #1868db); } .ds-badge-warning { background: transparent; color: var(--color-warning, #96571c); border: 1px solid var(--color-warning, #96571c); } .ds-badge-success { background: transparent; color: var(--color-success, #157f4a); border: 1px solid var(--color-success, #157f4a); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Grouping container for heterogeneous content. Flat, hairline-bordered, header with an accent icon. Never nested.",
+      "html": "<section class=\"ds-card\"><header class=\"ds-card-hd\"><h2><span class=\"ds-card-ic\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16Zm0 176H48V48h160Z\"/></svg></span>Pending approvals</h2></header><p class=\"ds-card-body\">Three items are waiting on your decision.</p></section>",
+      "css": ".ds-card { padding: 8px; border: 1px solid var(--color-border, #cddcf3); border-radius: 6px; background: var(--color-surface-primary, #fff); box-shadow: 0 1px 2px rgba(16, 42, 87, 0.06); font-family: var(--font-family-base, Inter, sans-serif); } .ds-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; } .ds-card-hd h2 { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 0.9375rem; font-weight: 500; color: var(--color-text-primary, #101214); } .ds-card-ic { display: inline-flex; color: var(--color-accent, #1868db); } .ds-card-body { margin: 0; font-size: 0.8125rem; line-height: 1.55; color: var(--color-text-secondary, #292a2e); }"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Dense table in a bordered, horizontally scrolling wrapper. Uppercase tracked header on raised surface, hairline row separators, no zebra striping.",
+      "html": "<div class=\"ds-tbl-wrap\"><table class=\"ds-tbl\"><thead><tr><th>Task</th><th>Status</th></tr></thead><tbody><tr><td>Draft the spec</td><td>In review</td></tr><tr><td>Wire the approval flow</td><td>Blocked</td></tr></tbody></table></div>",
+      "css": ".ds-tbl-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--color-border, #cddcf3); border-radius: 6px; } .ds-tbl { width: 100%; border-collapse: collapse; background: var(--color-surface-primary, #fff); font-family: var(--font-family-base, Inter, sans-serif); font-size: 0.8125rem; color: var(--color-text-primary, #101214); } .ds-tbl th, .ds-tbl td { padding: 8px; border-bottom: 1px solid var(--color-border, #cddcf3); text-align: left; vertical-align: middle; } .ds-tbl th { background: var(--color-surface-secondary, #e9f2fe); font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary, #292a2e); } .ds-tbl tr:last-child td { border-bottom: 0; }"
+    },
+    {
+      "name": "Sidebar Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Sidebar item on the raised surface. The active item lifts onto the content plane and takes the 2px accent marker — the only sanctioned side stripe in the system.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" href=\"#\"><span class=\"ds-nav-ic\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M104 40H56a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16Zm96 96h-48a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16v-48a16 16 0 0 0-16-16Z\"/></svg></span><span class=\"ds-nav-label\">Boards</span></a><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\"><span class=\"ds-nav-ic\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M232 56v144a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16Z\"/></svg></span><span class=\"ds-nav-label\">Approvals</span></a></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--color-surface-secondary, #e9f2fe); border-right: 1px solid var(--color-border, #cddcf3); width: 13rem; font-family: var(--font-family-base, Inter, sans-serif); } .ds-nav-link { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 4px; border-left: 2px solid transparent; color: var(--color-text-primary, #101214); font-size: 0.75rem; font-weight: 500; text-decoration: none; } .ds-nav-ic { flex-shrink: 0; display: inline-flex; color: var(--color-text-tertiary, #6b7280); } .ds-nav-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-nav-link:hover { background: var(--color-surface-tertiary, #d7e6fb); } .ds-nav-link:hover .ds-nav-ic { color: var(--color-text-primary, #101214); } .ds-nav-link[aria-current='page'] { background: var(--color-surface-primary, #fff); border-left-color: var(--color-accent, #1868db); } .ds-nav-link[aria-current='page'] .ds-nav-ic { color: var(--color-accent, #1868db); } .ds-nav-link:focus-visible { outline: 2px solid var(--color-focus-ring, #1868db); outline-offset: 2px; }"
+    },
+    {
+      "name": "AI Proposal",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "The signature pattern. AI output renders as a proposal at proposal weight, with provenance and an explicit accept/reject pair attached — never auto-applied, never decorated.",
+      "html": "<article class=\"ds-prop\"><header class=\"ds-prop-hd\"><span class=\"ds-badge ds-badge-info\">AI proposal</span><span class=\"ds-prop-meta\">claude-opus-5 &middot; 2 min ago</span></header><p class=\"ds-prop-body\">Suggested title: \"Isolate project memory per workspace before the GitHub sync lands.\"</p><footer class=\"ds-prop-act\"><button class=\"ds-btn-primary\" type=\"button\">Accept</button><button class=\"ds-btn-tertiary\" type=\"button\">Reject</button></footer></article>",
+      "css": ".ds-prop { padding: 8px; border: 1px solid var(--color-border, #cddcf3); border-radius: 6px; background: var(--color-surface-primary, #fff); font-family: var(--font-family-base, Inter, sans-serif); } .ds-prop-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .ds-prop-meta { font-size: 0.6875rem; color: var(--color-text-tertiary, #6b7280); } .ds-prop-body { margin: 0 0 8px; font-size: 0.8125rem; line-height: 1.55; color: var(--color-text-secondary, #292a2e); } .ds-prop-act { display: flex; gap: 8px; } .ds-btn-tertiary { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--color-border, #cddcf3); background: transparent; color: var(--color-accent, #1868db); font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: background-color 200ms ease-in-out; } .ds-btn-tertiary:hover { background: var(--color-accent-secondary, #d7e6fb); } .ds-btn-tertiary:focus-visible { outline: 2px solid var(--color-focus-ring, #1868db); outline-offset: 2px; }"
+    },
+    {
+      "name": "Empty State",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Teaches the next step instead of reporting absence.",
+      "html": "<div class=\"ds-empty\"><span class=\"ds-empty-ic\" aria-hidden=\"true\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16Zm0 160H40V56h176Z\"/></svg></span><p>No boards yet. Create your first board to organize tasks by stage.</p><button class=\"ds-btn-primary\" type=\"button\">New board</button></div>",
+      "css": ".ds-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 20px 12px; text-align: center; font-family: var(--font-family-base, Inter, sans-serif); font-size: 0.8125rem; color: var(--color-text-secondary, #292a2e); } .ds-empty-ic { display: inline-flex; color: var(--color-text-tertiary, #6b7280); } .ds-empty p { margin: 0; }"
+    },
+    {
+      "name": "Disabled Button",
+      "kind": "button",
+      "refersTo": "button-disabled",
+      "description": "One rule for every variant: an explicit muted pair, never a transparency of the enabled state.",
+      "html": "<button class=\"ds-btn-disabled\" type=\"button\" disabled>Approve</button>",
+      "css": ".ds-btn-disabled { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-family-base, Inter, sans-serif); font-size: 0.75rem; font-weight: 500; line-height: 1.4; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--color-border, #cddcf3); background-color: var(--color-surface-tertiary, #d7e6fb); color: var(--color-text-tertiary, #5d6470); cursor: not-allowed; }"
+    },
+    {
+      "name": "Skip Link",
+      "kind": "custom",
+      "refersTo": "nav-item",
+      "description": "First tab stop on every route. Hidden until focused, then a real visible control over the topbar.",
+      "html": "<a class=\"ds-skip\" href=\"#main\">Skip to main content</a>",
+      "css": ".ds-skip { position: fixed; top: -40px; left: 8px; z-index: 700; padding: 8px 12px; border: 1px solid var(--color-border-strong, #6580a8); border-radius: 4px; background: var(--color-surface-primary, #fff); color: var(--color-text-primary, #101214); font-family: var(--font-family-base, Inter, sans-serif); font-size: 0.75rem; font-weight: 500; text-decoration: none; box-shadow: 0 4px 10px rgba(16,42,87,0.08); transition: top 100ms ease-in-out; } .ds-skip:focus { top: 8px; } @media (prefers-reduced-motion: reduce) { .ds-skip { transition-duration: 1ms; } }"
+    },
+    {
+      "name": "Route Skeleton",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Holds a screen's height while its route chunk arrives. Never a one-line 'Loading…'.",
+      "html": "<div class=\"ds-screen-skeleton\" aria-busy=\"true\" aria-live=\"polite\" aria-label=\"Loading\"><span class=\"ds-sk ds-sk-title\"></span><span class=\"ds-sk\"></span><span class=\"ds-sk\"></span><span class=\"ds-sk ds-sk-short\"></span></div>",
+      "css": ".ds-screen-skeleton { display: flex; flex-direction: column; gap: 12px; max-width: 42rem; padding-top: 8px; } .ds-sk { display: block; height: 16px; border-radius: 4px; background: linear-gradient(90deg, var(--color-surface-secondary, #e9f2fe) 25%, var(--color-surface-tertiary, #d7e6fb) 50%, var(--color-surface-secondary, #e9f2fe) 75%); background-size: 200% 100%; animation: ds-sk-shimmer 1.4s ease-in-out infinite; } .ds-sk-title { height: 24px; max-width: 16rem; } .ds-sk-short { max-width: 60%; } @keyframes ds-sk-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } } @media (prefers-reduced-motion: reduce) { .ds-sk { animation: none; background: var(--color-surface-secondary, #e9f2fe); } }"
+    },
+    {
+      "name": "Screen Error",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "A route that failed to load or render, scoped to the content column so the shell survives.",
+      "html": "<section class=\"ds-screen-error\" role=\"alert\"><h1>This screen could not load</h1><p>The app was updated while this tab was open. Reload to get the new version.</p><button class=\"ds-btn-primary\" type=\"button\">Reload</button></section>",
+      "css": ".ds-screen-error { max-width: 42rem; padding: 12px; border: 1px solid var(--color-error, #c0311f); border-radius: 6px; background: color-mix(in srgb, var(--color-error, #c0311f) 8%, transparent); font-family: var(--font-family-base, Inter, sans-serif); } .ds-screen-error h1 { margin: 0 0 4px; font-size: 1.0625rem; font-weight: 500; color: var(--color-text-primary, #101214); } .ds-screen-error p { margin: 0 0 12px; font-size: 0.8125rem; line-height: 1.55; color: var(--color-text-secondary, #292a2e); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Control Room",
+    "overview": "Agenith looks like a well-lit control room, not a dashboard product. Every state that matters — what is pending your approval, what an AI proposed, what a run did — is legible at rest, without hovering, expanding or guessing. Nothing moves on its own; nothing changes color to celebrate itself. The operator glances at the surface and knows the state of the system.\n\nThe system is built from one accent, one type family for UI (a display face reserved for headings), three flat surfaces and a hairline border. Depth is tonal, not shadowed. Density is deliberate: the base unit is 4px and body text sits at 13px, because these users hold many projects at once and hiding information from them is not kindness. Legibility at that density is bought with hierarchy, alignment and restraint — never with more boxes, more borders, or more color.\n\nIt explicitly rejects the heavyweight enterprise tracker: chaotic density, deep nested menus, corporate gray with no hierarchy, every screen equally loud. It equally rejects the generic SaaS surface and the chatbot-first AI aesthetic where sparkles imply autonomy. In Agenith, AI output is a proposal rendered at proposal weight, sitting next to an approval control.",
+    "keyCharacteristics": [
+      "One accent (Signal Blue) carrying primary action, current selection and active state only.",
+      "Flat surfaces separated by 1px hairlines and tonal shifts; shadows reserved for true overlays.",
+      "4px spacing grid; compact 13px body; fixed rem type scale (never fluid/clamped).",
+      "Semantic status vocabulary that always pairs color with a word — never color alone.",
+      "Mandatory light and dark themes, system-following with explicit override.",
+      "Motion is state feedback at 100-200ms, honoring prefers-reduced-motion everywhere.",
+      "A named stacking scale; no raw z-index for anything that layers above the page."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Signal Blue marks exactly three things: the primary action, the current selection, and focus. If a blue element is none of those, it is wrong. Accent coverage stays under 10% of any screen; its rarity is what makes an approval button findable.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never-Color-Alone Rule",
+        "body": "No state is communicated by hue alone. Every badge, status and run outcome carries a word; icons and borders back it up. This is a WCAG 2.2 AA requirement here, not a preference.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Borders are 1px hairline or they do not exist. Thicker colored borders, side stripes and double borders are forbidden — the sole exception is the 2px left marker on the active sidebar nav item, which is a selection indicator and must never be copied onto cards, list rows, callouts or alerts.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Scale Rule",
+        "body": "The type scale is fixed rem, never clamp(). Product UI is viewed at consistent DPI inside resizable panes; a heading that shrinks with the viewport looks broken, not responsive. Responsive behavior here is structural, never fluid type.",
+        "section": "typography"
+      },
+      {
+        "name": "The Uppercase Budget Rule",
+        "body": "Uppercase tracked text exists in exactly two places: sidebar section labels and table column headers. An uppercase eyebrow above a section heading is forbidden.",
+        "section": "typography"
+      },
+      {
+        "name": "The Display-Stays-Out Rule",
+        "body": "Outfit names screens and sections. Any control the user can click, type into or read data from is Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "A surface earns a shadow only by leaving the page plane. Cards, table wrappers, list containers and panels are flat with a hairline border. If a shadow is being used to separate two things that are both in the plane, the answer was a border or a tonal shift.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Nesting Rule",
+        "body": "A shadowed surface never contains another shadowed surface. Nested cards are always wrong; a card inside a dialog is a card without its shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hairline Rule (amended)",
+        "body": "Borders are 1px — `hairline` for grouping, `hairline-strong` for the edge of a control whose fill matches the page. A control's only boundary is a component boundary under WCAG 1.4.11 and sits at >=3:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Recoveries Rule",
+        "body": "A failed screen offers exactly one action, chosen by cause: a chunk that is no longer on the server offers Reload (retrying the same hashed import cannot succeed); any other render failure offers Try again. Guessing wrong wastes the user's only move.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep Signal Blue (#1868db / #5b9df0) to primary action, current selection and focus — under 10% of any screen.",
+      "Do separate in-plane surfaces with a 1px hairline (#cddcf3 / #262b31) and a tonal shift; reserve shadow for things that leave the plane.",
+      "Do pair every status color with a word. A green dot alone is not a status.",
+      "Do use the fixed rem type scale. Headings are 1.25-1.5rem, body is 0.8125rem, and both stay put at every viewport.",
+      "Do give every component its full state set: default, hover, focus-visible, active, disabled, loading, error.",
+      "Do render AI output as an explicit proposal with an accept/reject path and visible provenance.",
+      "Do ship every string in pt-BR and en-US, and verify the longer of the two doesn't truncate or overflow.",
+      "Do honor prefers-reduced-motion: reduce on every transition — the reduced path is a crossfade or an instant change, never a removed affordance.",
+      "Do verify both themes against WCAG 2.2 AA before shipping: body >= 4.5:1, large text >= 3:1, UI boundaries and focus ring >= 3:1.",
+      "Do teach the interface in empty states.",
+      "Do give a disabled control an explicit muted pair, never a transparency of its enabled self.",
+      "Do name every stacking layer from the --z-* scale.",
+      "Do split routes: a screen's code arrives when its route is first visited, not on first paint.",
+      "Do put an error boundary around anything lazily loaded, and tell a stale chunk apart from a render bug — one needs a reload, the other a retry.",
+      "Do restate every selected state under @media (forced-colors: active).",
+      "Do name a list with aria-labelledby pointing at a plain element, not a heading in the shell chrome."
+    ],
+    "donts": [
+      "Don't build \"Jira/enterprise heavy\": chaotic density, deep nested menus, corporate gray with no hierarchy, configuration surfaced before the work. This is the project's named anti-reference.",
+      "Don't ship generic SaaS decoration — hero-metric templates, identical card grids, gradient text (background-clip: text), purple-blue gradients, 3D illustrations.",
+      "Don't frame AI as autonomous: no chat-dominated screens, no sparkles on affordances, no copy implying the system acted on its own.",
+      "Don't clone a competitor's visual system literally. Borrow the principle (Linear's calm density, Stripe's legible data, Height's confident blue), not the surface.",
+      "Don't use a colored side stripe (border-left/border-right > 1px) on cards, list rows, callouts or alerts. The 2px accent marker on the active sidebar item is the single sanctioned exception, and it does not generalize.",
+      "Don't nest a card inside a card, or a shadow inside a shadow.",
+      "Don't put Outfit in a button, table cell, form label, badge or any interactive control.",
+      "Don't add an uppercase tracked eyebrow above section headings.",
+      "Don't use clamp() on UI type, or any fluid type scale.",
+      "Don't set body text in ink-tertiary (#6b7280 / #8b95a6). It is metadata weight; at body size it reads as disabled and sits at the contrast floor.",
+      "Don't reach for a modal first. Exhaust inline editing, expandable rows and side panels.",
+      "Don't animate anything that doesn't communicate state. No page-load choreography, no scroll reveals, no decorative motion.",
+      "Don't replace a native form control with a custom one for flavor, or restyle the scrollbar.",
+      "Don't remove or restyle away the :focus-visible outline.",
+      "Don't use --color-accent as text on --color-accent-secondary; that pairing is 4.11:1. --color-accent-strong exists for exactly this.",
+      "Don't give a text field the grouping hairline as its only edge.",
+      "Don't hide a control's own label with display: none; clip it, or the control loses its accessible name.",
+      "Don't write a raw z-index for anything that layers above the page.",
+      "Don't reach for forced-color-adjust: none. Restate the state in something the mode keeps.",
+      "Don't let a preference control claim a row of its own on a phone; clip its label, keep it in the accessibility tree."
+    ]
+  }
+}

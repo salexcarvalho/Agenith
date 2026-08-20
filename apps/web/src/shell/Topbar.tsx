@@ -17,9 +17,18 @@ export function Topbar({ onLogout }: TopbarProps) {
   const [profile, setProfile] = useState<ProfileDto | null>(null);
 
   useEffect(() => {
-    fetchProfile()
+    // Aborted on unmount: without it a slow /users/me resolves into a component that is gone,
+    // and in a fast sign-out → sign-in cycle the stale response can overwrite the new profile.
+    const controller = new AbortController();
+
+    fetchProfile(controller.signal)
       .then(setProfile)
-      .catch(() => setProfile(null));
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        setProfile(null);
+      });
+
+    return () => controller.abort();
   }, []);
 
   const contextLabel =

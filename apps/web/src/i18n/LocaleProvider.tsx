@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 import { DEFAULT_LOCALE, messages, type Locale, type Messages } from './messages';
 import { lookupMessage } from './useLocale';
 
@@ -24,25 +24,32 @@ interface LocaleProviderProps {
 export function LocaleProvider({ children }: LocaleProviderProps) {
   const [locale, setLocaleState] = useState<Locale>(detectBrowserLocale);
 
-  // Create a proxy that applies fallback lookup
-  const t: Messages = new Proxy(messages[locale], {
-    get: (target, prop: string | symbol) => {
-      if (typeof prop === 'string' && prop in messages[DEFAULT_LOCALE]) {
-        return lookupMessage(locale, prop as keyof Messages);
-      }
-      return Reflect.get(target, prop);
-    },
-  }) as Messages;
+  // `index.html` ships `lang="en"`, but the locale is detected at runtime and switchable from
+  // the topbar. Leaving the attribute stale makes a screen reader pronounce pt-BR copy with
+  // English phonemes — WCAG 3.1.1 Language of Page.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
-  const setLocale = (newLocale: Locale) => {
-    setLocaleState(newLocale);
-  };
+  // Proxy that applies fallback lookup. Memoized on `locale`: a fresh Proxy per render gives
+  // every consumer of `t` a new identity, defeating memoization downstream.
+  const t: Messages = useMemo(
+    () =>
+      new Proxy(messages[locale], {
+        get: (target, prop: string | symbol) => {
+          if (typeof prop === 'string' && prop in messages[DEFAULT_LOCALE]) {
+            return lookupMessage(locale, prop as keyof Messages);
+          }
+          return Reflect.get(target, prop);
+        },
+      }) as Messages,
+    [locale],
+  );
 
-  const value: LocaleContextValue = {
-    locale,
-    setLocale,
-    t,
-  };
+  const value: LocaleContextValue = useMemo(
+    () => ({ locale, setLocale: setLocaleState, t }),
+    [locale, t],
+  );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }

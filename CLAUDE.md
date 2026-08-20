@@ -51,6 +51,21 @@ Before declaring work complete:
 ## Human control
 Never automate a destructive/external action merely because the model suggests it. Respect approval policies and explicit user intent.
 
+## Design context
+
+Frontend design work reads two root files before touching UI:
+
+- `PRODUCT.md` — register (`product`), users, purpose, brand personality, anti-references,
+  design principles, accessibility target (WCAG 2.2 AA).
+- `DESIGN.md` — the visual system extracted from `apps/web`: Signal Blue accent, flat surfaces
+  with 1px hairlines, fixed rem type scale (Outfit display / Inter UI), 4px spacing grid,
+  component specs and Do's/Don'ts. Machine-readable tokens live in its YAML frontmatter;
+  `.impeccable/design.json` carries the extensions (tonal ramps, shadows, motion, snippets).
+
+Load rules of thumb: AI output always renders as a *proposal* with visible provenance and an
+explicit accept/reject path; status never communicated by color alone; one accent under 10% of
+any screen; `pt-BR` + `en-US` for every string.
+
 <!-- rtk-instructions v2 -->
 # RTK (Rust Token Killer) - Token-Optimized Commands
 
