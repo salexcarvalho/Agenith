@@ -94,3 +94,52 @@ class TaskSpecRef:
     id: uuid.UUID
     task_id: uuid.UUID
     created_at: datetime
+
+
+class TaskPlanStatus:
+    """Lifecycle of a TaskPlan (feature 031, data-model.md)."""
+
+    GENERATING = "generating"
+    PROPOSED = "proposed"
+    APPLIED = "applied"
+    SUPERSEDED = "superseded"
+    DISMISSED = "dismissed"
+    FAILED = "failed"
+
+
+TASK_PLAN_PRIORITIES: tuple[str, ...] = ("LOW", "MEDIUM", "HIGH")
+
+
+@dataclass(frozen=True)
+class TaskPlan:
+    """An AI-proposed set of tasks derived from a current Specification (feature 031).
+
+    Inert until a human applies it (ADR 0013): generating creates no Task; the apply is
+    an INTERNAL_WRITE behind 013 and is atomic — everything or nothing."""
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    specification_id: uuid.UUID
+    run_id: uuid.UUID
+    status: str
+    generated_by: uuid.UUID
+    applied_by: uuid.UUID | None
+    board_id: uuid.UUID | None
+    column_id: uuid.UUID | None
+    approval_request_id: uuid.UUID | None
+    created_at: datetime
+    updated_at: datetime
+
+
+@dataclass(frozen=True)
+class TaskPlanEntry:
+    """One proposed task within a plan; editable/removable while the plan is proposed."""
+
+    id: uuid.UUID
+    plan_id: uuid.UUID
+    position: int
+    title: str
+    description: str
+    priority: str | None
+    removed: bool
+    created_task_id: uuid.UUID | None

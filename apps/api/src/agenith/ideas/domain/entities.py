@@ -74,3 +74,49 @@ class IdeaValidationArtifact:
     id: uuid.UUID
     idea_id: uuid.UUID
     created_at: datetime
+
+
+SPECIFICATION_SECTION_KEYS: tuple[str, ...] = (
+    "objective",
+    "scope",
+    "functional_requirements",
+    "non_functional_requirements",
+    "acceptance_criteria",
+    "architecture_notes",
+    "dependencies",
+    "risks",
+    "implementation_outline",
+)
+
+
+class SpecificationStatus:
+    """Lifecycle of a SpecificationVersion (feature 030, data-model.md)."""
+
+    GENERATING = "generating"
+    DRAFT = "draft"
+    CURRENT = "current"
+    SUPERSEDED = "superseded"
+    DISCARDED = "discarded"
+    FAILED = "failed"
+
+
+@dataclass(frozen=True)
+class SpecificationVersion:
+    """One versioned, sectioned Specification attached to an Idea (feature 030).
+
+    The bridge between a product idea and technical work: AI drafts it, a human edits
+    and approves it (013-gated); approval supersedes the prior current version and
+    drives the Idea's APPROVED→PLANNED transition. Approved versions are immutable."""
+
+    id: uuid.UUID
+    idea_id: uuid.UUID
+    version: int
+    status: str
+    sections: dict[str, str]
+    source_run_id: uuid.UUID | None
+    approval_request_id: uuid.UUID | None
+    created_by: uuid.UUID
+    approved_by: uuid.UUID | None
+    created_at: datetime
+    updated_at: datetime
+    approved_at: datetime | None

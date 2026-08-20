@@ -35,8 +35,11 @@ def run(suffix: str) -> tuple[Report, dict]:
     owner, org, _workspace, project = _bootstrap(suffix, "t17owner")
     org_id, project_id = org["id"], project["id"]
 
-    status, policy, _ = owner.put(f"/projects/{project_id}/approvals/policy", {"floor": "HUMAN_REQUIRED"})
-    report.expect_status("setting the project approval floor returns 200", status, 200, policy)
+    # Real contract (013): policy is set per risk class, and the body carries autonomy_level.
+    status, policy, _ = owner.put(
+        f"/project/{project_id}/approvals/policy/EXTERNAL_WRITE", {"autonomy_level": "HUMAN_REQUIRED"}
+    )
+    report.expect_status("setting the project approval policy returns 200", status, 200, policy)
 
     # --- Scenario 1: In-app notification and read state (US1) ---
     approver = new_verified_user(suffix, "t17approver")
@@ -47,11 +50,20 @@ def run(suffix: str) -> tuple[Report, dict]:
     uninvolved = new_verified_user(suffix, "t17uninvolved")
     _onboard(owner, project_id, uninvolved, "EDITOR")
 
-    status, request, _ = owner.post(
-        f"/projects/{project_id}/approvals/requests",
-        {"risk_class": "EXTERNAL_WRITE", "resource_type": "task", "resource_id": None, "summary": "notify approver"},
+    # There is no public create-request route: a request is born when the policy check says the
+    # action needs a human (013's /internal/approvals/check), which is also what notifies approvers.
+    owner_id = owner.get("/users/me")[1]["id"]
+    status, check, _ = owner.post(
+        "/internal/approvals/check",
+        {"risk_class": "EXTERNAL_WRITE", "project_id": project_id, "actor_id": owner_id,
+         "action_context": {"summary": "notify approver"}},
     )
-    report.expect_status("creating an approval request returns 201", status, 201, request)
+    report.expect_status("the policy check returns 200", status, 200, check)
+    report.check(
+        "the check blocks pending approval and opened a request",
+        (check or {}).get("outcome") == "blocked_pending_approval" and (check or {}).get("request_id") is not None,
+        f"check={check!r}",
+    )
 
     status, notifications, _ = approver.get("/notifications")
     report.expect_status("the eligible approver's notification list returns 200", status, 200, notifications)
@@ -130,11 +142,18 @@ def run(suffix: str) -> tuple[Report, dict]:
     report.check("email_enabled is now false", (pref_updated or {}).get("email_enabled") is False, f"pref_updated={pref_updated!r}")
 
     mailpit_purge()
-    status, request2, _ = owner.post(
-        f"/projects/{project_id}/approvals/requests",
-        {"risk_class": "EXTERNAL_WRITE", "resource_type": "task", "resource_id": None, "summary": "notify pref-disabled approver"},
+    owner_id2 = owner.get("/users/me")[1]["id"]
+    status, check2, _ = owner.post(
+        "/internal/approvals/check",
+        {"risk_class": "EXTERNAL_WRITE", "project_id": project_id, "actor_id": owner_id2,
+         "action_context": {"summary": "notify pref-disabled approver"}},
     )
-    report.expect_status("creating a second approval request returns 201", status, 201, request2)
+    report.expect_status("the second policy check returns 200", status, 200, check2)
+    report.check(
+        "the second check opened a request",
+        (check2 or {}).get("request_id") is not None,
+        f"check2={check2!r}",
+    )
 
     status, pref_user_notifications, _ = pref_user.get("/notifications")
     pref_notification = next(

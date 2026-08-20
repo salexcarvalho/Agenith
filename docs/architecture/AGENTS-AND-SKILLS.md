@@ -32,12 +32,20 @@ End users do not create arbitrary agents. Community contributions may add/change
 Routes requests to appropriate official agent/skill, preserves project scope and collects outputs. It must not escalate permissions.
 
 ### Idea Analyst
+  - Board-level use (feature 029): analyzes an entire Brainstorm board in one run,
+    proposing a per-card triage (Viable / Needs analysis / Not viable) with a written
+    justification per card. The proposal is inert until a human applies it; applying is
+    an INTERNAL_WRITE gated by the approval engine.
 Validates completeness, assumptions, contradictions, risks and useful questions.
 
 ### Product Analyst
 Improves problem/value/requirements wording and checks user value.
 
 ### Project Planner
+  - Specification drafting (feature 030): drafts a nine-section Specification from an
+    APPROVED Idea (objective through implementation outline) as an Agent Run. The draft
+    is human-edited and only becomes the Idea's current Specification through a
+    013-gated human approval, which also transitions the Idea to PLANNED.
 Helps organize milestones, dependencies and planning narratives without silently creating tasks.
 
 ### Solution Architect
@@ -47,6 +55,10 @@ Suggests architecture/technical alternatives, tradeoffs and risks.
 Reviews SpecKit-ready specifications for ambiguity, completeness and consistency.
 
 ### Task Writing Assistant
+  - Task plan generation (feature 031, ADR 0013): proposes a task set from an Idea's
+    current Specification. The plan is inert; a human reviews, edits and applies it —
+    an INTERNAL_WRITE behind the approval engine — creating real Tasks linked to the
+    specification version through task_spec_refs.
 Improves a human-created task title/description/acceptance notes. It does not create a task set on its own.
 
 ### GitHub Assistant

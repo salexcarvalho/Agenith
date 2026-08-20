@@ -38,6 +38,7 @@ export interface TaskDto {
   estimate_days?: number | null;
   milestone?: boolean;
   progress?: number;
+  branch_suggestion?: string;
 }
 
 async function handle<T>(response: Response): Promise<T> {
