@@ -10,19 +10,19 @@
 - [X] T003 Models + repositories for the new tables in apps/api/src/agenith/integrations/github/infrastructure/models.py & repository.py
 - [X] T004 domain/webhook.py: verify_signature (HMAC-SHA256 constant-time), parse_event, extract_issue_refs in apps/api/src/agenith/integrations/github/domain/webhook.py
 - [X] T005 [P] Unit tests for webhook domain (signature ok/bad, #N extraction, unsupported events) in apps/api/tests/integrations/github/test_webhook_domain.py
-- [ ] T006 Webhook secret set/rotate alongside 016 connection (owner-only) in apps/api/src/agenith/integrations/github/application/connect.py & api/router.py
+- [X] T006 Webhook secret set/rotate alongside 016 connection (owner-only) in apps/api/src/agenith/integrations/github/application/connect.py & api/router.py
 
 ## Phase 3: US1 — Mirror (P1)
-- [ ] T007 [US1] process_webhook.py: dedup by delivery id, route issues/pull_request/push/check_suite, mirror updates, out-of-order drop, 202 no-effect paths in apps/api/src/agenith/integrations/github/application/process_webhook.py
-- [ ] T008 [US1] Public route POST /webhooks/github/{organization_id} (401 uniform, 202 always else) in apps/api/src/agenith/integrations/github/api/webhook_router.py
-- [ ] T009 [US1] Mirror read GET /tasks/{task_id}/integrations/github/mirror + activity entries in apps/api/src/agenith/integrations/github/api/router.py
-- [ ] T010 [P] [US1] Tests: signed issue close mirrors state w/o domain change, PR/commit/check items, dedup replay, invalid signature, unlinked 202 in apps/api/tests/integrations/github/test_webhook_mirror.py
+- [X] T007 [US1] process_webhook.py: dedup by delivery id, route issues/pull_request/push/check_suite, mirror updates, out-of-order drop, 202 no-effect paths in apps/api/src/agenith/integrations/github/application/process_webhook.py
+- [X] T008 [US1] Public route POST /webhooks/github/{organization_id} (401 uniform, 202 always else) in apps/api/src/agenith/integrations/github/api/webhook_router.py
+- [X] T009 [US1] Mirror read GET /tasks/{task_id}/integrations/github/mirror + activity entries in apps/api/src/agenith/integrations/github/api/router.py
+- [X] T010 [P] [US1] Tests: signed issue close mirrors state w/o domain change, PR/commit/check items, dedup replay, invalid signature, unlinked 202 in apps/api/tests/integrations/github/test_webhook_mirror.py
 - [ ] T011 [US1] Web: mirror panel on TaskDetail (issue state, PRs, commits, checks) + i18n in apps/web/src/features/tasks/TaskDetail.tsx
 - [ ] T012 [P] [US1] Web tests in apps/web/tests/tasks/TaskMirror.test.tsx
 
 ## Phase 4: US2 — Divergence (P2)
-- [ ] T013 [US2] Divergence computation on mirror write + clear on task move in apps/api/src/agenith/integrations/github/application/process_webhook.py & tasks move service hook
-- [ ] T014 [P] [US2] Tests: diverged set/cleared, open never diverges in apps/api/tests/integrations/github/test_webhook_divergence.py
+- [X] T013 [US2] Divergence computation on mirror write + clear on task move in apps/api/src/agenith/integrations/github/application/process_webhook.py & tasks move service hook
+- [X] T014 [P] [US2] Tests: diverged set/cleared, open never diverges in apps/api/tests/integrations/github/test_webhook_divergence.py
 - [ ] T015 [US2] Web: diverged badge on TaskDetail/board + i18n in apps/web/src/features/tasks/TaskDetail.tsx
 
 ## Phase 5: US3 — Auto-move (P3)
