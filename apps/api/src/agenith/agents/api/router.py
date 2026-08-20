@@ -313,8 +313,11 @@ def get_project_memory_route(
     db: DbSession = Depends(get_db),
 ) -> list[MemoryRecordResponse]:
     membership_repo = MembershipRepository(db)
-    if membership_repo.get_project_membership(session.user_id, project_id) is None:
-        raise _not_found()
+    # Feature 037 (ADR-0015 §3): project memory is AI-internal context — gate reads on the
+    # same capability that governs run visibility. Every pre-GUEST role has it; GUEST doesn't.
+    _require_project_capability(
+        membership_repo, session.user_id, project_id, Capability.AGENT_RUN_VIEW
+    )
 
     records = retrieve_memory(db, project_id)
     return [_memory_record_response(r) for r in records]
