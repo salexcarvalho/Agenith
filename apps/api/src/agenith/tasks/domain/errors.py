@@ -43,3 +43,7 @@ class DependencyCycle(TaskDomainError):
 
 class CrossProjectIdeaLink(TaskDomainError):
     """Task's `idea_id` references an Idea in a different Project (FR-014)."""
+
+
+class InvalidSchedule(TaskDomainError):
+    """Feature 034 — start_date after due_date, or non-positive estimate."""

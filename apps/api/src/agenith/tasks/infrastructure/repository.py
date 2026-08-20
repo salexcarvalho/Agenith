@@ -113,6 +113,12 @@ class TaskRepository:
         labels_provided: bool = False,
         assignee_ids: list[uuid.UUID] | None = None,
         assignee_ids_provided: bool = False,
+        start_date=None,
+        start_date_provided: bool = False,
+        estimate_days: float | None = None,
+        estimate_days_provided: bool = False,
+        milestone: bool | None = None,
+        progress: int | None = None,
     ) -> Task | None:
         model = self.db.query(TaskModel).filter_by(id=task_id).first()
         if model is None:
@@ -127,6 +133,14 @@ class TaskRepository:
             model.due_date = due_date
         if labels_provided:
             model.labels = labels
+        if start_date_provided:
+            model.start_date = start_date
+        if estimate_days_provided:
+            model.estimate_days = estimate_days
+        if milestone is not None:
+            model.milestone = milestone
+        if progress is not None:
+            model.progress = progress
         model.updated_at = datetime.now(UTC)
         self.db.flush()
 
@@ -376,6 +390,10 @@ class TaskRepository:
             created_at=model.created_at,
             updated_at=model.updated_at,
             assignee_ids=self.list_assignee_ids(model.id),
+            start_date=model.start_date,
+            estimate_days=float(model.estimate_days) if model.estimate_days is not None else None,
+            milestone=model.milestone,
+            progress=model.progress,
         )
 
     @staticmethod
