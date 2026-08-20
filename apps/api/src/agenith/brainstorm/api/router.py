@@ -23,6 +23,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
+from agenith.ai.domain.errors import ProviderCallFailed
 from agenith.brainstorm.application.assign_card_lane import (
     assign_card_lane as assign_card_lane_service,
 )
@@ -39,20 +40,34 @@ from agenith.brainstorm.application.move_card import move_card as move_card_serv
 from agenith.brainstorm.application.remove_card import remove_card as remove_card_service
 from agenith.brainstorm.application.remove_edge import remove_edge as remove_edge_service
 from agenith.brainstorm.application.rename_lane import rename_lane as rename_lane_service
+from agenith.brainstorm.application.review_analysis import (
+    AnalysisView,
+    get_analysis,
+    get_current_analysis,
+    rename_group,
+)
+from agenith.brainstorm.application.trigger_analysis import trigger_analysis
 from agenith.brainstorm.domain.errors import (
+    AnalysisNotApplicable,
+    AnalysisNotFound,
+    AnalysisRunning,
+    BoardEmpty,
+    BoardTooLarge,
     CanvasNotFound,
     CardNotFound,
     CrossProjectEdge,
     CrossProjectIdeaLink,
     EdgeNotFound,
+    InvalidModelOutput,
     LaneHasCards,
+    NoModelConfigured,
     SelfEdge,
 )
 from agenith.brainstorm.infrastructure.repository import BrainstormRepository
 from agenith.ideas.domain.entities import IdeaState
 from agenith.ideas.domain.errors import IdeaTitleInvalid
 from agenith.ideas.infrastructure.repository import IdeaRepository
-from agenith.identity.api.dependencies import get_current_session, get_db
+from agenith.identity.api.dependencies import get_current_session, get_db, get_settings_dep
 from agenith.identity.domain.entities import Session as SessionEntity
 from agenith.memberships.domain.capability_matrix import Capability, has_capability
 from agenith.memberships.infrastructure.repository import MembershipRepository
@@ -498,3 +513,158 @@ def remove_edge_route(
         remove_edge_service(db, edge_id)
     except EdgeNotFound:
         raise _not_found() from None
+
+
+# --- Board analysis (feature 029) ---
+
+
+class AnalysisEntryResponse(BaseModel):
+    id: UUID
+    card_id: UUID
+    justification: str
+    resolution: str
+
+
+class AnalysisGroupResponse(BaseModel):
+    id: UUID
+    name: str
+    position: str
+    lane_id: UUID | None
+    entries: list[AnalysisEntryResponse]
+
+
+class AnalysisResponse(BaseModel):
+    id: UUID
+    status: str
+    run_id: UUID
+    triggered_by: UUID
+    applied_by: UUID | None
+    approval_request_id: UUID | None
+    created_at: datetime
+    groups: list[AnalysisGroupResponse]
+
+
+def _analysis_response(view: AnalysisView) -> AnalysisResponse:
+    return AnalysisResponse(
+        id=view.analysis.id,
+        status=view.analysis.status,
+        run_id=view.analysis.run_id,
+        triggered_by=view.analysis.triggered_by,
+        applied_by=view.analysis.applied_by,
+        approval_request_id=view.analysis.approval_request_id,
+        created_at=view.analysis.created_at,
+        groups=[
+            AnalysisGroupResponse(
+                id=group.id,
+                name=group.name,
+                position=group.position,
+                lane_id=group.lane_id,
+                entries=[
+                    AnalysisEntryResponse(
+                        id=e.id, card_id=e.card_id, justification=e.justification, resolution=e.resolution
+                    )
+                    for e in view.entries_by_group.get(group.id, [])
+                ],
+            )
+            for group in view.groups
+        ],
+    )
+
+
+@router.post("/projects/{project_id}/brainstorm/analyses", status_code=status.HTTP_201_CREATED)
+def trigger_analysis_route(
+    project_id: UUID,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+    settings=Depends(get_settings_dep),
+) -> AnalysisResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_CARD_EDIT)
+    try:
+        analysis = trigger_analysis(db, settings.AI_CREDENTIAL_ENCRYPTION_KEY, session.user_id, project_id)
+    except BoardEmpty:
+        raise _bad_request("board_empty") from None
+    except BoardTooLarge:
+        raise _bad_request("board_too_large") from None
+    except AnalysisRunning:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "analysis_running"}}
+        ) from None
+    except NoModelConfigured:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"error": {"code": "no_model_configured"}},
+        ) from None
+    except InvalidModelOutput:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail={"error": {"code": "invalid_model_output"}}
+        ) from None
+    except ProviderCallFailed:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail={"error": {"code": "provider_call_failed"}}
+        ) from None
+    view = get_analysis(db, project_id, analysis.id)
+    return _analysis_response(view)
+
+
+@router.get("/projects/{project_id}/brainstorm/analyses/current")
+def get_current_analysis_route(
+    project_id: UUID,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+) -> AnalysisResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_VIEW)
+    try:
+        view = get_current_analysis(db, project_id)
+    except AnalysisNotFound:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail={"error": {"code": "not_found"}}
+        ) from None
+    return _analysis_response(view)
+
+
+@router.get("/projects/{project_id}/brainstorm/analyses/{analysis_id}")
+def get_analysis_route(
+    project_id: UUID,
+    analysis_id: UUID,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+) -> AnalysisResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_VIEW)
+    try:
+        view = get_analysis(db, project_id, analysis_id)
+    except AnalysisNotFound:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail={"error": {"code": "not_found"}}
+        ) from None
+    return _analysis_response(view)
+
+
+class RenameAnalysisGroupRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=200)
+
+
+@router.patch("/projects/{project_id}/brainstorm/analyses/{analysis_id}/groups/{group_id}")
+def rename_analysis_group_route(
+    project_id: UUID,
+    analysis_id: UUID,
+    group_id: UUID,
+    body: RenameAnalysisGroupRequest,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+) -> AnalysisGroupResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_CARD_EDIT)
+    try:
+        group = rename_group(db, project_id, analysis_id, group_id, body.name)
+    except AnalysisNotFound:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail={"error": {"code": "not_found"}}
+        ) from None
+    except AnalysisNotApplicable:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "analysis_not_applicable"}}
+        ) from None
+    return AnalysisGroupResponse(id=group.id, name=group.name, position=group.position, lane_id=group.lane_id, entries=[])

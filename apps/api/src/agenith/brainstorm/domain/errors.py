@@ -62,5 +62,9 @@ class AnalysisNotApplicable(BrainstormDomainError):
     """The analysis is not in `proposed` state (applied/dismissed/superseded/failed)."""
 
 
+class NoModelConfigured(BrainstormDomainError):
+    """The Workspace has no enabled model in its effective catalog (029 FR-016)."""
+
+
 class InvalidModelOutput(BrainstormDomainError):
     """The model's response failed strict validation (029, research D2) — no partial proposal."""

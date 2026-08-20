@@ -29,12 +29,12 @@ US3 (re-run & supersession, P3).
 
 ## Phase 3: US1 — Analyze the board and review the proposal (P1)
 
-- [ ] T008 [US1] trigger_analysis service: empty/too-large/busy guards, 012 run via start_run/execute path, gateway call, output validation, proposal persistence, supersession of prior proposed, failed-run handling in apps/api/src/agenith/brainstorm/application/trigger_analysis.py
-- [ ] T009 [US1] review services (get current, get by id) in apps/api/src/agenith/brainstorm/application/review_analysis.py
-- [ ] T010 [US1] Routes POST /brainstorm/analyses, GET /analyses/current, GET /analyses/{id} per contracts/analysis-api.md in apps/api/src/agenith/brainstorm/api/router.py
-- [ ] T011 [P] [US1] Tests: trigger happy path creates run+proposal covering every card; artifact+usage recorded in apps/api/tests/brainstorm/test_trigger_analysis.py
-- [ ] T012 [P] [US1] Tests: board_empty, board_too_large (121 cards), analysis_running (schema race), no_model_configured, provider failure → failed status in apps/api/tests/brainstorm/test_trigger_analysis_guards.py
-- [ ] T013 [P] [US1] Tests: RBAC — VIEWER cannot trigger; non-member 404; reader can GET current in apps/api/tests/brainstorm/test_analysis_authz.py
+- [X] T008 [US1] trigger_analysis service: empty/too-large/busy guards, 012 run via start_run/execute path, gateway call, output validation, proposal persistence, supersession of prior proposed, failed-run handling in apps/api/src/agenith/brainstorm/application/trigger_analysis.py
+- [X] T009 [US1] review services (get current, get by id) in apps/api/src/agenith/brainstorm/application/review_analysis.py
+- [X] T010 [US1] Routes POST /brainstorm/analyses, GET /analyses/current, GET /analyses/{id} per contracts/analysis-api.md in apps/api/src/agenith/brainstorm/api/router.py
+- [X] T011 [P] [US1] Tests: trigger happy path creates run+proposal covering every card; artifact+usage recorded in apps/api/tests/brainstorm/test_trigger_analysis.py
+- [X] T012 [P] [US1] Tests: board_empty, board_too_large (121 cards), analysis_running (schema race), no_model_configured, provider failure → failed status in apps/api/tests/brainstorm/test_trigger_analysis_guards.py
+- [X] T013 [P] [US1] Tests: RBAC — VIEWER cannot trigger; non-member 404; reader can GET current in apps/api/tests/brainstorm/test_analysis_authz.py
 - [ ] T014 [US1] Web: analysis client (trigger/current/get) in apps/web/src/features/brainstorm/api/analysisClient.ts
 - [ ] T015 [US1] Web: "Analyze board" action + proposal overlay (groups, per-card justification, loading/error/empty states) in apps/web/src/features/brainstorm/AnalysisOverlay.tsx + Canvas.tsx wiring
 - [ ] T016 [P] [US1] Web tests: overlay renders proposal, board unchanged until apply in apps/web/tests/brainstorm/AnalysisOverlay.test.tsx
