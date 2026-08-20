@@ -16,16 +16,16 @@ US3 (re-run & supersession, P3).
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm dev Postgres up, `apps/api/.venv` synced, `apps/web` deps installed
+- [X] T001 Confirm dev Postgres up, `apps/api/.venv` synced, `apps/web` deps installed
 
 ## Phase 2: Foundational (blocking prerequisites)
 
-- [ ] T002 Add analysis domain entities (BoardAnalysis, AnalysisGroup, AnalysisEntry, AnalysisStatus, EntryResolution) in apps/api/src/agenith/brainstorm/domain/entities.py
-- [ ] T003 [P] Add domain errors (BoardEmpty, BoardTooLarge, AnalysisRunning, AnalysisNotApplicable, InvalidModelOutput) in apps/api/src/agenith/brainstorm/domain/errors.py
-- [ ] T004 Add SQLAlchemy models for the 3 tables per data-model.md in apps/api/src/agenith/brainstorm/infrastructure/models.py
-- [ ] T005 Alembic migration: brainstorm_analyses/_groups/_entries + partial unique index `(project_id) WHERE status IN ('running','proposed')` in apps/api/migrations/versions/
-- [ ] T006 Repository methods (create analysis w/ groups+entries, get current/by id, update statuses/resolutions, supersede) in apps/api/src/agenith/brainstorm/infrastructure/repository.py
-- [ ] T007 [P] Prompt assembly + strict-JSON output validation (all-or-nothing per research D2) in apps/api/src/agenith/brainstorm/domain/analysis_prompt.py
+- [X] T002 Add analysis domain entities (BoardAnalysis, AnalysisGroup, AnalysisEntry, AnalysisStatus, EntryResolution) in apps/api/src/agenith/brainstorm/domain/entities.py
+- [X] T003 [P] Add domain errors (BoardEmpty, BoardTooLarge, AnalysisRunning, AnalysisNotApplicable, InvalidModelOutput) in apps/api/src/agenith/brainstorm/domain/errors.py
+- [X] T004 Add SQLAlchemy models for the 3 tables per data-model.md in apps/api/src/agenith/brainstorm/infrastructure/models.py
+- [X] T005 Alembic migration: brainstorm_analyses/_groups/_entries + partial unique index `(project_id) WHERE status IN ('running','proposed')` in apps/api/migrations/versions/
+- [X] T006 Repository methods (create analysis w/ groups+entries, get current/by id, update statuses/resolutions, supersede) in apps/api/src/agenith/brainstorm/infrastructure/repository.py
+- [X] T007 [P] Prompt assembly + strict-JSON output validation (all-or-nothing per research D2) in apps/api/src/agenith/brainstorm/domain/analysis_prompt.py
 
 ## Phase 3: US1 — Analyze the board and review the proposal (P1)
 
