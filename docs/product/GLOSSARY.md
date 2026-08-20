@@ -26,3 +26,8 @@
   validated Idea and technical work — AI-drafted, human-edited, approval-gated.
   Approving a draft makes it the Idea's single current Specification (superseding the
   previous one) and moves the Idea to PLANNED. Approved versions are immutable.
+
+- **Task plan**: an AI-proposed set of tasks derived from an approved Specification —
+  inert until a human applies it (atomically, policy-gated), which creates real Tasks
+  each linked to the generating specification version. Completes the traceability chain
+  Idea → Specification → Task (ADR 0013).

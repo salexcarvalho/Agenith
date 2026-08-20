@@ -34,6 +34,7 @@ import check_017_notifications
 import check_028_brainstorm_lanes
 import check_029_board_analysis
 import check_030_idea_specification
+import check_031_task_plans  # noqa: E402
 from harness import Session, die, summarize
 
 FEATURES = {
@@ -56,6 +57,7 @@ FEATURES = {
     "028": check_028_brainstorm_lanes.run,
     "029": check_029_board_analysis.run,
     "030": check_030_idea_specification.run,
+    "031": check_031_task_plans.run,
 }
 
 

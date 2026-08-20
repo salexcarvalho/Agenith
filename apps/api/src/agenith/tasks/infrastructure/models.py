@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Date, ForeignKey, Index, String, UniqueConstraint, func
+from sqlalchemy import Date, ForeignKey, Index, Integer, String, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -188,7 +188,9 @@ class TaskGithubRefModel(Base):
 
 
 class TaskSpecRefModel(Base):
-    """Inert Spec-link extensibility point (FR-015). No rows created by this feature."""
+    """Spec-link extensibility point (007 FR-015), activated by feature 031: rows are written
+    only by apply_task_plan, one per created task, pointing at the generating specification
+    version."""
 
     __tablename__ = "task_spec_refs"
 
@@ -196,6 +198,70 @@ class TaskSpecRefModel(Base):
     task_id: Mapped[uuid.UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("tasks.id"), nullable=False
     )
+    specification_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("idea_specifications.id"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(nullable=False, server_default=func.now())
 
     __table_args__ = (Index("ix_task_spec_refs_task_id", "task_id"),)
+
+
+class TaskPlanModel(Base):
+    """An AI-proposed task set from a Specification (feature 031, data-model.md)."""
+
+    __tablename__ = "task_plans"
+
+    id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("projects.id"), nullable=False
+    )
+    specification_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("idea_specifications.id"), nullable=False
+    )
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("agent_runs.id"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(String, nullable=False)
+    generated_by: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+    )
+    applied_by: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    board_id: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    column_id: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    approval_request_id: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (
+        Index("ix_task_plans_project_id", "project_id"),
+        Index("ix_task_plans_specification_id", "specification_id"),
+        Index(
+            "uq_task_plans_one_applicable",
+            "specification_id",
+            unique=True,
+            postgresql_where=text("status IN ('generating', 'proposed')"),
+        ),
+    )
+
+
+class TaskPlanEntryModel(Base):
+    __tablename__ = "task_plan_entries"
+
+    id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    plan_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("task_plans.id", ondelete="CASCADE"), nullable=False
+    )
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    description: Mapped[str] = mapped_column(String, nullable=False)
+    priority: Mapped[str | None] = mapped_column(String, nullable=True)
+    removed: Mapped[bool] = mapped_column(nullable=False, default=False)
+    created_task_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("tasks.id"), nullable=True
+    )
+
+    __table_args__ = (Index("ix_task_plan_entries_plan_id", "plan_id"),)

@@ -55,6 +55,10 @@ Suggests architecture/technical alternatives, tradeoffs and risks.
 Reviews SpecKit-ready specifications for ambiguity, completeness and consistency.
 
 ### Task Writing Assistant
+  - Task plan generation (feature 031, ADR 0013): proposes a task set from an Idea's
+    current Specification. The plan is inert; a human reviews, edits and applies it —
+    an INTERNAL_WRITE behind the approval engine — creating real Tasks linked to the
+    specification version through task_spec_refs.
 Improves a human-created task title/description/acceptance notes. It does not create a task set on its own.
 
 ### GitHub Assistant
