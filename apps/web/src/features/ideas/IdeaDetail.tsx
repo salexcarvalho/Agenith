@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
+import { SpecificationPanel } from './SpecificationPanel';
 import { fetchProfile } from '../settings/api/settingsClient';
 import {
   addIdeaComment,
@@ -192,6 +193,14 @@ export function IdeaDetail() {
             </div>
           </section>
         </div>
+      )}
+      {idea && (
+        <SpecificationPanel
+          projectId={idea.project_id}
+          ideaId={idea.id}
+          ideaState={idea.state}
+          onIdeaChanged={() => void reload()}
+        />
       )}
     </section>
   );

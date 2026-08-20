@@ -31,8 +31,8 @@ approval-blocked coverage, state-guard negatives.
 - [X] T009 [US1] Routes POST specifications, GET list, GET current in apps/api/src/agenith/ideas/api/router.py
 - [X] T010 [P] [US1] Tests: happy path (9 sections, run traceable), state guards, no-model, invalid output, busy in apps/api/tests/ideas/test_specification_draft.py
 - [X] T011 [P] [US1] Tests: RBAC on draft/read routes in apps/api/tests/ideas/test_specification_authz.py
-- [ ] T012 [US1] Web: specificationClient.ts + Specification tab (request draft, render sections, loading/error) in apps/web/src/features/ideas/
-- [ ] T013 [P] [US1] i18n keys pt-BR + en-US
+- [X] T012 [US1] Web: specificationClient.ts + Specification tab (request draft, render sections, loading/error) in apps/web/src/features/ideas/
+- [X] T013 [P] [US1] i18n keys pt-BR + en-US
 
 ## Phase 4: US2 — Edit + approve (P2)
 
@@ -41,14 +41,14 @@ approval-blocked coverage, state-guard negatives.
 - [X] T016 [US2] discard_specification in apps/api/src/agenith/ideas/application/discard_specification.py
 - [X] T017 [US2] Routes PATCH section, POST approve, POST discard in apps/api/src/agenith/ideas/api/router.py
 - [X] T018 [P] [US2] Tests: edit round-trip, immutability, approve AUTO (idea PLANNED, attribution), blocked 202 writes nothing then re-drive, discard in apps/api/tests/ideas/test_specification_approve.py
-- [ ] T019 [US2] Web: section editor (draft only), approve/discard, approval-pending state in apps/web/src/features/ideas/SpecificationTab.tsx
-- [ ] T020 [P] [US2] Web tests: editor gating by status, 202 rendering in apps/web/tests/ideas/SpecificationTab.test.tsx
-- [ ] T021 [P] [US2] i18n keys pt-BR + en-US
+- [X] T019 [US2] Web: section editor (draft only), approve/discard, approval-pending state in apps/web/src/features/ideas/SpecificationTab.tsx
+- [X] T020 [P] [US2] Web tests: editor gating by status, 202 rendering in apps/web/tests/ideas/SpecificationTab.test.tsx
+- [X] T021 [P] [US2] i18n keys pt-BR + en-US
 
 ## Phase 5: US3 — Versions (P3)
 
 - [ ] T022 [US3] Tests: v2 draft with v1 current; approve v2 supersedes v1; history lineage in apps/api/tests/ideas/test_specification_versions.py
-- [ ] T023 [US3] Web: version history list + current flag in SpecificationTab.tsx
+- [X] T023 [US3] Web: version history list + current flag in SpecificationTab.tsx
 
 ## Phase 6: Polish
 
