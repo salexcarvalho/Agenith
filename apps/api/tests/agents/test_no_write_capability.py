@@ -53,6 +53,9 @@ _ALLOWED_CROSS_MODULE_IMPORTS = {
     # Feature 021's correlation-ID binding (FR-008) — cross-cutting telemetry infra, not a domain
     # write, same precedent as the audit-trail helper above.
     "agenith.observability.correlation",
+    # Feature 038's model-policy READ (get_model_policy only) for resolution order — the
+    # write path (update_model_policy) is exercised solely by 010/038's own router, never here.
+    "agenith.ai.application.model_policy",
 }
 
 # Modules this feature's application layer must NEVER import from, beyond the explicit

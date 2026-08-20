@@ -139,12 +139,13 @@ class TestFallback:
 
     def test_invalid_policy_fails_safe_to_legacy(self, client, sent_emails, monkeypatch):
         org, ws, project = _setup(client, sent_emails, "fb-safe")
-        entry_a = _add_entry(client, org["id"], "model-a")
+        _add_entry(client, org["id"], "model-a")
         entry_b = _add_entry(client, org["id"], "model-b")
         put_resp = client.put(
             f"/workspaces/{ws['id']}/ai/model-policy",
             json={"default_entry_id": entry_b["id"], "agent_overrides": {}},
         )
+        assert put_resp.status_code == 200, put_resp.text
         # disable the policy's default afterwards — resolution must skip it, not crash
         client.patch(f"/organizations/{org['id']}/ai/catalog/{entry_b['id']}", json={"enabled": False})
         calls: list[str] = []

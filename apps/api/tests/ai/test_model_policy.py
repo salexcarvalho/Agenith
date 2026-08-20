@@ -18,7 +18,7 @@ def _catalog_entries(client, ws_id):
 
 class TestModelPolicy:
     def test_get_empty_policy(self, client, sent_emails):
-        org, ws, _ = setup_eligible_model(client, sent_emails, "pol-empty")
+        _org, ws, _ = setup_eligible_model(client, sent_emails, "pol-empty")
         resp = client.get(f"/workspaces/{ws['id']}/ai/model-policy")
         assert resp.status_code == 200, resp.text
         assert resp.json() == {"default_entry_id": None, "fallback_entry_id": None, "agent_overrides": {}}
@@ -53,7 +53,7 @@ class TestModelPolicy:
         assert resp.json()["detail"]["error"]["code"] == "entry_not_eligible"
 
     def test_unknown_agent_rejected(self, client, sent_emails):
-        org, ws, _ = setup_eligible_model(client, sent_emails, "pol-agent")
+        _org, ws, _ = setup_eligible_model(client, sent_emails, "pol-agent")
         entries = _catalog_entries(client, ws["id"])
         resp = client.put(
             f"/workspaces/{ws['id']}/ai/model-policy",
