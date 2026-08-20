@@ -44,12 +44,12 @@ US3 (re-run & supersession, P3).
 
 ## Phase 4: US2 — Apply the proposal as a human decision (P2)
 
-- [ ] T018 [US2] rename_group service (proposed-only guard) in apps/api/src/agenith/brainstorm/application/review_analysis.py
-- [ ] T019 [US2] apply_analysis service: 013 INTERNAL_WRITE check first (blocked stores approval_request_id, writes nothing), create-or-reuse lane case-insensitively via 028 create_lane, assign via 028 assign_card_lane as applying user, skipped for deleted cards, resolutions, idea_classified activity (006) in apps/api/src/agenith/brainstorm/application/apply_analysis.py
-- [ ] T020 [US2] dismiss_analysis service in apps/api/src/agenith/brainstorm/application/dismiss_analysis.py
-- [ ] T021 [US2] Routes PATCH groups/{id}, POST apply, POST dismiss in apps/api/src/agenith/brainstorm/api/router.py
-- [ ] T022 [P] [US2] Tests: full apply, partial apply, rename-then-apply, lane reuse, skipped deleted card in apps/api/tests/brainstorm/test_apply_analysis.py
-- [ ] T023 [P] [US2] Tests: approval-blocked apply writes nothing then proceeds on approval; capability lost between trigger and apply denies (FR-017); idea activity carries justification+run id in apps/api/tests/brainstorm/test_apply_analysis_policy.py
+- [X] T018 [US2] rename_group service (proposed-only guard) in apps/api/src/agenith/brainstorm/application/review_analysis.py
+- [X] T019 [US2] apply_analysis service: 013 INTERNAL_WRITE check first (blocked stores approval_request_id, writes nothing), create-or-reuse lane case-insensitively via 028 create_lane, assign via 028 assign_card_lane as applying user, skipped for deleted cards, resolutions, idea_classified activity (006) in apps/api/src/agenith/brainstorm/application/apply_analysis.py
+- [X] T020 [US2] dismiss_analysis service in apps/api/src/agenith/brainstorm/application/dismiss_analysis.py
+- [X] T021 [US2] Routes PATCH groups/{id}, POST apply, POST dismiss in apps/api/src/agenith/brainstorm/api/router.py
+- [X] T022 [P] [US2] Tests: full apply, partial apply, rename-then-apply, lane reuse, skipped deleted card in apps/api/tests/brainstorm/test_apply_analysis.py
+- [X] T023 [P] [US2] Tests: approval-blocked apply writes nothing then proceeds on approval; capability lost between trigger and apply denies (FR-017); idea activity carries justification+run id in apps/api/tests/brainstorm/test_apply_analysis_policy.py
 - [ ] T024 [US2] Web: overlay apply flow (accept all / per-card / dismiss, group rename, approval-pending state) in apps/web/src/features/brainstorm/AnalysisOverlay.tsx
 - [ ] T025 [P] [US2] Web tests: per-card accept/reject wiring, pending-approval rendering in apps/web/tests/brainstorm/AnalysisApply.test.tsx
 - [ ] T026 [P] [US2] i18n: US2 strings in pt-BR + en-US in apps/web/src/i18n/messages.ts

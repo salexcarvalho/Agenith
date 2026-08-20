@@ -21,9 +21,11 @@ from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from agenith.ai.domain.errors import ProviderCallFailed
+from agenith.brainstorm.application.apply_analysis import apply_analysis
 from agenith.brainstorm.application.assign_card_lane import (
     assign_card_lane as assign_card_lane_service,
 )
@@ -34,6 +36,7 @@ from agenith.brainstorm.application.create_card import (
 from agenith.brainstorm.application.create_edge import create_edge as create_edge_service
 from agenith.brainstorm.application.create_lane import create_lane as create_lane_service
 from agenith.brainstorm.application.delete_lane import delete_lane as delete_lane_service
+from agenith.brainstorm.application.dismiss_analysis import dismiss_analysis
 from agenith.brainstorm.application.get_or_create_canvas import get_or_create_canvas
 from agenith.brainstorm.application.list_cards_filtered import list_cards_filtered
 from agenith.brainstorm.application.move_card import move_card as move_card_service
@@ -668,3 +671,88 @@ def rename_analysis_group_route(
             status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "analysis_not_applicable"}}
         ) from None
     return AnalysisGroupResponse(id=group.id, name=group.name, position=group.position, lane_id=group.lane_id, entries=[])
+
+
+class ApplyAnalysisEntryDecision(BaseModel):
+    entry_id: UUID
+    resolution: str = Field(..., pattern="^(accepted|rejected)$")
+
+
+class ApplyAnalysisRequest(BaseModel):
+    entries: list[ApplyAnalysisEntryDecision] | None = None
+
+
+class ApplyAnalysisResponse(BaseModel):
+    applied: list[UUID]
+    rejected: list[UUID]
+    skipped: list[UUID]
+    analysis: AnalysisResponse
+
+
+class BlockedApplyResponse(BaseModel):
+    approval_request_id: UUID
+
+
+@router.post("/projects/{project_id}/brainstorm/analyses/{analysis_id}/apply")
+def apply_analysis_route(
+    project_id: UUID,
+    analysis_id: UUID,
+    body: ApplyAnalysisRequest | None = None,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+    settings=Depends(get_settings_dep),
+):
+    membership_repo = MembershipRepository(db)
+    # FR-017: capability is required at apply time, not merely at analysis time.
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_CARD_EDIT)
+
+    resolutions = None
+    if body is not None and body.entries is not None:
+        resolutions = {d.entry_id: d.resolution for d in body.entries}
+
+    try:
+        result = apply_analysis(db, session.user_id, project_id, analysis_id, resolutions, settings)
+    except AnalysisNotFound:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail={"error": {"code": "not_found"}}
+        ) from None
+    except AnalysisNotApplicable:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "analysis_not_applicable"}}
+        ) from None
+
+    if result.blocked_approval_request_id is not None:
+        # 202: accepted for later — nothing was written (FR-010).
+        return JSONResponse(
+            status_code=status.HTTP_202_ACCEPTED,
+            content={"approval_request_id": str(result.blocked_approval_request_id)},
+        )
+
+    view = get_analysis(db, project_id, analysis_id)
+    return ApplyAnalysisResponse(
+        applied=result.applied, rejected=result.rejected, skipped=result.skipped,
+        analysis=_analysis_response(view),
+    )
+
+
+@router.post("/projects/{project_id}/brainstorm/analyses/{analysis_id}/dismiss")
+def dismiss_analysis_route(
+    project_id: UUID,
+    analysis_id: UUID,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+) -> AnalysisResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.BRAINSTORM_CARD_EDIT)
+    try:
+        dismiss_analysis(db, session.user_id, project_id, analysis_id)
+    except AnalysisNotFound:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail={"error": {"code": "not_found"}}
+        ) from None
+    except AnalysisNotApplicable:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "analysis_not_applicable"}}
+        ) from None
+    view = get_analysis(db, project_id, analysis_id)
+    return _analysis_response(view)
