@@ -3,13 +3,13 @@
 **Input**: plan.md, spec.md (US1 mirror P1, US2 divergence P2, US3 auto-move P3)
 
 ## Phase 1: Setup
-- [ ] T001 Confirm dev stack up, migration numbering vs main head (0021)
+- [X] T001 Confirm dev stack up, migration numbering vs main head (0021)
 
 ## Phase 2: Foundational
-- [ ] T002 Migration 0025_github_inbound_sync.py: webhook_deliveries, github_ref_items, task_github_refs +issue_state/+issue_state_updated_at/+diverged, project_sync_settings, github_connections +encrypted_webhook_secret in apps/api/migrations/versions/0025_github_inbound_sync.py
-- [ ] T003 Models + repositories for the new tables in apps/api/src/agenith/integrations/github/infrastructure/models.py & repository.py
-- [ ] T004 domain/webhook.py: verify_signature (HMAC-SHA256 constant-time), parse_event, extract_issue_refs in apps/api/src/agenith/integrations/github/domain/webhook.py
-- [ ] T005 [P] Unit tests for webhook domain (signature ok/bad, #N extraction, unsupported events) in apps/api/tests/integrations/github/test_webhook_domain.py
+- [X] T002 Migration 0025_github_inbound_sync.py: webhook_deliveries, github_ref_items, task_github_refs +issue_state/+issue_state_updated_at/+diverged, project_sync_settings, github_connections +encrypted_webhook_secret in apps/api/migrations/versions/0025_github_inbound_sync.py
+- [X] T003 Models + repositories for the new tables in apps/api/src/agenith/integrations/github/infrastructure/models.py & repository.py
+- [X] T004 domain/webhook.py: verify_signature (HMAC-SHA256 constant-time), parse_event, extract_issue_refs in apps/api/src/agenith/integrations/github/domain/webhook.py
+- [X] T005 [P] Unit tests for webhook domain (signature ok/bad, #N extraction, unsupported events) in apps/api/tests/integrations/github/test_webhook_domain.py
 - [ ] T006 Webhook secret set/rotate alongside 016 connection (owner-only) in apps/api/src/agenith/integrations/github/application/connect.py & api/router.py
 
 ## Phase 3: US1 — Mirror (P1)

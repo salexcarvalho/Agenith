@@ -183,6 +183,10 @@ class TaskGithubRefModel(Base):
     status: Mapped[str | None] = mapped_column(nullable=True)
     approval_request_id: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
     repository_link_id: Mapped[uuid.UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    # feature 033 additions (mirror only — ADR-0014 §1):
+    issue_state: Mapped[str | None] = mapped_column(nullable=True)
+    issue_state_updated_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    diverged: Mapped[bool] = mapped_column(nullable=False, server_default="false", default=False)
 
     __table_args__ = (Index("ix_task_github_refs_task_id", "task_id"),)
 
