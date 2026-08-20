@@ -122,3 +122,27 @@ export async function getIssueStatus(taskId: string): Promise<IssueStatusDto | n
   if (response.status === 404) return null;
   return handle<IssueStatusDto>(response);
 }
+
+export interface MirrorItemDto {
+  kind: 'pr' | 'commit' | 'check';
+  identifier: string;
+  url: string | null;
+  state: string | null;
+}
+
+export interface MirrorRefDto {
+  external_id: string;
+  external_url: string | null;
+  issue_state: string | null;
+  issue_state_updated_at: string | null;
+  diverged: boolean;
+  items: MirrorItemDto[];
+}
+
+/** Feature 033: mirrored GitHub state (issue/PR/commit/check) for a linked task. */
+export async function fetchMirror(taskId: string): Promise<MirrorRefDto[] | null> {
+  const response = await fetch(`/tasks/${taskId}/integrations/github/mirror`, { credentials: 'include' });
+  if (response.status === 404) return null;
+  const body = await handle<{ refs: MirrorRefDto[] }>(response);
+  return body.refs;
+}
