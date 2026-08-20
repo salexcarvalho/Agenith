@@ -12,7 +12,7 @@
 .brainstorm-toolbar {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--z-sticky);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -96,10 +96,12 @@
   border-color: var(--color-accent);
 }
 
+/* Local lift among sibling cards, not a page layer — deliberately a bare number rather than
+   a token from the global stacking scale, which would overstate what this is. */
 .brainstorm-card[data-dragging='true'] {
   cursor: grabbing;
   box-shadow: var(--shadow-lg);
-  z-index: 5;
+  z-index: 1;
 }
 
 .brainstorm-card > button:first-child {
@@ -230,3 +232,114 @@
   max-width: 7rem;
 }
 
+
+/* Board analysis overlay (feature 029) — the AI Proposal pattern from DESIGN.md: proposal
+   badge + provenance, explicit accept/reject, flat surface with hairline border. */
+.analysis-overlay {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-primary);
+}
+
+.analysis-overlay-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.analysis-overlay-header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-heading-sm);
+}
+
+.analysis-overlay-close {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.analysis-overlay-close:hover {
+  background: var(--color-surface-tertiary);
+  color: var(--color-text-primary);
+}
+
+.analysis-approval-pending {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
+  border-radius: var(--radius-sm);
+  color: var(--color-warning);
+}
+
+.analysis-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-3);
+}
+
+.analysis-group h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-heading-sm);
+}
+
+.analysis-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.analysis-entry {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.analysis-entry p {
+  margin: var(--space-1) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.analysis-entry-decision {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.analysis-entry-decision label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.analysis-group-rename {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  margin-bottom: var(--space-1);
+}
+
+.analysis-overlay-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

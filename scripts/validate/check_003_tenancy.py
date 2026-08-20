@@ -17,6 +17,19 @@ def new_verified_user(suffix: str, label: str) -> Session:
     session = Session(label)
     email = f"{label}-{suffix}@example.com"
     status, body, _ = session.post("/auth/register", {"email": email, "password": PASSWORD})
+    if status == 429:
+        # The registration limiter keys on client IP (5 per 15 minutes) and a single feature
+        # can legitimately register more than that (017 alone creates six users). run.py
+        # already clears the counters between features; inside one, clear and retry once —
+        # the counters are ephemeral and non-authoritative (Constitution X).
+        import subprocess
+
+        subprocess.run(
+            ["docker", "compose", "exec", "-T", "redis", "sh", "-c",
+             "redis-cli --scan --pattern 'auth:*' | xargs -r redis-cli del"],
+            capture_output=True, text=True, check=False,
+        )
+        status, body, _ = session.post("/auth/register", {"email": email, "password": PASSWORD})
     if status != 201:
         raise RuntimeError(f"could not register {email} ({status}: {body!r})")
     token = _token_for(email, "verif")

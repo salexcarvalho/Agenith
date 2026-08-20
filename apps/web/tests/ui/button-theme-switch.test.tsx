@@ -44,7 +44,9 @@ describe('Button - Theme Switching (FR-006, FR-007)', () => {
     for (const [variant, token] of [
       ['primary', '--color-accent'],
       ['secondary', '--color-surface-secondary'],
-      ['tertiary', '--color-accent'],
+      // Tertiary's hover fill is the accent wash, so its label uses the ink-grade accent
+      // (`--color-accent-strong`) — same token discipline, a value that clears 4.5:1 there.
+      ['tertiary', '--color-accent-strong'],
       ['danger', '--color-error'],
     ] as const) {
       expect(variantRule(variant), `${variant} should use ${token}`).toContain(`var(${token})`);

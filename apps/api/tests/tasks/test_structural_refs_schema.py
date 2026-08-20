@@ -14,14 +14,16 @@ pytestmark = pytest.mark.skipif(
 
 class TestStructuralRefsSchema:
     def test_tables_exist_with_only_minimal_columns(self, db_engine):
-        """`task_attachment_refs`/`task_spec_refs` remain inert per feature 007's own scope.
-        `task_github_refs` is deliberately extended additively by feature 016 (data-model.md's
-        explicit "extends 007's existing table additively") — its minimal-column invariant is
-        retired here in favor of 016's own schema/behavior tests."""
+        """`task_attachment_refs` remains inert per feature 007's own scope. `task_github_refs`
+        (016) and `task_spec_refs` (031) are the two extensibility points deliberately extended
+        additively — each minimal-column invariant is retired in favor of the extending
+        feature's own schema/behavior tests."""
         inspector = inspect(db_engine)
-        for table in ("task_attachment_refs", "task_spec_refs"):
-            columns = {col["name"] for col in inspector.get_columns(table)}
-            assert columns == {"id", "task_id", "created_at"}
+        columns = {col["name"] for col in inspector.get_columns("task_attachment_refs")}
+        assert columns == {"id", "task_id", "created_at"}
+
+        spec_ref_columns = {col["name"] for col in inspector.get_columns("task_spec_refs")}
+        assert {"id", "task_id", "created_at", "specification_id"}.issubset(spec_ref_columns)
 
         github_columns = {col["name"] for col in inspector.get_columns("task_github_refs")}
         assert github_columns == {

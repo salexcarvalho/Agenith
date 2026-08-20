@@ -106,8 +106,26 @@ def parse_npm_audit(raw: dict) -> list[Finding]:
 
 
 def parse_secret_scan(raw: dict) -> list[Finding]:
+    # gitleaks-action emits SARIF (runs[].results[]); a bare gitleaks JSON report is a list.
+    # The old shape-guess returned [] for a SARIF dict, which would have waved through a real
+    # leak — a checker that cannot see findings is worse than no checker.
+    if isinstance(raw, dict) and "runs" in raw:
+        items = [
+            {
+                "RuleID": result.get("ruleId"),
+                "File": (result.get("locations") or [{}])[0]
+                .get("physicalLocation", {})
+                .get("artifactLocation", {})
+                .get("uri", ""),
+            }
+            for run in raw.get("runs", [])
+            for result in run.get("results", [])
+        ]
+    else:
+        items = raw.get("findings", raw if isinstance(raw, list) else [])
+
     findings = []
-    for item in raw.get("findings", raw if isinstance(raw, list) else []):
+    for item in items:
         finding_id = item.get("RuleID") or item.get("rule_id") or item.get("id") or "unknown-secret"
         location = item.get("File") or item.get("file") or ""
         findings.append(
