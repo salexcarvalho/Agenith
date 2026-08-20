@@ -8,6 +8,9 @@ export type AuthErrorCode =
   | 'token_invalid'
   | 'password_policy_violation'
   | 'rate_limited'
+  | 'social_login_unavailable'
+  | 'invalid_state'
+  | 'provider_error'
   | 'unknown_error';
 
 export class AuthApiError extends Error {
@@ -71,6 +74,20 @@ export function verifyEmail(token: string) {
 export function login(email: string, password: string) {
   return authFetch('/login', { email, password }) as Promise<{
     status: string;
+    session_token: string;
+    csrf_token: string;
+  }>;
+}
+
+/** Feature 036 — Google social login. */
+export function googleLoginStart() {
+  return authFetch('/google/start', undefined) as Promise<{ authorization_url: string }>;
+}
+
+export function googleLoginCallback(state: string, code: string) {
+  return authFetch('/google/callback', { state, code }) as Promise<{
+    status: string;
+    outcome: string;
     session_token: string;
     csrf_token: string;
   }>;
