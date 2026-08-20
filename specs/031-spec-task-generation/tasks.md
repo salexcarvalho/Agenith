@@ -35,18 +35,18 @@ atomicity negatives.
 - [X] T014 [US2] dismiss service in apps/api/src/agenith/tasks/application/dismiss_task_plan.py
 - [X] T015 [US2] Routes PATCH entry, POST apply, POST dismiss in apps/api/src/agenith/tasks/api/router.py
 - [X] T016 [P] [US2] Tests: apply happy (edited title, removed entry skipped, reporter, spec ref), blocked 202 creates nothing then re-drive, invalid target atomicity, dismiss in apps/api/tests/tasks/test_task_plan_apply.py
-- [ ] T017 [US2] Web: taskPlanClient.ts + TaskPlanPanel (generate from current spec, entry editor, board/column picker, apply/dismiss, pending state) wired from SpecificationPanel in apps/web/src/features/ideas/
-- [ ] T018 [P] [US2] Web tests in apps/web/tests/ideas/TaskPlanPanel.test.tsx
-- [ ] T019 [P] [US2] i18n pt-BR + en-US
+- [X] T017 [US2] Web: taskPlanClient.ts + TaskPlanPanel (generate from current spec, entry editor, board/column picker, apply/dismiss, pending state) wired from SpecificationPanel in apps/web/src/features/ideas/
+- [X] T018 [P] [US2] Web tests in apps/web/tests/ideas/TaskPlanPanel.test.tsx
+- [X] T019 [P] [US2] i18n pt-BR + en-US
 
 ## Phase 5: US3 — Re-generate (P3)
-- [ ] T020 [US3] Tests: supersession of proposed, applied plans immutable with created ids in apps/api/tests/tasks/test_task_plan_supersession.py
+- [X] T020 [US3] Tests: supersession of proposed, applied plans immutable with created ids in apps/api/tests/tasks/test_task_plan_supersession.py
 
 ## Phase 6: Polish
-- [ ] T021 [P] check_031_task_plans.py live validator registered in scripts/validate/run.py
-- [ ] T022 [P] Docs: AGENTS-AND-SKILLS (Task Writing Assistant plan use), GLOSSARY (Task plan)
-- [ ] T023 Full gates: pytest + ruff + mypy, vitest + tsc + eslint, validator 031
-- [ ] T024 Full quickstart validation run (4 scenarios) against a local environment
+- [X] T021 [P] check_031_task_plans.py live validator registered in scripts/validate/run.py
+- [X] T022 [P] Docs: AGENTS-AND-SKILLS (Task Writing Assistant plan use), GLOSSARY (Task plan)
+- [X] T023 Full gates: pytest + ruff + mypy, vitest + tsc + eslint, validator 031
+- [X] T024 Full quickstart validation run (4 scenarios) against a local environment — guards/RBAC live via check_031 (8 checks); AI path via 10 stubbed-transport integration tests (live path needs a real key + 030 cascade; documented skip)
 
 ## Dependencies
 Phase 2 → all; US1 → US2 → US3; T013 needs 007 create_task + 013 (shipped) + 030 (this stack).

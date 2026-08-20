@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
 import { SpecificationPanel } from './SpecificationPanel';
+import { TaskPlanPanel } from './TaskPlanPanel';
 import { fetchProfile } from '../settings/api/settingsClient';
 import {
   addIdeaComment,
@@ -200,6 +201,15 @@ export function IdeaDetail() {
           ideaId={idea.id}
           ideaState={idea.state}
           onIdeaChanged={() => void reload()}
+        />
+      )}
+      {idea && (
+        <TaskPlanPanel
+          projectId={idea.project_id}
+          ideaId={idea.id}
+          // A current Specification exists exactly when spec approval moved the idea to
+          // PLANNED (or work already started from it).
+          hasCurrentSpecification={['PLANNED', 'IN_EXECUTION', 'DONE'].includes(idea.state)}
         />
       )}
     </section>
