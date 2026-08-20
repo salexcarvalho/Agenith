@@ -34,6 +34,6 @@ description: "Task list for feature 032 — Batch GitHub Issues"
 - [X] T014 [P] [US2] Tests: API field + web copy affordance
 
 ## Phase 5: Polish
-- [ ] T015 [P] check_032_issue_batches.py registered in scripts/validate/run.py
-- [ ] T016 [P] Docs: GITHUB-INTEGRATION.md (batch + branch convention)
-- [ ] T017 Full gates + quickstart validation run
+- [X] T015 [P] check_032_issue_batches.py registered in scripts/validate/run.py
+- [X] T016 [P] Docs: GITHUB-INTEGRATION.md (batch + branch convention)
+- [X] T017 Full gates + quickstart validation run
