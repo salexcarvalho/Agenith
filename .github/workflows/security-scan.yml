@@ -72,6 +72,11 @@ jobs:
 
   secret-scan:
     runs-on: ubuntu-latest
+    # gitleaks-action's pull_request mode lists the PR's commits via the API before scanning;
+    # the repo's default token comes up read-less for PRs, so grant exactly what it reads.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
