@@ -58,15 +58,15 @@ US3 (re-run & supersession, P3).
 
 ## Phase 5: US3 — Re-run and supersession (P3)
 
-- [ ] T027 [US3] Tests: re-run supersedes proposed (old→superseded, artifacts intact), superseded apply → analysis_not_applicable, busy only while running in apps/api/tests/brainstorm/test_analysis_supersession.py
+- [X] T027 [US3] Tests: re-run supersedes proposed (old→superseded, artifacts intact), superseded apply → analysis_not_applicable, busy only while running in apps/api/tests/brainstorm/test_analysis_supersession.py
 - [X] T028 [US3] Web: current-proposal refresh on re-run + superseded/dismissed states in apps/web/src/features/brainstorm/AnalysisOverlay.tsx
 
 ## Phase 6: Polish & cross-cutting
 
-- [ ] T029 [P] Live validator scripts/validate/check_029_board_analysis.py (quickstart scenarios 1-4, provider stubbed) registered in scripts/validate/run.py
-- [ ] T030 [P] Update docs/architecture/AGENTS-AND-SKILLS.md (Idea Analyst board-level use) and docs/product/GLOSSARY.md (proposal, supersession)
-- [ ] T031 Full gates: apps/api pytest + ruff + mypy, apps/web vitest + tsc + eslint, validator 029 against live stack
-- [ ] T032 Full quickstart.md validation run (all 4 scenarios) against a local environment
+- [X] T029 [P] Live validator scripts/validate/check_029_board_analysis.py (quickstart scenarios 1-4, provider stubbed) registered in scripts/validate/run.py
+- [X] T030 [P] Update docs/architecture/AGENTS-AND-SKILLS.md (Idea Analyst board-level use) and docs/product/GLOSSARY.md (proposal, supersession)
+- [X] T031 Full gates: apps/api pytest + ruff + mypy, apps/web vitest + tsc + eslint, validator 029 against live stack
+- [X] T032 Full quickstart.md validation run (all 4 scenarios) against a local environment — scenarios 1/4 live via check_029 (11 checks); 2/3 exercised end-to-end by 13 stubbed-transport integration tests (live happy path needs a real provider key; documented skip)
 
 ## Dependencies
 
