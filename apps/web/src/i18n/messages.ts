@@ -39,6 +39,10 @@ export const messages = {
     verifySuccess: 'Your account is verified. You can log in now.',
     loginTitle: 'Log in',
     loginSubmit: 'Log in',
+    googleLoginButton: 'Continue with Google',
+    googleLoginUnavailable: 'Google sign-in is not configured on this server.',
+    googleLoginInvalidState: 'The Google sign-in attempt expired. Please try again.',
+    googleLoginProviderError: 'Google sign-in failed. Please try again.',
     logoutSubmit: 'Log out',
     logoutAllSubmit: 'Sign out everywhere',
     forgotPasswordLink: 'Forgot your password?',
@@ -696,6 +700,10 @@ export const messages = {
     verifySuccess: 'Sua conta foi verificada. Você já pode entrar.',
     loginTitle: 'Entrar',
     loginSubmit: 'Entrar',
+    googleLoginButton: 'Continuar com Google',
+    googleLoginUnavailable: 'Login com Google não está configurado neste servidor.',
+    googleLoginInvalidState: 'A tentativa de login com Google expirou. Tente novamente.',
+    googleLoginProviderError: 'Falha no login com Google. Tente novamente.',
     logoutSubmit: 'Sair',
     logoutAllSubmit: 'Sair de todos os dispositivos',
     forgotPasswordLink: 'Esqueceu sua senha?',
@@ -1324,6 +1332,12 @@ export function getErrorMessageKey(code: string): keyof Messages {
   switch (code) {
     case 'invalid_credentials':
       return 'errorInvalidCredentials';
+    case 'social_login_unavailable':
+      return 'googleLoginUnavailable';
+    case 'invalid_state':
+      return 'googleLoginInvalidState';
+    case 'provider_error':
+      return 'googleLoginProviderError';
     case 'email_not_verified':
       return 'errorEmailNotVerified';
     case 'account_deactivated':

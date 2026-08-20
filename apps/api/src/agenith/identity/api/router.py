@@ -161,6 +161,92 @@ def verify_email(
     return {"status": "verified"}
 
 
+class GoogleCallbackRequest(BaseModel):
+    state: str
+    code: str
+
+
+def _social_unavailable() -> HTTPException:
+    return HTTPException(status_code=503, detail={"error": {"code": "social_login_unavailable"}})
+
+
+@router.post("/google/start")
+def google_login_start(
+    settings: Settings = Depends(get_settings_dep),
+    db=Depends(get_db),
+) -> dict:
+    """Feature 036 — issues single-use state + PKCE and returns Google's authorize URL."""
+    from agenith.identity.application.social_login import (
+        SocialLoginUnavailable,
+        start_google_login,
+    )
+    from agenith.identity.infrastructure.google_oidc import GoogleOidcClient
+
+    try:
+        url = start_google_login(db, settings, GoogleOidcClient())
+    except SocialLoginUnavailable:
+        raise _social_unavailable() from None
+    return {"authorization_url": url}
+
+
+@router.post("/google/callback")
+def google_login_callback(
+    body: GoogleCallbackRequest,
+    request: Request,
+    response: Response,
+    settings: Settings = Depends(get_settings_dep),
+    db=Depends(get_db),
+    audit: AuditWriter = Depends(get_audit_writer),
+) -> dict:
+    """Feature 036 — consumes the state, exchanges the code and opens a session with the
+    same cookie/CSRF contract as password login."""
+    from agenith.identity.application.social_login import (
+        InvalidOidcState,
+        SocialLoginUnavailable,
+        complete_google_login,
+    )
+    from agenith.identity.domain.oidc import OidcProviderError
+    from agenith.identity.infrastructure.google_oidc import GoogleOidcClient
+
+    try:
+        result = complete_google_login(
+            db, settings, GoogleOidcClient(), audit,
+            body.state, body.code, client_descriptor_from_request(request),
+        )
+    except SocialLoginUnavailable:
+        raise _social_unavailable() from None
+    except InvalidOidcState:
+        raise HTTPException(status_code=400, detail={"error": {"code": "invalid_state"}}) from None
+    except OidcProviderError:
+        raise HTTPException(status_code=502, detail={"error": {"code": "provider_error"}}) from None
+    except AccountNotVerified:
+        raise HTTPException(status_code=403, detail={"error": {"code": "email_not_verified"}}) from None
+    except AccountDeactivated:
+        raise HTTPException(status_code=401, detail={"error": {"code": "account_deactivated"}}) from None
+
+    csrf_token = secrets.token_urlsafe(32)
+    response.set_cookie(
+        key=settings.SESSION_COOKIE_NAME,
+        value=str(result.session_id),
+        httponly=True,
+        secure=settings.SESSION_COOKIE_SECURE,
+        samesite="lax",
+    )
+    response.set_cookie(
+        key="agenith_csrf",
+        value=csrf_token,
+        httponly=False,  # must be readable by JS to echo back in X-CSRF-Token
+        secure=settings.SESSION_COOKIE_SECURE,
+        samesite="lax",
+    )
+    return {
+        "status": "ok",
+        "outcome": result.outcome,
+        "session_token": str(result.session_id),
+        "csrf_token": csrf_token,
+    }
+
+
 @router.post("/login")
 def login(
     body: LoginRequest,

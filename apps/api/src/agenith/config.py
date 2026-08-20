@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     SESSION_COOKIE_SECURE: bool = True
 
     STORAGE_PRESIGNED_URL_TTL_SECONDS: int = 300
+
+    # Feature 036 — Google social login (OIDC). Empty = feature disabled (503).
+    GOOGLE_OAUTH_CLIENT_ID: str = ""
+    GOOGLE_OAUTH_CLIENT_SECRET: str = ""
+    GOOGLE_OAUTH_REDIRECT_URL: str = ""
+
     STORAGE_MAX_UPLOAD_SIZE_BYTES: int = 26_214_400
     STORAGE_ALLOWED_CONTENT_TYPES: str = (
         "image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,"
