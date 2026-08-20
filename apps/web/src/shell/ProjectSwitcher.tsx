@@ -1,7 +1,8 @@
 import { CaretDown } from '@phosphor-icons/react';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useDismissable } from '../ui/useDismissable';
+import { usePopoverKeyboard } from '../ui/usePopoverKeyboard';
 import type { SwitcherProject } from './tenancy/tenancyClient';
 
 interface ProjectSwitcherProps {
@@ -16,29 +17,30 @@ interface ProjectSwitcherProps {
 export function ProjectSwitcher({ current, projects, onSelect, label }: ProjectSwitcherProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  function close() {
+  // Stable identity: `useDismissable` and `usePopoverKeyboard` both take this as a dependency,
+  // and a fresh function each render made them tear down and re-register three document
+  // listeners on every parent render.
+  const close = useCallback(() => {
     setOpen(false);
     triggerRef.current?.focus();
-  }
+  }, []);
 
   useDismissable(rootRef, open, close);
+  const handleListKeyDown = usePopoverKeyboard(listRef, open, close);
 
   function handleSelect(projectId: string) {
     onSelect(projectId);
     close();
   }
 
-  function handleOptionKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (event.key === 'ArrowDown') {
+  function handleOptionKeyDown(event: KeyboardEvent<HTMLLIElement>, projectId: string) {
+    // Arrow / Home / End / Escape are the container's job; an option only has to activate.
+    if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      const next = projects[(index + 1) % projects.length];
-      document.getElementById(`project-switcher-option-${next.id}`)?.focus();
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      const previous = projects[(index - 1 + projects.length) % projects.length];
-      document.getElementById(`project-switcher-option-${previous.id}`)?.focus();
+      handleSelect(projectId);
     }
   }
 
@@ -57,22 +59,34 @@ export function ProjectSwitcher({ current, projects, onSelect, label }: ProjectS
         <CaretDown size={12} weight="bold" aria-hidden="true" />
       </button>
       {open && (
-        <ul className="shell-project-switcher-popover" role="listbox" aria-label={label}>
-          {projects.map((project, index) => (
-            <li key={project.id}>
-              <button
-                type="button"
+        // The options are the <li> elements themselves. Wrapping a `role="option"` button in a
+        // plain <li> put a `listitem` between the listbox and the options it must own, which
+        // breaks the pattern's required containment — and made every option its own tab stop
+        // instead of the single tab stop a listbox is supposed to be.
+        <ul
+          ref={listRef}
+          className="shell-project-switcher-popover"
+          role="listbox"
+          aria-label={label}
+          onKeyDown={handleListKeyDown}
+        >
+          {projects.map((project) => {
+            const selected = project.id === current.id;
+            return (
+              <li
+                key={project.id}
                 id={`project-switcher-option-${project.id}`}
                 role="option"
-                aria-selected={project.id === current.id}
+                aria-selected={selected}
+                tabIndex={selected ? 0 : -1}
                 className="shell-project-switcher-option"
                 onClick={() => handleSelect(project.id)}
-                onKeyDown={(event) => handleOptionKeyDown(event, index)}
+                onKeyDown={(event) => handleOptionKeyDown(event, project.id)}
               >
                 {project.name}
-              </button>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

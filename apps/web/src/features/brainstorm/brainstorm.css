@@ -12,7 +12,7 @@
 .brainstorm-toolbar {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--z-sticky);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -96,10 +96,12 @@
   border-color: var(--color-accent);
 }
 
+/* Local lift among sibling cards, not a page layer — deliberately a bare number rather than
+   a token from the global stacking scale, which would overstate what this is. */
 .brainstorm-card[data-dragging='true'] {
   cursor: grabbing;
   box-shadow: var(--shadow-lg);
-  z-index: 5;
+  z-index: 1;
 }
 
 .brainstorm-card > button:first-child {
