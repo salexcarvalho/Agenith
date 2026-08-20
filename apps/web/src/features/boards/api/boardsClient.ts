@@ -34,6 +34,7 @@ export interface TaskDto {
   assignee_ids: string[];
   created_at: string;
   updated_at: string;
+  branch_suggestion?: string;
 }
 
 async function handle<T>(response: Response): Promise<T> {
