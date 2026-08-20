@@ -79,6 +79,10 @@ jobs:
       - name: Run gitleaks
         uses: gitleaks/gitleaks-action@v2
         env:
+          # Required on pull_request events since gitleaks-action v2's breaking update — without
+          # it the action aborts before writing results.sarif and the checker below dies on a
+          # missing file instead of reading a scan.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "true"
           GITLEAKS_ENABLE_SUMMARY: "true"
         continue-on-error: true
