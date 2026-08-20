@@ -42,6 +42,10 @@ Validates completeness, assumptions, contradictions, risks and useful questions.
 Improves problem/value/requirements wording and checks user value.
 
 ### Project Planner
+  - Specification drafting (feature 030): drafts a nine-section Specification from an
+    APPROVED Idea (objective through implementation outline) as an Agent Run. The draft
+    is human-edited and only becomes the Idea's current Specification through a
+    013-gated human approval, which also transitions the Idea to PLANNED.
 Helps organize milestones, dependencies and planning narratives without silently creating tasks.
 
 ### Solution Architect

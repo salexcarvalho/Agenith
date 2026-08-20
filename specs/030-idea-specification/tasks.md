@@ -47,15 +47,15 @@ approval-blocked coverage, state-guard negatives.
 
 ## Phase 5: US3 — Versions (P3)
 
-- [ ] T022 [US3] Tests: v2 draft with v1 current; approve v2 supersedes v1; history lineage in apps/api/tests/ideas/test_specification_versions.py
+- [X] T022 [US3] Tests: v2 draft with v1 current; approve v2 supersedes v1; history lineage in apps/api/tests/ideas/test_specification_versions.py
 - [X] T023 [US3] Web: version history list + current flag in SpecificationTab.tsx
 
 ## Phase 6: Polish
 
-- [ ] T024 [P] check_030_idea_specification.py live validator registered in scripts/validate/run.py
-- [ ] T025 [P] Docs: AGENTS-AND-SKILLS (Project Planner spec-draft use), GLOSSARY (Specification, version supersession)
-- [ ] T026 Full gates: pytest + ruff + mypy, vitest + tsc + eslint, validator 030
-- [ ] T027 Full quickstart validation run (4 scenarios) against a local environment
+- [X] T024 [P] check_030_idea_specification.py live validator registered in scripts/validate/run.py
+- [X] T025 [P] Docs: AGENTS-AND-SKILLS (Project Planner spec-draft use), GLOSSARY (Specification, version supersession)
+- [X] T026 Full gates: pytest + ruff + mypy, vitest + tsc + eslint, validator 030
+- [X] T027 Full quickstart validation run (4 scenarios) against a local environment — scenarios 1 (guards) and 4 live via check_030 (11 checks); 2/3 end-to-end via 17 stubbed-transport integration tests (live AI path needs a real provider key; documented skip)
 
 ## Dependencies
 Phase 2 → all; US1 → US2 → US3 web piece; T015 needs 006 transition + 013 (shipped).
