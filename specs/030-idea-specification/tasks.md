@@ -14,16 +14,16 @@ approval-blocked coverage, state-guard negatives.
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm dev Postgres up, API venv synced, web deps installed
+- [X] T001 Confirm dev Postgres up, API venv synced, web deps installed
 
 ## Phase 2: Foundational
 
-- [ ] T002 SpecificationVersion entity, statuses, SECTION_KEYS in apps/api/src/agenith/ideas/domain/entities.py
-- [ ] T003 [P] Domain errors (IdeaNotApproved, DraftRunning, SpecificationNotFound, SpecificationImmutable, SpecificationNotDraft, UnknownSection, InvalidModelOutput reuse) in apps/api/src/agenith/ideas/domain/errors.py
-- [ ] T004 IdeaSpecificationModel + 3 constraints in apps/api/src/agenith/ideas/infrastructure/models.py
-- [ ] T005 Migration 0023_idea_specifications in apps/api/migrations/versions/
-- [ ] T006 Repository: create/list/get/current/update-section/set-status/supersede in apps/api/src/agenith/ideas/infrastructure/repository.py
-- [ ] T007 [P] specification_prompt.py: prompt + strict 9-key validation in apps/api/src/agenith/ideas/domain/
+- [X] T002 SpecificationVersion entity, statuses, SECTION_KEYS in apps/api/src/agenith/ideas/domain/entities.py
+- [X] T003 [P] Domain errors (IdeaNotApproved, DraftRunning, SpecificationNotFound, SpecificationImmutable, SpecificationNotDraft, UnknownSection, InvalidModelOutput reuse) in apps/api/src/agenith/ideas/domain/errors.py
+- [X] T004 IdeaSpecificationModel + 3 constraints in apps/api/src/agenith/ideas/infrastructure/models.py
+- [X] T005 Migration 0023_idea_specifications in apps/api/migrations/versions/
+- [X] T006 Repository: create/list/get/current/update-section/set-status/supersede in apps/api/src/agenith/ideas/infrastructure/repository.py
+- [X] T007 [P] specification_prompt.py: prompt + strict 9-key validation in apps/api/src/agenith/ideas/domain/
 
 ## Phase 3: US1 — Draft (P1)
 
