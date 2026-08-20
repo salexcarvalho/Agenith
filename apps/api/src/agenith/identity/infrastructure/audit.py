@@ -24,6 +24,9 @@ AuditEventType = Literal[
     "account_reactivated",
     "account_deletion_requested",
     "account_deleted",
+    # feature 036 — social login
+    "social_login_success",
+    "social_login_failure",
 ]
 
 
