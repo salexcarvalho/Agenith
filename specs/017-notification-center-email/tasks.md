@@ -159,7 +159,7 @@ created; confirm security-sensitive categories always still email.
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [X] T037 [P] Add pt-BR/en-US translation keys for inbox/preferences UI strings in `apps/web/src/features/notifications/i18n/messages.ts` (Constitution XIII) — distinct from T006's email-template localization.
-- [ ] T038 Full quickstart.md validation run (all 4 scenarios) against a local environment.
+- [x] T038 Full quickstart.md validation run (all 4 scenarios) against a local environment. (scripts/validate/check_017_notifications.py — 26 checks live; SMTP-failure path covered by unit tests, documented skip)
 - [X] T039 [P] API documentation review: confirm `contracts/notifications-api.md` matches final route implementations exactly.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.
