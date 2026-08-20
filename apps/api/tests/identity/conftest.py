@@ -59,6 +59,8 @@ def _clean_tables(db_engine):
             "workspaces",
             "organizations",
             "auth_audit_events",
+            "user_identities",
+            "oidc_states",
             "sessions",
             "password_reset_tokens",
             "email_verification_tokens",

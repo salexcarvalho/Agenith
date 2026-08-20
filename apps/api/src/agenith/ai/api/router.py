@@ -412,6 +412,75 @@ def _require_workspace_override_capability(
         raise _forbidden("override_not_permitted")
 
 
+class ModelPolicyRequest(BaseModel):
+    default_entry_id: uuid.UUID
+    fallback_entry_id: uuid.UUID | None = None
+    agent_overrides: dict[str, uuid.UUID] = {}
+
+
+class ModelPolicyResponse(BaseModel):
+    default_entry_id: uuid.UUID | None
+    fallback_entry_id: uuid.UUID | None
+    agent_overrides: dict[str, uuid.UUID]
+
+
+@router.get("/workspaces/{workspace_id}/ai/model-policy")
+def get_model_policy_route(
+    workspace_id: uuid.UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+) -> ModelPolicyResponse:
+    """Feature 038 — default/fallback/per-agent model policy for the workspace."""
+    from agenith.ai.application.model_policy import get_model_policy
+
+    membership_repo = MembershipRepository(db)
+    _require_workspace_override_capability(membership_repo, session.user_id, workspace_id)
+    policy = get_model_policy(db, workspace_id)
+    return ModelPolicyResponse(
+        default_entry_id=policy.default_entry_id,
+        fallback_entry_id=policy.fallback_entry_id,
+        agent_overrides=policy.agent_overrides,
+    )
+
+
+@router.put("/workspaces/{workspace_id}/ai/model-policy")
+def put_model_policy_route(
+    workspace_id: uuid.UUID,
+    body: ModelPolicyRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+) -> ModelPolicyResponse:
+    from agenith.ai.application.model_policy import (
+        EntryNotEligible,
+        UnknownAgent,
+        update_model_policy,
+    )
+
+    membership_repo = MembershipRepository(db)
+    _require_workspace_override_capability(membership_repo, session.user_id, workspace_id)
+    organization_id = _resolve_workspace_organization_id(db, workspace_id)
+    try:
+        policy = update_model_policy(
+            db, session.user_id, workspace_id, organization_id,
+            body.default_entry_id, body.fallback_entry_id, body.agent_overrides,
+        )
+    except EntryNotEligible:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": {"code": "entry_not_eligible"}},
+        ) from None
+    except UnknownAgent:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": {"code": "unknown_agent"}},
+        ) from None
+    return ModelPolicyResponse(
+        default_entry_id=policy.default_entry_id,
+        fallback_entry_id=policy.fallback_entry_id,
+        agent_overrides=policy.agent_overrides,
+    )
+
+
 @router.put("/workspaces/{workspace_id}/ai/overrides/{catalog_entry_id}", status_code=status.HTTP_201_CREATED)
 def set_override_route(
     workspace_id: uuid.UUID,

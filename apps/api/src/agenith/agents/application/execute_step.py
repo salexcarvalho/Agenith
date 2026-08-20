@@ -46,11 +46,17 @@ def _invoke_for_agent(
     model_id: str | None,
     agent_name: str,
     request_content: str,
-) -> tuple[str, uuid.UUID | None, StepStatus]:
-    """Returns (artifact_content, usage_record_id, step_status) for one agent action."""
-    if model_provider is None or model_id is None:
-        return _no_model_configured_content(agent_name, request_content), None, StepStatus.COMPLETED
+    fallback_model: tuple[str, str] | None = None,
+) -> tuple[str, uuid.UUID | None, StepStatus, str | None]:
+    """Returns (artifact_content, usage_record_id, step_status, fallback_model_id_used).
 
+    Feature 038 FR-004: when the primary invocation fails and the workspace policy names a
+    fallback entry (different from the primary), exactly ONE retry runs against it, and the
+    caller records which model actually answered."""
+    if model_provider is None or model_id is None:
+        return _no_model_configured_content(agent_name, request_content), None, StepStatus.COMPLETED, None
+
+    messages = [{"role": "user", "content": f"[{agent_name}] {request_content}"}]
     try:
         response, usage_record_id = invoke_gateway(
             db,
@@ -61,11 +67,30 @@ def _invoke_for_agent(
             project_id,
             model_provider,
             model_id,
-            messages=[{"role": "user", "content": f"[{agent_name}] {request_content}"}],
+            messages=messages,
         )
-        return response.content, usage_record_id, StepStatus.COMPLETED
+        return response.content, usage_record_id, StepStatus.COMPLETED, None
     except (ModelNotEligible, NoCredentialForProvider, ProviderCallFailed) as exc:
-        return f"Gateway invocation failed: {exc}", None, StepStatus.FAILED
+        primary_error = exc
+
+    if fallback_model is not None and fallback_model != (model_provider, model_id):
+        fb_provider, fb_model_id = fallback_model
+        try:
+            response, usage_record_id = invoke_gateway(
+                db,
+                encryption_key,
+                actor_user_id,
+                organization_id,
+                workspace_id,
+                project_id,
+                fb_provider,
+                fb_model_id,
+                messages=messages,
+            )
+            return response.content, usage_record_id, StepStatus.COMPLETED, fb_model_id
+        except (ModelNotEligible, NoCredentialForProvider, ProviderCallFailed) as exc:
+            return f"Gateway invocation failed (fallback also failed): {exc}", None, StepStatus.FAILED, fb_model_id
+    return f"Gateway invocation failed: {primary_error}", None, StepStatus.FAILED, None
 
 
 def execute_steps(
@@ -80,6 +105,7 @@ def execute_steps(
     workspace_id: uuid.UUID,
     model_provider: str | None,
     model_id: str | None,
+    fallback_model: tuple[str, str] | None = None,
 ) -> bool:
     """Runs the agent's step(s) for this run, recording Step/Artifact rows as it goes.
 
@@ -95,7 +121,7 @@ def execute_steps(
     assert agent is not None
     sequence = 1
 
-    def _invoke(agent_name: str) -> tuple[str, uuid.UUID | None, StepStatus]:
+    def _invoke(agent_name: str) -> tuple[str, uuid.UUID | None, StepStatus, str | None]:
         return _invoke_for_agent(
             db,
             encryption_key,
@@ -107,6 +133,7 @@ def execute_steps(
             model_id,
             agent_name,
             request_content,
+            fallback_model,
         )
 
     if agent_id == _ORCHESTRATOR_AGENT_ID:
@@ -122,24 +149,30 @@ def execute_steps(
                 status=StepStatus.COMPLETED,
             )
             sequence += 1
-            content, usage_record_id, step_status = _invoke(target.name)
+            content, usage_record_id, step_status, fallback_used = _invoke(target.name)
+            description = f"{target.name} processed the delegated request"
+            if fallback_used is not None:
+                description += f" (fallback model used: {fallback_used})"
             step = repo.add_step(
                 run_id=run_id,
                 sequence=sequence,
                 kind=StepKind.GATEWAY_CALL,
-                description=f"{target.name} processed the delegated request",
+                description=description,
                 status=step_status,
                 usage_record_id=usage_record_id,
             )
             repo.add_artifact(step.id, kind="text_suggestion", content=content)
             return step_status == StepStatus.FAILED
 
-    content, usage_record_id, step_status = _invoke(agent.name)
+    content, usage_record_id, step_status, fallback_used = _invoke(agent.name)
+    description = f"{agent.name} processed the request"
+    if fallback_used is not None:
+        description += f" (fallback model used: {fallback_used})"
     step = repo.add_step(
         run_id=run_id,
         sequence=sequence,
         kind=StepKind.GATEWAY_CALL,
-        description=f"{agent.name} processed the request",
+        description=description,
         status=step_status,
         usage_record_id=usage_record_id,
     )

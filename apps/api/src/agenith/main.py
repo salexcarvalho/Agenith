@@ -20,6 +20,7 @@ from agenith.identity.api.router import users_router
 from agenith.identity.application.bootstrap import BootstrapAdminUseCase
 from agenith.identity.infrastructure.repository import UserRepository
 from agenith.integrations.github.api.router import router as github_integration_router
+from agenith.integrations.github.api.webhook_router import router as github_webhook_router
 from agenith.logging import configure_logging
 from agenith.memberships.api.router import router as memberships_router
 from agenith.notifications.api.router import router as notifications_router
@@ -94,4 +95,5 @@ app.include_router(agents_router)
 app.include_router(approvals_router)
 app.include_router(speckit_router)
 app.include_router(github_integration_router)
+app.include_router(github_webhook_router)
 app.include_router(notifications_router)

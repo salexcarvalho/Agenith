@@ -13,16 +13,26 @@ import uuid
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from pydantic import BaseModel
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
 
 from agenith.config import Settings
 from agenith.identity.api.dependencies import get_current_session, get_db, get_settings_dep
 from agenith.identity.domain.entities import Session as SessionEntity
-from agenith.integrations.github.application.connect_account import connect_account, revoke_account
+from agenith.integrations.github.application.connect_account import (
+    connect_account,
+    revoke_account,
+    set_webhook_secret,
+)
 from agenith.integrations.github.application.create_issue import (
     finalize_issue_creation,
     request_issue_creation,
+)
+from agenith.integrations.github.application.create_issue_batch import (
+    BatchTooLarge,
+    EmptySelection,
+    create_issue_batch,
 )
 from agenith.integrations.github.application.get_issue_status import get_issue_status
 from agenith.integrations.github.application.link_repository import link_repository
@@ -43,6 +53,7 @@ from agenith.memberships.domain.capability_matrix import Capability, has_capabil
 from agenith.memberships.domain.entities import OrganizationRole
 from agenith.memberships.infrastructure.repository import MembershipRepository
 from agenith.projects.infrastructure.repository import ProjectRepository
+from agenith.tasks.domain.errors import TaskNotFound
 from agenith.tasks.infrastructure.repository import TaskRepository
 from agenith.workspaces.infrastructure.repository import WorkspaceRepository
 
@@ -122,6 +133,32 @@ def connect_route(
             status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "invalid_credential"}}
         ) from None
     return _connection_response(connection)
+
+
+class WebhookSecretRequest(BaseModel):
+    secret: str = Field(min_length=16, max_length=200)
+
+
+@router.put(
+    "/organizations/{org_id}/integrations/github/webhook-secret",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def set_webhook_secret_route(
+    org_id: uuid.UUID,
+    body: WebhookSecretRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+    settings: Settings = Depends(get_settings_dep),
+) -> None:
+    membership_repo = MembershipRepository(db)
+    _require_org_owner(membership_repo, session.user_id, org_id)
+    try:
+        set_webhook_secret(db, settings.AI_CREDENTIAL_ENCRYPTION_KEY, session.user_id, org_id, body.secret)
+    except NoActiveConnection:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": {"code": "no_active_connection"}},
+        ) from None
 
 
 @router.get("/organizations/{org_id}/integrations/github/connection")
@@ -296,6 +333,66 @@ def create_issue_route(
     return {"approval_request_id": str(request_id), "status": "pending_approval"}
 
 
+class SyncSettingsRequest(BaseModel):
+    auto_move_on_issue_close: bool
+    target_column_id: uuid.UUID | None = None
+
+
+class SyncSettingsResponse(BaseModel):
+    auto_move_on_issue_close: bool
+    target_column_id: uuid.UUID | None
+
+
+@router.get("/projects/{project_id}/github/sync-settings")
+def get_sync_settings_route(
+    project_id: uuid.UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+) -> SyncSettingsResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(
+        membership_repo, session.user_id, project_id, Capability.INTEGRATIONS_GITHUB_LINK
+    )
+    from agenith.integrations.github.application.sync_settings import get_sync_settings
+
+    current = get_sync_settings(db, project_id)
+    return SyncSettingsResponse(
+        auto_move_on_issue_close=current.auto_move_on_issue_close,
+        target_column_id=current.target_column_id,
+    )
+
+
+@router.put("/projects/{project_id}/github/sync-settings")
+def put_sync_settings_route(
+    project_id: uuid.UUID,
+    body: SyncSettingsRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+) -> SyncSettingsResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(
+        membership_repo, session.user_id, project_id, Capability.INTEGRATIONS_GITHUB_LINK
+    )
+    from agenith.integrations.github.application.sync_settings import (
+        InvalidTargetColumn,
+        update_sync_settings,
+    )
+
+    try:
+        updated = update_sync_settings(
+            db, session.user_id, project_id, body.auto_move_on_issue_close, body.target_column_id
+        )
+    except InvalidTargetColumn:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": {"code": "invalid_target_column"}},
+        ) from None
+    return SyncSettingsResponse(
+        auto_move_on_issue_close=updated.auto_move_on_issue_close,
+        target_column_id=updated.target_column_id,
+    )
+
+
 def _find_pending_issue_request_id(db: DbSession, project_id: uuid.UUID, task_id: uuid.UUID) -> uuid.UUID | None:
     """No row exists yet for a pending creation (research.md Decision 3), so the only place a
     pending request is discoverable from is 013's own ApprovalRequest.action_context — scanned
@@ -309,6 +406,74 @@ def _find_pending_issue_request_id(db: DbSession, project_id: uuid.UUID, task_id
         ):
             return request.id
     return None
+
+
+@router.get("/tasks/{task_id}/integrations/github/mirror")
+def get_mirror_route(
+    task_id: uuid.UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db: DbSession = Depends(get_db),
+) -> dict:
+    """Feature 033 — mirrored external state for a linked task (view capability suffices)."""
+    from sqlalchemy import select
+
+    from agenith.integrations.github.infrastructure.models import GithubRefItemModel
+    from agenith.tasks.infrastructure.models import TaskGithubRefModel
+
+    project_id = _resolve_task_project(db, task_id)
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(
+        membership_repo, session.user_id, project_id, Capability.INTEGRATIONS_GITHUB_CREATE_ISSUE
+    )
+
+    from agenith.integrations.github.application.process_webhook import recompute_divergence
+    from agenith.integrations.github.application.sync_settings import (
+        finalize_auto_move_if_approved,
+    )
+
+    finalize_auto_move_if_approved(db, project_id, task_id)
+    recompute_divergence(db, task_id)
+
+    refs = list(
+        db.execute(
+            select(TaskGithubRefModel).where(
+                TaskGithubRefModel.task_id == task_id,
+                TaskGithubRefModel.external_id.is_not(None),
+            )
+        ).scalars()
+    )
+    if not refs:
+        raise _not_found()
+    payload = []
+    for ref in refs:
+        items = list(
+            db.execute(
+                select(GithubRefItemModel)
+                .where(GithubRefItemModel.ref_id == ref.id)
+                .order_by(GithubRefItemModel.created_at)
+            ).scalars()
+        )
+        payload.append(
+            {
+                "external_id": ref.external_id,
+                "external_url": ref.external_url,
+                "issue_state": ref.issue_state,
+                "issue_state_updated_at": ref.issue_state_updated_at.isoformat()
+                if ref.issue_state_updated_at
+                else None,
+                "diverged": ref.diverged,
+                "items": [
+                    {
+                        "kind": item.kind,
+                        "identifier": item.identifier,
+                        "url": item.url,
+                        "state": item.state,
+                    }
+                    for item in items
+                ],
+            }
+        )
+    return {"refs": payload}
 
 
 @router.get("/tasks/{task_id}/integrations/github/issue")
@@ -332,3 +497,72 @@ def get_issue_route(
     if ref is None:
         raise _not_found()
     return _ref_response(ref)
+
+
+# --- Batch issue creation (feature 032) ---
+
+
+class IssueBatchRequest(BaseModel):
+    task_ids: list[uuid.UUID] = Field(..., min_length=1, max_length=30)
+
+
+class IssueBatchOutcomeResponse(BaseModel):
+    task_id: uuid.UUID
+    status: str
+    issue_url: str | None
+    error: str | None
+
+
+class IssueBatchResponse(BaseModel):
+    outcomes: list[IssueBatchOutcomeResponse]
+
+
+@router.post("/projects/{project_id}/github/issue-batches")
+def create_issue_batch_route(
+    project_id: uuid.UUID,
+    body: IssueBatchRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+    settings=Depends(get_settings_dep),
+):
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(
+        membership_repo, session.user_id, project_id, Capability.INTEGRATIONS_GITHUB_CREATE_ISSUE
+    )
+    try:
+        result = create_issue_batch(
+            db, settings.AI_CREDENTIAL_ENCRYPTION_KEY, session.user_id, project_id,
+            body.task_ids, settings,
+        )
+    except EmptySelection:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "empty_selection"}}
+        ) from None
+    except BatchTooLarge:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "batch_too_large"}}
+        ) from None
+    except TaskNotFound:
+        raise _not_found() from None
+    except DuplicateIssueLink:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "task_already_linked"}}
+        ) from None
+    except NoRepositoryLinked:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "no_repository_linked"}}
+        ) from None
+
+    if result.blocked_approval_request_id is not None:
+        return JSONResponse(
+            status_code=status.HTTP_202_ACCEPTED,
+            content={"approval_request_id": str(result.blocked_approval_request_id)},
+        )
+    return IssueBatchResponse(
+        outcomes=[
+            IssueBatchOutcomeResponse(
+                task_id=o.task_id, status=o.status, issue_url=o.issue_url, error=o.error
+            )
+            for o in result.outcomes
+        ]
+    )

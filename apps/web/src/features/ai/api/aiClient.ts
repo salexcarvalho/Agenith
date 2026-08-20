@@ -207,3 +207,25 @@ export async function fetchUsageDashboard(
   });
   return handle<UsageDashboardDto>(response);
 }
+
+export interface ModelPolicyDto {
+  default_entry_id: string | null;
+  fallback_entry_id: string | null;
+  agent_overrides: Record<string, string>;
+}
+
+/** Feature 038: workspace default/fallback/per-agent model policy. */
+export async function fetchModelPolicy(workspaceId: string): Promise<ModelPolicyDto> {
+  const response = await fetch(`/workspaces/${workspaceId}/ai/model-policy`, { credentials: 'include' });
+  return handle<ModelPolicyDto>(response);
+}
+
+export async function updateModelPolicy(workspaceId: string, policy: ModelPolicyDto): Promise<ModelPolicyDto> {
+  const response = await fetch(`/workspaces/${workspaceId}/ai/model-policy`, {
+    method: 'PUT',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(policy),
+  });
+  return handle<ModelPolicyDto>(response);
+}

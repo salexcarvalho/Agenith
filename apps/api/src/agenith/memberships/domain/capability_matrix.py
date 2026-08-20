@@ -222,6 +222,15 @@ _MATRIX: dict[tuple[str, str], set[str]] = {
         Capability.INTEGRATIONS_GITHUB_LINK,
         Capability.INTEGRATIONS_GITHUB_CREATE_ISSUE,
     },
+    ("project", ProjectRole.GUEST): {
+        # ADR-0015 §2-§3: exactly these four — brainstorm participation plus idea comments.
+        # No agent-run visibility, no files, nothing else; the matrix's fail-closed default
+        # is the rest of the contract.
+        Capability.BRAINSTORM_VIEW,
+        Capability.BRAINSTORM_CARD_CREATE,
+        Capability.BRAINSTORM_CARD_EDIT,
+        Capability.IDEA_COMMENT,
+    },
     ("project", ProjectRole.VIEWER): {
         # Viewers may discuss and download but not create/edit/move/archive/upload/delete.
         # Viewers may inspect agent run timelines (FR-010: "any authorized Project member")

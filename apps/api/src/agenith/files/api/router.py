@@ -183,8 +183,9 @@ def list_project_files_route(
     db: DbSession = Depends(get_db),
 ) -> FileListResponse:
     membership_repo = MembershipRepository(db)
-    if membership_repo.get_project_membership(session.user_id, project_id) is None:
-        raise _not_found()
+    # Feature 037 (ADR-0015): listing follows the download capability — every pre-GUEST role
+    # has file:download, so this only excludes GUEST; membership alone no longer suffices.
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.FILE_DOWNLOAD)
 
     files = FileRepository(db).list_valid_for_project(project_id)
     return FileListResponse(files=[FileResponse.from_entity(f) for f in files])
