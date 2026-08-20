@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import re
 
-SUPPORTED_PROVIDERS: frozenset[str] = frozenset({"openai", "anthropic", "google", "nvidia"})
+SUPPORTED_PROVIDERS: frozenset[str] = frozenset({"openai", "anthropic", "google", "nvidia", "openrouter"})
 
 _KEY_FORMAT_PATTERNS: dict[str, re.Pattern[str]] = {
     "openai": re.compile(r"^sk-[A-Za-z0-9_-]{20,}$"),
     "anthropic": re.compile(r"^sk-ant-[A-Za-z0-9_-]{20,}$"),
     "google": re.compile(r"^AIza[A-Za-z0-9_-]{35}$"),
     "nvidia": re.compile(r"^nvapi-[A-Za-z0-9_-]{20,}$"),
+    # feature 038: OpenRouter keys are sk-or-... (OpenAI-compatible API surface)
+    "openrouter": re.compile(r"^sk-or-[A-Za-z0-9_-]{20,}$"),
 }
 
 

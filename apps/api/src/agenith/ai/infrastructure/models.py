@@ -5,6 +5,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
+    DateTime,
     ForeignKey,
     Integer,
     LargeBinary,
@@ -164,4 +165,46 @@ class AiPricingMetadataModel(Base):
 
     __table_args__ = (
         UniqueConstraint("organization_id", "provider", "model_id", name="uq_ai_pricing_org_provider_model"),
+    )
+
+
+class WorkspaceModelPolicyModel(Base):
+    """Feature 038 — per-workspace default/fallback model, referencing admin-managed entries."""
+
+    __tablename__ = "workspace_model_policies"
+
+    id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("workspaces.id"), nullable=False
+    )
+    default_entry_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("ai_model_catalog_entries.id"), nullable=False
+    )
+    fallback_entry_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("ai_model_catalog_entries.id"), nullable=True
+    )
+    updated_by: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (UniqueConstraint("workspace_id", name="uq_workspace_model_policies_workspace"),)
+
+
+class AgentModelOverrideModel(Base):
+    """Feature 038 — (workspace, agent) → catalog entry override."""
+
+    __tablename__ = "agent_model_overrides"
+
+    id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("workspaces.id"), nullable=False
+    )
+    agent_id: Mapped[str] = mapped_column(String, nullable=False)
+    entry_id: Mapped[uuid.UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("ai_model_catalog_entries.id"), nullable=False
+    )
+
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "agent_id", name="uq_agent_model_overrides_workspace_agent"),
     )

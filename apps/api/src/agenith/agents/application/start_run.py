@@ -8,7 +8,7 @@ from agenith.agents.application.build_project_context import build_project_conte
 from agenith.agents.application.execute_step import execute_steps
 from agenith.agents.application.record_audit_entry import record_audit_entry
 from agenith.agents.application.record_memory import record_memory
-from agenith.agents.application.resolve_model import resolve_default_model
+from agenith.agents.application.resolve_model import resolve_fallback_model, resolve_model_for_agent
 from agenith.agents.domain import catalog
 from agenith.agents.domain.entities import AgentRun, RunStatus
 from agenith.agents.domain.errors import AgentNotEnabled, UnknownAgent
@@ -42,8 +42,9 @@ def start_run(
     organization_id = workspace.organization_id
     workspace_id = workspace.id
 
-    resolved_model = resolve_default_model(db, workspace_id, organization_id)
+    resolved_model = resolve_model_for_agent(db, workspace_id, organization_id, agent_id)
     model_provider, model_id = resolved_model if resolved_model is not None else (None, None)
+    fallback_model = resolve_fallback_model(db, workspace_id, organization_id)
 
     run = repo.create_run(
         project_id=project_id,
@@ -85,6 +86,7 @@ def start_run(
                 workspace_id,
                 model_provider,
                 model_id,
+                fallback_model,
             )
         except Exception as exc:  # noqa: BLE001 — normalize any unexpected step failure into a failed run, never a 500
             return repo.complete_run(run.id, RunStatus.FAILED, final_outcome_summary=f"Run failed: {exc}")

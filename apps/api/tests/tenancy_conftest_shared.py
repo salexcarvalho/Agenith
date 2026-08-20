@@ -55,6 +55,8 @@ def _clean_tenancy_tables(db_engine):
             "ai_pricing_metadata",
             "ai_workspace_model_overrides",
             "ai_workspace_override_permissions",
+            "workspace_model_policies",
+            "agent_model_overrides",
             "ai_model_catalog_entries",
             "ai_provider_credentials",
             "brainstorm_edges",
