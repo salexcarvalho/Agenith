@@ -14,8 +14,15 @@ export const messages = {
     languageNamePtBR: 'Português (Brasil)',
     themeSwitcherLabel: 'Theme',
     shellNavLabel: 'Project navigation',
+    shellSkipToContent: 'Skip to main content',
     shellNoProjectContext: 'No project selected',
     shellLoadingContext: 'Loading…',
+    screenErrorTitle: 'This screen could not load',
+    screenErrorStale: 'The app was updated while this tab was open. Reload to get the new version.',
+    screenErrorGeneric: 'Something went wrong while rendering this screen.',
+    screenErrorReload: 'Reload',
+    screenErrorRetry: 'Try again',
+    routeAnnouncerDetail: 'details',
 
     // Auth
     registerTitle: 'Create your account',
@@ -623,8 +630,15 @@ export const messages = {
     languageNamePtBR: 'Português (Brasil)',
     themeSwitcherLabel: 'Tema',
     shellNavLabel: 'Navegação do projeto',
+    shellSkipToContent: 'Ir para o conteúdo principal',
     shellNoProjectContext: 'Nenhum projeto selecionado',
     shellLoadingContext: 'Carregando…',
+    screenErrorTitle: 'Não foi possível carregar esta tela',
+    screenErrorStale: 'O aplicativo foi atualizado enquanto esta aba estava aberta. Recarregue para obter a nova versão.',
+    screenErrorGeneric: 'Algo deu errado ao renderizar esta tela.',
+    screenErrorReload: 'Recarregar',
+    screenErrorRetry: 'Tentar novamente',
+    routeAnnouncerDetail: 'detalhes',
 
     // Auth
     registerTitle: 'Crie sua conta',
