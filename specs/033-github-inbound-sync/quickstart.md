@@ -18,5 +18,8 @@ ON + HUMAN_REQUIRED: approval request created, zero moves; approve → move happ
 mirror read/event.
 
 ## Expected Outcome
-`scripts/validate/run.py 033` green (signature/dedup/guards live via crafted payloads —
-no real GitHub needed for inbound; only outbound remains stubbed).
+`scripts/validate/run.py 033` green: 401 uniforme, guard de segredo sem conexão, defaults
+OFF + validação + RBAC das sync-settings ao vivo; caminhos assinados (espelho, dedup,
+divergência, auto-move) ficam nos testes de integração com payloads assinados pelo
+TestClient — o segredo só pode ser definido numa conexão ativa, que exige chamada GitHub
+real (mesmo split do check_016).
