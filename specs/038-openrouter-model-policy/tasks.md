@@ -12,9 +12,9 @@
 - [X] T007 [US2] resolve_model_for_agent (override→default→first-enabled, fail-safe) + fallback pair in apps/api/src/agenith/agents/application/resolve_model.py & start_run.py
 - [X] T008 [US2] Fallback single retry recorded on the step in apps/api/src/agenith/agents/application/execute_step.py
 - [X] T009 [P] [US2] Tests: policy CRUD+validation, resolution order, fallback exactly-once, fail-safe in apps/api/tests/ai/test_model_policy.py & tests/agents/test_model_fallback.py
-- [ ] T010 [US2] Web: ModelPolicyPanel in AI settings + i18n in apps/web/src/features/ai/settings/
-- [ ] T011 [P] [US2] Web tests in apps/web/tests/ai/ModelPolicy.test.tsx
+- [X] T010 [US2] Web: ModelPolicyPanel in AI settings + i18n in apps/web/src/features/ai/settings/
+- [X] T011 [P] [US2] Web tests in apps/web/tests/ai/ModelPolicy.test.tsx
 
 ## Phase 3: Polish
-- [ ] T012 [P] check_038_model_policy.py registered in scripts/validate/run.py
-- [ ] T013 Full gates + quickstart
+- [X] T012 [P] check_038_model_policy.py registered in scripts/validate/run.py
+- [X] T013 Full gates + quickstart

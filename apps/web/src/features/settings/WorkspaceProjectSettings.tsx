@@ -1,6 +1,7 @@
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
 import { Card } from '../../ui/Card';
+import { ModelPolicyPanel } from '../ai/settings/ModelPolicyPanel';
 import { WorkspaceOverridePanel } from '../ai/settings/WorkspaceOverridePanel';
 import { ProjectWorkspaceSettings } from './ProjectWorkspaceSettings';
 
@@ -22,6 +23,9 @@ export function WorkspaceProjectSettings() {
       <div className="workspace-module-grid">
         <Card>
           <WorkspaceOverridePanel workspaceId={current.workspace_id} canGrantPermission />
+        </Card>
+        <Card>
+          <ModelPolicyPanel workspaceId={current.workspace_id} />
         </Card>
       </div>
     </>
