@@ -97,8 +97,9 @@
       — `validation-matrix.md` records pass/automated-pass/partial evidence for every spec and
       keeps external/manual gaps explicitly open rather than converting test coverage into fiction.
 - [ ] T027 [US6] Complete feature 022 backup/release/security/rollback drills.
-      — local backup/restore, concurrent consistency, migration order and scan/checklist gates pass;
-      clean-host GHCR publish and previous-image rollback remain blocked by external push authority.
+      — 2026-08-20: clean-install e rollback-sem-rebuild executados e aprovados localmente
+      (specs/022-.../drill-evidence-2026-08-20.md); resta apenas o publish real ao ghcr.io,
+      que exige um humano empurrar a tag vX.Y.Z (dispara release.yml + gates).
 - [x] T028 [US6] Run API/web/mobile full quality gates and security/RBAC review.
       — API 735/735, Ruff, mypy; web build 131/131; mobile typecheck 62/62; scan/release 15/15.
       RBAC/non-enumeration, credential masking and human-approval tests are included in those gates.
