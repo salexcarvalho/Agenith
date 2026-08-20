@@ -2,7 +2,6 @@
 from tests.integrations.github.conftest import (
     new_client_for,
     seed_project_membership,
-    setup_project_with_task,
     user_id_of,
 )
 from tests.integrations.github.test_webhook_mirror import (
@@ -77,7 +76,7 @@ class TestAutoMove:
         assert client.get(f"/tasks/{task['id']}").json()["column_id"] == target["id"]
 
     def test_invalid_target_column_rejected(self, client, sent_emails, monkeypatch):
-        org, project, task = _linked_task(client, sent_emails, monkeypatch, "am-invalid")
+        _org, project, _task = _linked_task(client, sent_emails, monkeypatch, "am-invalid")
         resp = client.put(
             f"/projects/{project['id']}/github/sync-settings",
             json={

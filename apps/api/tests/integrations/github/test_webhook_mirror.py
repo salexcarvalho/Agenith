@@ -150,7 +150,7 @@ class TestDivergence:
     def test_closed_issue_with_task_not_in_last_column_diverges_and_move_clears(
         self, client, sent_emails, monkeypatch
     ):
-        org, project, task = _linked_task(client, sent_emails, monkeypatch, "wh-diverge")
+        org, _project, task = _linked_task(client, sent_emails, monkeypatch, "wh-diverge")
         _deliver(client, org["id"], "issues", _closed_issue_payload())
         mirror = client.get(f"/tasks/{task['id']}/integrations/github/mirror").json()
         assert mirror["refs"][0]["diverged"] is True
