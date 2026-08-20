@@ -55,6 +55,14 @@ export function TaskDetail() {
   return <section className="task-detail">
     <Link to={`/boards/${task.board_id}`}>{t.taskBackToBoard}</Link>
     <h1>{task.title}</h1>
+    {task.branch_suggestion && (
+      <p className="task-branch-suggestion">
+        {t.taskBranchSuggestionLabel}: <code>{task.branch_suggestion}</code>{' '}
+        <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(task.branch_suggestion ?? ''); }}>
+          {t.taskBranchSuggestionCopy}
+        </Button>
+      </p>
+    )}
     {error && <p role="alert">{error}</p>}
     <div className="task-detail-grid">
       <section className="ds-card">

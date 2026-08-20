@@ -13,7 +13,8 @@ import uuid
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from pydantic import BaseModel
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
 
 from agenith.config import Settings
@@ -23,6 +24,11 @@ from agenith.integrations.github.application.connect_account import connect_acco
 from agenith.integrations.github.application.create_issue import (
     finalize_issue_creation,
     request_issue_creation,
+)
+from agenith.integrations.github.application.create_issue_batch import (
+    BatchTooLarge,
+    EmptySelection,
+    create_issue_batch,
 )
 from agenith.integrations.github.application.get_issue_status import get_issue_status
 from agenith.integrations.github.application.link_repository import link_repository
@@ -43,6 +49,7 @@ from agenith.memberships.domain.capability_matrix import Capability, has_capabil
 from agenith.memberships.domain.entities import OrganizationRole
 from agenith.memberships.infrastructure.repository import MembershipRepository
 from agenith.projects.infrastructure.repository import ProjectRepository
+from agenith.tasks.domain.errors import TaskNotFound
 from agenith.tasks.infrastructure.repository import TaskRepository
 from agenith.workspaces.infrastructure.repository import WorkspaceRepository
 
@@ -332,3 +339,72 @@ def get_issue_route(
     if ref is None:
         raise _not_found()
     return _ref_response(ref)
+
+
+# --- Batch issue creation (feature 032) ---
+
+
+class IssueBatchRequest(BaseModel):
+    task_ids: list[uuid.UUID] = Field(..., min_length=1, max_length=30)
+
+
+class IssueBatchOutcomeResponse(BaseModel):
+    task_id: uuid.UUID
+    status: str
+    issue_url: str | None
+    error: str | None
+
+
+class IssueBatchResponse(BaseModel):
+    outcomes: list[IssueBatchOutcomeResponse]
+
+
+@router.post("/projects/{project_id}/github/issue-batches")
+def create_issue_batch_route(
+    project_id: uuid.UUID,
+    body: IssueBatchRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+    settings=Depends(get_settings_dep),
+):
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(
+        membership_repo, session.user_id, project_id, Capability.INTEGRATIONS_GITHUB_CREATE_ISSUE
+    )
+    try:
+        result = create_issue_batch(
+            db, settings.AI_CREDENTIAL_ENCRYPTION_KEY, session.user_id, project_id,
+            body.task_ids, settings,
+        )
+    except EmptySelection:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "empty_selection"}}
+        ) from None
+    except BatchTooLarge:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "batch_too_large"}}
+        ) from None
+    except TaskNotFound:
+        raise _not_found() from None
+    except DuplicateIssueLink:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "task_already_linked"}}
+        ) from None
+    except NoRepositoryLinked:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": "no_repository_linked"}}
+        ) from None
+
+    if result.blocked_approval_request_id is not None:
+        return JSONResponse(
+            status_code=status.HTTP_202_ACCEPTED,
+            content={"approval_request_id": str(result.blocked_approval_request_id)},
+        )
+    return IssueBatchResponse(
+        outcomes=[
+            IssueBatchOutcomeResponse(
+                task_id=o.task_id, status=o.status, issue_url=o.issue_url, error=o.error
+            )
+            for o in result.outcomes
+        ]
+    )
