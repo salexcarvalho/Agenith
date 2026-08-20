@@ -18,6 +18,7 @@ from agenith.ai.domain.adapters.base import NormalizedRequest, NormalizedRespons
 from agenith.ai.domain.adapters.google_adapter import GoogleAdapter
 from agenith.ai.domain.adapters.nvidia_adapter import NvidiaAdapter
 from agenith.ai.domain.adapters.openai_adapter import OpenAiAdapter
+from agenith.ai.domain.adapters.openrouter_adapter import OpenRouterAdapter
 from agenith.ai.domain.errors import ProviderCallFailed
 from agenith.ai.infrastructure.http_client import build_http_client
 
@@ -28,6 +29,7 @@ _ADAPTERS: dict[str, ProviderAdapter] = {
     "anthropic": AnthropicAdapter(),
     "google": GoogleAdapter(),
     "nvidia": NvidiaAdapter(),
+    "openrouter": OpenRouterAdapter(),
 }
 
 
