@@ -14,20 +14,27 @@ from datetime import date, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from agenith.ai.domain.errors import ProviderCallFailed
 from agenith.boards.infrastructure.repository import BoardRepository
-from agenith.identity.api.dependencies import get_current_session, get_db
+from agenith.ideas.domain.errors import IdeaNotFound as SpecIdeaNotFound
+from agenith.ideas.domain.errors import NoModelConfiguredForIdea
+from agenith.identity.api.dependencies import get_current_session, get_db, get_settings_dep
 from agenith.identity.domain.entities import Session as SessionEntity
 from agenith.memberships.domain.capability_matrix import Capability, has_capability
 from agenith.memberships.infrastructure.repository import MembershipRepository
 from agenith.tasks.application.add_comment import add_comment as add_comment_service
+from agenith.tasks.application.apply_task_plan import apply_task_plan
 from agenith.tasks.application.create_task import create_task as create_task_service
 from agenith.tasks.application.declare_dependency import (
     declare_dependency as declare_dependency_service,
 )
 from agenith.tasks.application.delete_comment import delete_comment as delete_comment_service
+from agenith.tasks.application.dismiss_task_plan import dismiss_task_plan
 from agenith.tasks.application.edit_comment import edit_comment as edit_comment_service
+from agenith.tasks.application.generate_task_plan import generate_task_plan
 from agenith.tasks.application.get_activity_history import get_activity_history
 from agenith.tasks.application.manage_checklist import (
     add_checklist_item as add_checklist_item_service,
@@ -36,6 +43,12 @@ from agenith.tasks.application.manage_checklist import (
     update_checklist_item as update_checklist_item_service,
 )
 from agenith.tasks.application.move_task import move_task as move_task_service
+from agenith.tasks.application.review_task_plan import (
+    TaskPlanView,
+    edit_plan_entry,
+    get_plan_view,
+    list_plans_for_idea,
+)
 from agenith.tasks.application.update_task import update_task as update_task_service
 from agenith.tasks.domain.entities import Task
 from agenith.tasks.domain.errors import (
@@ -43,7 +56,14 @@ from agenith.tasks.domain.errors import (
     CommentNotFound,
     CrossProjectIdeaLink,
     DependencyCycle,
+    InvalidPlanOutput,
+    InvalidPlanTarget,
+    NoCurrentSpecification,
     NotCommentAuthor,
+    PlanEntryNotFound,
+    PlanGenerationRunning,
+    PlanNotFound,
+    PlanNotProposed,
     StalePosition,
     TaskNotFound,
     TaskTitleInvalid,
@@ -625,3 +645,217 @@ def get_activity_route(
             for e in events
         ]
     )
+
+
+# --- Task plans (feature 031) ---
+
+
+class TaskPlanEntryResponse(BaseModel):
+    id: UUID
+    position: int
+    title: str
+    description: str
+    priority: str | None
+    removed: bool
+    created_task_id: UUID | None
+
+
+class TaskPlanResponse(BaseModel):
+    id: UUID
+    specification_id: UUID
+    run_id: UUID
+    status: str
+    generated_by: UUID
+    applied_by: UUID | None
+    board_id: UUID | None
+    column_id: UUID | None
+    approval_request_id: UUID | None
+    created_at: datetime
+    entries: list[TaskPlanEntryResponse]
+
+
+def _plan_response(view: TaskPlanView) -> TaskPlanResponse:
+    return TaskPlanResponse(
+        id=view.plan.id, specification_id=view.plan.specification_id, run_id=view.plan.run_id,
+        status=view.plan.status, generated_by=view.plan.generated_by, applied_by=view.plan.applied_by,
+        board_id=view.plan.board_id, column_id=view.plan.column_id,
+        approval_request_id=view.plan.approval_request_id, created_at=view.plan.created_at,
+        entries=[
+            TaskPlanEntryResponse(
+                id=e.id, position=e.position, title=e.title, description=e.description,
+                priority=e.priority, removed=e.removed, created_task_id=e.created_task_id,
+            )
+            for e in view.entries
+        ],
+    )
+
+
+def _plan_conflict(code: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": code}})
+
+
+@router.post(
+    "/projects/{project_id}/ideas/{idea_id}/task-plans", status_code=status.HTTP_201_CREATED
+)
+def generate_task_plan_route(
+    project_id: UUID,
+    idea_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+    settings=Depends(get_settings_dep),
+) -> TaskPlanResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.TASK_CREATE)
+    try:
+        plan = generate_task_plan(
+            db, settings.AI_CREDENTIAL_ENCRYPTION_KEY, session.user_id, project_id, idea_id
+        )
+    except SpecIdeaNotFound:
+        raise _not_found() from None
+    except NoCurrentSpecification:
+        raise _plan_conflict("no_current_specification") from None
+    except PlanGenerationRunning:
+        raise _plan_conflict("plan_generation_running") from None
+    except NoModelConfiguredForIdea:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"error": {"code": "no_model_configured"}},
+        ) from None
+    except InvalidPlanOutput:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": {"code": "invalid_model_output"}},
+        ) from None
+    except ProviderCallFailed:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": {"code": "provider_call_failed"}},
+        ) from None
+    return _plan_response(get_plan_view(db, project_id, plan.id))
+
+
+@router.get("/projects/{project_id}/ideas/{idea_id}/task-plans")
+def list_task_plans_route(
+    project_id: UUID,
+    idea_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> list[TaskPlanResponse]:
+    membership_repo = MembershipRepository(db)
+    if membership_repo.get_project_membership(session.user_id, project_id) is None:
+        raise _not_found()
+    return [_plan_response(v) for v in list_plans_for_idea(db, project_id, idea_id)]
+
+
+@router.get("/projects/{project_id}/task-plans/{plan_id}")
+def get_task_plan_route(
+    project_id: UUID,
+    plan_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> TaskPlanResponse:
+    membership_repo = MembershipRepository(db)
+    if membership_repo.get_project_membership(session.user_id, project_id) is None:
+        raise _not_found()
+    try:
+        view = get_plan_view(db, project_id, plan_id)
+    except PlanNotFound:
+        raise _not_found() from None
+    return _plan_response(view)
+
+
+class EditPlanEntryRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=140)
+    description: str | None = Field(default=None, min_length=1)
+    priority: str | None = Field(default=None, pattern="^(LOW|MEDIUM|HIGH)$")
+    removed: bool | None = None
+
+
+@router.patch("/projects/{project_id}/task-plans/{plan_id}/entries/{entry_id}")
+def edit_task_plan_entry_route(
+    project_id: UUID,
+    plan_id: UUID,
+    entry_id: UUID,
+    body: EditPlanEntryRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> TaskPlanEntryResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.TASK_CREATE)
+    try:
+        entry = edit_plan_entry(
+            db, project_id, plan_id, entry_id, body.title, body.description, body.priority, body.removed
+        )
+    except (PlanNotFound, PlanEntryNotFound):
+        raise _not_found() from None
+    except PlanNotProposed:
+        raise _plan_conflict("plan_not_proposed") from None
+    return TaskPlanEntryResponse(
+        id=entry.id, position=entry.position, title=entry.title, description=entry.description,
+        priority=entry.priority, removed=entry.removed, created_task_id=entry.created_task_id,
+    )
+
+
+class ApplyTaskPlanRequest(BaseModel):
+    board_id: UUID
+    column_id: UUID
+
+
+class ApplyTaskPlanResponse(BaseModel):
+    created_task_ids: list[UUID]
+    plan: TaskPlanResponse
+
+
+@router.post("/projects/{project_id}/task-plans/{plan_id}/apply")
+def apply_task_plan_route(
+    project_id: UUID,
+    plan_id: UUID,
+    body: ApplyTaskPlanRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+    settings=Depends(get_settings_dep),
+):
+    membership_repo = MembershipRepository(db)
+    # Capability required at apply time (the 029 FR-017 discipline).
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.TASK_CREATE)
+    try:
+        result = apply_task_plan(
+            db, session.user_id, project_id, plan_id, body.board_id, body.column_id, settings
+        )
+    except PlanNotFound:
+        raise _not_found() from None
+    except PlanNotProposed:
+        raise _plan_conflict("plan_not_proposed") from None
+    except InvalidPlanTarget:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"error": {"code": "invalid_target"}},
+        ) from None
+
+    if result.blocked_approval_request_id is not None:
+        return JSONResponse(
+            status_code=status.HTTP_202_ACCEPTED,
+            content={"approval_request_id": str(result.blocked_approval_request_id)},
+        )
+    return ApplyTaskPlanResponse(
+        created_task_ids=result.created_task_ids,
+        plan=_plan_response(get_plan_view(db, project_id, plan_id)),
+    )
+
+
+@router.post("/projects/{project_id}/task-plans/{plan_id}/dismiss")
+def dismiss_task_plan_route(
+    project_id: UUID,
+    plan_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> TaskPlanResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.TASK_CREATE)
+    try:
+        dismiss_task_plan(db, project_id, plan_id)
+    except PlanNotFound:
+        raise _not_found() from None
+    except PlanNotProposed:
+        raise _plan_conflict("plan_not_proposed") from None
+    return _plan_response(get_plan_view(db, project_id, plan_id))
