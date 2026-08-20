@@ -15,26 +15,26 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from harness import Session, die, summarize  # noqa: E402
-
-import check_002_identity  # noqa: E402
-import check_003_tenancy  # noqa: E402
-import check_004_rbac  # noqa: E402
-import check_005_i18n_theme  # noqa: E402
-import check_006_ideas  # noqa: E402
-import check_007_boards_tasks  # noqa: E402
-import check_008_files  # noqa: E402
-import check_009_brainstorm  # noqa: E402
-import check_010_ai_catalog  # noqa: E402
-import check_011_ai_gateway  # noqa: E402
-import check_012_agents  # noqa: E402
-import check_013_approvals  # noqa: E402
-import check_014_memory  # noqa: E402
-import check_015_speckit  # noqa: E402
-import check_016_github  # noqa: E402
-import check_017_notifications  # noqa: E402
-import check_028_brainstorm_lanes  # noqa: E402
-import check_029_board_analysis  # noqa: E402
+import check_002_identity
+import check_003_tenancy
+import check_004_rbac
+import check_005_i18n_theme
+import check_006_ideas
+import check_007_boards_tasks
+import check_008_files
+import check_009_brainstorm
+import check_010_ai_catalog
+import check_011_ai_gateway
+import check_012_agents
+import check_013_approvals
+import check_014_memory
+import check_015_speckit
+import check_016_github
+import check_017_notifications
+import check_028_brainstorm_lanes
+import check_029_board_analysis
+import check_030_idea_specification
+from harness import Session, die, summarize
 
 FEATURES = {
     "002": check_002_identity.run,
@@ -55,6 +55,7 @@ FEATURES = {
     "017": check_017_notifications.run,
     "028": check_028_brainstorm_lanes.run,
     "029": check_029_board_analysis.run,
+    "030": check_030_idea_specification.run,
 }
 
 

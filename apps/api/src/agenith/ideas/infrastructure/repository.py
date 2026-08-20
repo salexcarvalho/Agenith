@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session as DbSession
 
 from agenith.ideas.domain.entities import (
@@ -14,10 +14,12 @@ from agenith.ideas.domain.entities import (
     IdeaState,
     IdeaTransition,
     IdeaValidationArtifact,
+    SpecificationVersion,
 )
 from agenith.ideas.infrastructure.models import (
     IdeaCommentModel,
     IdeaModel,
+    IdeaSpecificationModel,
     IdeaTransitionModel,
     IdeaValidationArtifactModel,
 )
@@ -263,3 +265,122 @@ class IdeaRepository:
             edited_at=model.edited_at,
             deleted_at=model.deleted_at,
         )
+
+
+# --- Idea specifications (feature 030) ---
+
+
+def _specification_to_entity(model: IdeaSpecificationModel) -> SpecificationVersion:
+    return SpecificationVersion(
+        id=model.id, idea_id=model.idea_id, version=model.version, status=model.status,
+        sections=dict(model.sections or {}), source_run_id=model.source_run_id,
+        approval_request_id=model.approval_request_id, created_by=model.created_by,
+        approved_by=model.approved_by, created_at=model.created_at,
+        updated_at=model.updated_at, approved_at=model.approved_at,
+    )
+
+
+class IdeaSpecificationRepository:
+    """Persistence for SpecificationVersions (feature 030). Separate from IdeaRepository to
+    keep 006's surface untouched; same session-per-request discipline."""
+
+    def __init__(self, db: DbSession):
+        self.db = db
+
+    def next_version(self, idea_id: uuid.UUID) -> int:
+        current_max = self.db.scalar(
+            select(func.max(IdeaSpecificationModel.version)).where(
+                IdeaSpecificationModel.idea_id == idea_id
+            )
+        )
+        return int(current_max or 0) + 1
+
+    def create(
+        self,
+        idea_id: uuid.UUID,
+        version: int,
+        status: str,
+        sections: dict[str, str],
+        created_by: uuid.UUID,
+        source_run_id: uuid.UUID | None,
+    ) -> SpecificationVersion:
+        model = IdeaSpecificationModel(
+            idea_id=idea_id, version=version, status=status, sections=sections,
+            created_by=created_by, source_run_id=source_run_id,
+        )
+        self.db.add(model)
+        self.db.flush()
+        return _specification_to_entity(model)
+
+    def get_by_id(self, spec_id: uuid.UUID) -> SpecificationVersion | None:
+        model = self.db.get(IdeaSpecificationModel, spec_id)
+        return _specification_to_entity(model) if model else None
+
+    def list_for_idea(self, idea_id: uuid.UUID) -> list[SpecificationVersion]:
+        models = self.db.scalars(
+            select(IdeaSpecificationModel)
+            .where(IdeaSpecificationModel.idea_id == idea_id)
+            .order_by(IdeaSpecificationModel.version.desc())
+        ).all()
+        return [_specification_to_entity(m) for m in models]
+
+    def get_current(self, idea_id: uuid.UUID) -> SpecificationVersion | None:
+        model = self.db.scalars(
+            select(IdeaSpecificationModel).where(
+                IdeaSpecificationModel.idea_id == idea_id,
+                IdeaSpecificationModel.status == "current",
+            )
+        ).first()
+        return _specification_to_entity(model) if model else None
+
+    def get_generating(self, idea_id: uuid.UUID) -> SpecificationVersion | None:
+        model = self.db.scalars(
+            select(IdeaSpecificationModel).where(
+                IdeaSpecificationModel.idea_id == idea_id,
+                IdeaSpecificationModel.status == "generating",
+            )
+        ).first()
+        return _specification_to_entity(model) if model else None
+
+    def update_section(self, spec_id: uuid.UUID, section_key: str, content: str) -> SpecificationVersion | None:
+        model = self.db.get(IdeaSpecificationModel, spec_id)
+        if model is None:
+            return None
+        sections = dict(model.sections or {})
+        sections[section_key] = content
+        model.sections = sections
+        self.db.flush()
+        return _specification_to_entity(model)
+
+    def set_status(
+        self,
+        spec_id: uuid.UUID,
+        status: str,
+        sections: dict[str, str] | None = None,
+        approved_by: uuid.UUID | None = None,
+        approval_request_id: uuid.UUID | None = None,
+    ) -> SpecificationVersion | None:
+        model = self.db.get(IdeaSpecificationModel, spec_id)
+        if model is None:
+            return None
+        model.status = status
+        if sections is not None:
+            model.sections = sections
+        if approved_by is not None:
+            model.approved_by = approved_by
+            model.approved_at = datetime.now(UTC)
+        if approval_request_id is not None:
+            model.approval_request_id = approval_request_id
+        self.db.flush()
+        return _specification_to_entity(model)
+
+    def supersede_current(self, idea_id: uuid.UUID) -> None:
+        model = self.db.scalars(
+            select(IdeaSpecificationModel).where(
+                IdeaSpecificationModel.idea_id == idea_id,
+                IdeaSpecificationModel.status == "current",
+            )
+        ).first()
+        if model is not None:
+            model.status = "superseded"
+            self.db.flush()

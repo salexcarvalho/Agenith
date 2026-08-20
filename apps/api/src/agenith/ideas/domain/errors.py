@@ -31,3 +31,39 @@ class CommentNotFound(IdeaDomainError):
 
 class NotCommentAuthor(IdeaDomainError):
     """Caller is not the author of the comment they are trying to edit/delete."""
+
+
+class IdeaNotApproved(IdeaDomainError):
+    """Specification actions require the Idea to be in APPROVED state (030 FR-001)."""
+
+    def __init__(self, state: str):
+        super().__init__(f"Idea is {state}, not APPROVED")
+        self.state = state
+
+
+class DraftGenerationRunning(IdeaDomainError):
+    """A specification draft is already being generated for this Idea (030 FR-005)."""
+
+
+class SpecificationNotFound(IdeaDomainError):
+    """Requested SpecificationVersion does not exist (or not on this Idea)."""
+
+
+class SpecificationImmutable(IdeaDomainError):
+    """Current/superseded specifications reject edits (030 FR-009) — create a new draft."""
+
+
+class SpecificationNotDraft(IdeaDomainError):
+    """The action (approve/discard) requires `draft` status."""
+
+
+class UnknownSpecificationSection(IdeaDomainError):
+    """The section key is not one of the nine fixed keys (030 FR-004)."""
+
+
+class InvalidSpecificationOutput(IdeaDomainError):
+    """Model output failed strict 9-section validation — no partial draft (030 FR-004)."""
+
+
+class NoModelConfiguredForIdea(IdeaDomainError):
+    """The Workspace has no enabled model (030, mirrors 029 FR-016)."""

@@ -21,3 +21,8 @@
   its Agent Run. Never mutates the board; only a human apply does.
 - **Supersession**: when a new board analysis completes, the previous pending proposal
   becomes non-applicable history. At most one applicable proposal exists per project.
+
+- **Specification (idea)**: the versioned, nine-section bridge document between a
+  validated Idea and technical work — AI-drafted, human-edited, approval-gated.
+  Approving a draft makes it the Idea's single current Specification (superseding the
+  previous one) and moves the Idea to PLANNED. Approved versions are immutable.

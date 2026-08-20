@@ -47,6 +47,7 @@ def _clean_tenancy_tables(db_engine):
             "approval_decisions",
             "approval_requests",
             "approval_policies",
+            "idea_specifications",
             "brainstorm_analysis_entries",
             "brainstorm_analysis_groups",
             "brainstorm_analyses",
