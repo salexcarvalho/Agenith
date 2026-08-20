@@ -33,6 +33,7 @@ import check_014_memory  # noqa: E402
 import check_015_speckit  # noqa: E402
 import check_016_github  # noqa: E402
 import check_017_notifications  # noqa: E402
+import check_033_inbound_sync  # noqa: E402
 
 FEATURES = {
     "002": check_002_identity.run,
@@ -51,6 +52,7 @@ FEATURES = {
     "015": check_015_speckit.run,
     "016": check_016_github.run,
     "017": check_017_notifications.run,
+    "033": check_033_inbound_sync.run,
 }
 
 

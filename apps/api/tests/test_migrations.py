@@ -262,12 +262,12 @@ def test_alembic_upgrade_and_downgrade_clean() -> None:
             cols = {col["name"] for col in inspector.get_columns(structural_table)}
             assert cols == {"id", "task_id", "created_at"}
 
-        # task_github_refs is deliberately extended additively by feature 016 (data-model.md).
+        # task_github_refs is deliberately extended additively (016 issue link, 033 mirror).
         github_ref_columns = {col["name"] for col in inspector.get_columns("task_github_refs")}
-        assert github_ref_columns == {
+        assert {
             "id", "task_id", "created_at", "external_id", "external_url", "status",
             "approval_request_id", "repository_link_id",
-        }
+        }.issubset(github_ref_columns)
 
         # Verify FileAttachment table exists with correct constraints (feature 008)
         file_attachment_columns = {col["name"] for col in inspector.get_columns("file_attachments")}

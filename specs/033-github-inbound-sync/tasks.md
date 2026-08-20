@@ -31,6 +31,6 @@
 - [X] T018 [US3] Web: settings toggle + target column picker + i18n in apps/web/src/features/settings/
 
 ## Phase 6: Polish
-- [ ] T019 [P] check_033_inbound_sync.py registered in scripts/validate/run.py
-- [ ] T020 [P] Docs: GITHUB-INTEGRATION.md inbound section; confirm ADR-0014 committed
-- [ ] T021 Full gates + quickstart; re-point migration down_revision if 029-031 merged
+- [X] T019 [P] check_033_inbound_sync.py registered in scripts/validate/run.py
+- [X] T020 [P] Docs: GITHUB-INTEGRATION.md inbound section; confirm ADR-0014 committed
+- [X] T021 Full gates + quickstart; re-point migration down_revision if 029-031 merged
