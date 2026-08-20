@@ -35,10 +35,10 @@ US3 (re-run & supersession, P3).
 - [X] T011 [P] [US1] Tests: trigger happy path creates run+proposal covering every card; artifact+usage recorded in apps/api/tests/brainstorm/test_trigger_analysis.py
 - [X] T012 [P] [US1] Tests: board_empty, board_too_large (121 cards), analysis_running (schema race), no_model_configured, provider failure → failed status in apps/api/tests/brainstorm/test_trigger_analysis_guards.py
 - [X] T013 [P] [US1] Tests: RBAC — VIEWER cannot trigger; non-member 404; reader can GET current in apps/api/tests/brainstorm/test_analysis_authz.py
-- [ ] T014 [US1] Web: analysis client (trigger/current/get) in apps/web/src/features/brainstorm/api/analysisClient.ts
-- [ ] T015 [US1] Web: "Analyze board" action + proposal overlay (groups, per-card justification, loading/error/empty states) in apps/web/src/features/brainstorm/AnalysisOverlay.tsx + Canvas.tsx wiring
-- [ ] T016 [P] [US1] Web tests: overlay renders proposal, board unchanged until apply in apps/web/tests/brainstorm/AnalysisOverlay.test.tsx
-- [ ] T017 [P] [US1] i18n: all US1 strings in pt-BR + en-US in apps/web/src/i18n/messages.ts
+- [X] T014 [US1] Web: analysis client (trigger/current/get) in apps/web/src/features/brainstorm/api/analysisClient.ts
+- [X] T015 [US1] Web: "Analyze board" action + proposal overlay (groups, per-card justification, loading/error/empty states) in apps/web/src/features/brainstorm/AnalysisOverlay.tsx + Canvas.tsx wiring
+- [X] T016 [P] [US1] Web tests: overlay renders proposal, board unchanged until apply in apps/web/tests/brainstorm/AnalysisOverlay.test.tsx
+- [X] T017 [P] [US1] i18n: all US1 strings in pt-BR + en-US in apps/web/src/i18n/messages.ts
 
 **Checkpoint US1**: analysis triggers, proposal reviewable, zero board mutation.
 
@@ -50,16 +50,16 @@ US3 (re-run & supersession, P3).
 - [X] T021 [US2] Routes PATCH groups/{id}, POST apply, POST dismiss in apps/api/src/agenith/brainstorm/api/router.py
 - [X] T022 [P] [US2] Tests: full apply, partial apply, rename-then-apply, lane reuse, skipped deleted card in apps/api/tests/brainstorm/test_apply_analysis.py
 - [X] T023 [P] [US2] Tests: approval-blocked apply writes nothing then proceeds on approval; capability lost between trigger and apply denies (FR-017); idea activity carries justification+run id in apps/api/tests/brainstorm/test_apply_analysis_policy.py
-- [ ] T024 [US2] Web: overlay apply flow (accept all / per-card / dismiss, group rename, approval-pending state) in apps/web/src/features/brainstorm/AnalysisOverlay.tsx
-- [ ] T025 [P] [US2] Web tests: per-card accept/reject wiring, pending-approval rendering in apps/web/tests/brainstorm/AnalysisApply.test.tsx
-- [ ] T026 [P] [US2] i18n: US2 strings in pt-BR + en-US in apps/web/src/i18n/messages.ts
+- [X] T024 [US2] Web: overlay apply flow (accept all / per-card / dismiss, group rename, approval-pending state) in apps/web/src/features/brainstorm/AnalysisOverlay.tsx
+- [X] T025 [P] [US2] Web tests: per-card accept/reject wiring, pending-approval rendering in apps/web/tests/brainstorm/AnalysisApply.test.tsx
+- [X] T026 [P] [US2] i18n: US2 strings in pt-BR + en-US in apps/web/src/i18n/messages.ts
 
 **Checkpoint US2**: proposal materializes lanes/assignments only via human apply, policy-gated.
 
 ## Phase 5: US3 — Re-run and supersession (P3)
 
 - [ ] T027 [US3] Tests: re-run supersedes proposed (old→superseded, artifacts intact), superseded apply → analysis_not_applicable, busy only while running in apps/api/tests/brainstorm/test_analysis_supersession.py
-- [ ] T028 [US3] Web: current-proposal refresh on re-run + superseded/dismissed states in apps/web/src/features/brainstorm/AnalysisOverlay.tsx
+- [X] T028 [US3] Web: current-proposal refresh on re-run + superseded/dismissed states in apps/web/src/features/brainstorm/AnalysisOverlay.tsx
 
 ## Phase 6: Polish & cross-cutting
 
