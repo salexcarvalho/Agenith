@@ -35,6 +35,7 @@ import check_016_github  # noqa: E402
 import check_017_notifications  # noqa: E402
 import check_033_inbound_sync  # noqa: E402
 import check_034_schedule  # noqa: E402
+import check_035_gantt  # noqa: E402
 
 FEATURES = {
     "002": check_002_identity.run,
@@ -55,6 +56,7 @@ FEATURES = {
     "017": check_017_notifications.run,
     "033": check_033_inbound_sync.run,
     "034": check_034_schedule.run,
+    "035": check_035_gantt.run,
 }
 
 
