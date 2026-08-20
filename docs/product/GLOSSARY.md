@@ -15,3 +15,9 @@
 - **AI Provider**: integração com fornecedor de modelo.
 - **Model Catalog**: modelos habilitados pelo administrador para uso no Agenith.
 - **BYOK**: Bring Your Own Key; credenciais de provider fornecidas pela instalação/workspace.
+
+- **Board analysis (proposal)**: the reviewable outcome of one AI analysis of a
+  Brainstorm board — proposed triage groups with a justification per card, traceable to
+  its Agent Run. Never mutates the board; only a human apply does.
+- **Supersession**: when a new board analysis completes, the previous pending proposal
+  becomes non-applicable history. At most one applicable proposal exists per project.

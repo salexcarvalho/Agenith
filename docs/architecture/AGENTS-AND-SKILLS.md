@@ -32,6 +32,10 @@ End users do not create arbitrary agents. Community contributions may add/change
 Routes requests to appropriate official agent/skill, preserves project scope and collects outputs. It must not escalate permissions.
 
 ### Idea Analyst
+  - Board-level use (feature 029): analyzes an entire Brainstorm board in one run,
+    proposing a per-card triage (Viable / Needs analysis / Not viable) with a written
+    justification per card. The proposal is inert until a human applies it; applying is
+    an INTERNAL_WRITE gated by the approval engine.
 Validates completeness, assumptions, contradictions, risks and useful questions.
 
 ### Product Analyst

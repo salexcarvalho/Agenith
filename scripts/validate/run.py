@@ -34,6 +34,7 @@ import check_015_speckit  # noqa: E402
 import check_016_github  # noqa: E402
 import check_017_notifications  # noqa: E402
 import check_028_brainstorm_lanes  # noqa: E402
+import check_029_board_analysis  # noqa: E402
 
 FEATURES = {
     "002": check_002_identity.run,
@@ -53,6 +54,7 @@ FEATURES = {
     "016": check_016_github.run,
     "017": check_017_notifications.run,
     "028": check_028_brainstorm_lanes.run,
+    "029": check_029_board_analysis.run,
 }
 
 

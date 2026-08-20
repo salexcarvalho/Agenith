@@ -11,6 +11,13 @@ import { CanvasFilters } from './CanvasFilters';
 import { Card } from './Card';
 import { EdgeLayer } from './EdgeLayer';
 import { Lane } from './Lane';
+import { AnalysisOverlay } from './AnalysisOverlay';
+import {
+  AnalysisDto,
+  AnalysisRequestError,
+  fetchCurrentAnalysis,
+  triggerAnalysis,
+} from './api/analysisClient';
 import { useCanvasLayout } from './useCanvasLayout';
 import { useCanvasZoom } from './useCanvasZoom';
 
@@ -36,6 +43,7 @@ export function Canvas() {
     renameLane,
     deleteLane,
     assignCardLane,
+    reload,
   } = useCanvasLayout(projectId);
   const { scale, zoomIn, zoomOut } = useCanvasZoom();
 
@@ -43,6 +51,10 @@ export function Canvas() {
   const [newCardTitle, setNewCardTitle] = useState('');
   const [isAddingLane, setIsAddingLane] = useState(false);
   const [newLaneName, setNewLaneName] = useState('');
+  const [analysis, setAnalysis] = useState<AnalysisDto | null>(null);
+  const [analysisOpen, setAnalysisOpen] = useState(false);
+  const [analysisBusy, setAnalysisBusy] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [linkFromCardId, setLinkFromCardId] = useState('');
   const [linkToCardId, setLinkToCardId] = useState('');
 
@@ -99,6 +111,61 @@ export function Canvas() {
     setLinkToCardId('');
   }
 
+  function analysisErrorMessage(code: string): string {
+    switch (code) {
+      case 'board_empty':
+        return t.analysisErrorBoardEmpty;
+      case 'board_too_large':
+        return t.analysisErrorBoardTooLarge;
+      case 'analysis_running':
+        return t.analysisErrorRunning;
+      case 'no_model_configured':
+        return t.analysisErrorNoModel;
+      case 'provider_call_failed':
+      case 'invalid_model_output':
+        return t.analysisErrorProvider;
+      default:
+        return t.analysisErrorGeneric;
+    }
+  }
+
+  async function handleAnalyzeBoard() {
+    if (!projectId) return;
+    setAnalysisBusy(true);
+    setAnalysisError(null);
+    try {
+      const result = await triggerAnalysis(projectId);
+      setAnalysis(result);
+      setAnalysisOpen(true);
+    } catch (cause) {
+      setAnalysisError(
+        cause instanceof AnalysisRequestError ? analysisErrorMessage(cause.code) : t.analysisErrorGeneric,
+      );
+    } finally {
+      setAnalysisBusy(false);
+    }
+  }
+
+  async function handleOpenCurrentAnalysis() {
+    if (!projectId) return;
+    const current = await fetchCurrentAnalysis(projectId).catch(() => null);
+    if (current) {
+      setAnalysis(current);
+      setAnalysisOpen(true);
+    } else {
+      void handleAnalyzeBoard();
+    }
+  }
+
+  async function handleAnalysisChanged() {
+    if (!projectId || !analysis) return;
+    // apply/dismiss may have moved cards and created lanes — refresh both worlds
+    await reload();
+    const updated = await fetchCurrentAnalysis(projectId).catch(() => null);
+    setAnalysis(updated ?? null);
+    if (!updated) setAnalysisOpen(false);
+  }
+
   if (status !== 'ready' || !current) {
     return (
       <section className="brainstorm-canvas-page">
@@ -126,6 +193,9 @@ export function Canvas() {
       <PageHeader icon={Brain} title={t.brainstormCanvasTitle} description={t.brainstormPageDescription} />
       <div className="brainstorm-toolbar">
         <CanvasFilters value={ideaStateFilter} onChange={setIdeaStateFilter} />
+        <Button variant="tertiary" onClick={() => void handleOpenCurrentAnalysis()} loading={analysisBusy}>
+          {t.analysisAnalyzeBoardButton}
+        </Button>
         {!isAddingCard && (
           <Button onClick={() => setIsAddingCard(true)}>{t.brainstormAddCardButton}</Button>
         )}
@@ -195,6 +265,16 @@ export function Canvas() {
             <MagnifyingGlassPlus size={16} weight="regular" aria-hidden="true" />
           </button>
         </div>
+      {analysisError && <p role="alert">{analysisError}</p>}
+      {analysisOpen && analysis && projectId && (
+        <AnalysisOverlay
+          projectId={projectId}
+          analysis={analysis}
+          cards={cards}
+          onChanged={() => void handleAnalysisChanged()}
+          onClose={() => setAnalysisOpen(false)}
+        />
+      )}
       </div>
 
       {cards.length === 0 && lanes.length === 0 && <p>{t.brainstormEmptyState}</p>}
