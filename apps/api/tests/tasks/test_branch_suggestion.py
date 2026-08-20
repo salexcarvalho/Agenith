@@ -27,3 +27,18 @@ class TestBranchSuggestion:
         task_id = uuid.uuid4()
         suggestion = branch_suggestion(task_id, "Fix:  the (weird)   spacing!!")
         assert suggestion.endswith("-fix-the-weird-spacing")
+
+
+class TestBranchSuggestionInTaskDetail:
+    def test_task_detail_exposes_branch_suggestion(self, client, sent_emails):
+        from tests.tasks.conftest import setup_project_with_board
+
+        _, _, _, board = setup_project_with_board(client, sent_emails, "branch-field")
+        task = client.post(
+            f"/boards/{board['id']}/tasks",
+            json={"column_id": board["columns"][0]["id"], "title": "Exportar CSV"},
+        ).json()
+
+        detail = client.get(f"/tasks/{task['id']}").json()
+        ref = task["id"].replace("-", "")[:8]
+        assert detail["branch_suggestion"] == f"feature/{ref}-exportar-csv"

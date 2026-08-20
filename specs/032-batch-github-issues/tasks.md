@@ -24,14 +24,14 @@ description: "Task list for feature 032 — Batch GitHub Issues"
 - [X] T006 [US1] Route POST /projects/{id}/github/issue-batches in apps/api/src/agenith/integrations/github/api/router.py
 - [X] T007 [P] [US1] Tests: batch happy, validation guards, blocked-then-approved re-drive with zero calls while blocked, partial failure outcomes in apps/api/tests/integrations/github/test_issue_batch.py
 - [X] T008 [P] [US1] Tests: RBAC in the same file
-- [ ] T009 [US1] Web: board batch selection + action, per-task outcome rendering, approval-pending state in apps/web/src/features/boards/BoardDetail.tsx
-- [ ] T010 [P] [US1] Web tests in apps/web/tests/boards/IssueBatch.test.tsx
-- [ ] T011 [P] [US1] i18n pt-BR + en-US
+- [X] T009 [US1] Web: board batch selection + action, per-task outcome rendering, approval-pending state in apps/web/src/features/boards/BoardDetail.tsx
+- [X] T010 [P] [US1] Web tests in apps/web/tests/boards/IssueBatch.test.tsx
+- [X] T011 [P] [US1] i18n pt-BR + en-US
 
 ## Phase 4: US2 — Branch suggestion (P2)
-- [ ] T012 [US2] Task detail response +branch_suggestion in apps/api/src/agenith/tasks/api/router.py
-- [ ] T013 [US2] Web: suggestion + copy on TaskDetail in apps/web/src/features/tasks/TaskDetail.tsx
-- [ ] T014 [P] [US2] Tests: API field + web copy affordance
+- [X] T012 [US2] Task detail response +branch_suggestion in apps/api/src/agenith/tasks/api/router.py
+- [X] T013 [US2] Web: suggestion + copy on TaskDetail in apps/web/src/features/tasks/TaskDetail.tsx
+- [X] T014 [P] [US2] Tests: API field + web copy affordance
 
 ## Phase 5: Polish
 - [ ] T015 [P] check_032_issue_batches.py registered in scripts/validate/run.py

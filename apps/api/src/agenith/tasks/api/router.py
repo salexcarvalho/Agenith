@@ -37,6 +37,7 @@ from agenith.tasks.application.manage_checklist import (
 )
 from agenith.tasks.application.move_task import move_task as move_task_service
 from agenith.tasks.application.update_task import update_task as update_task_service
+from agenith.tasks.domain.branch_name import branch_suggestion
 from agenith.tasks.domain.entities import Task
 from agenith.tasks.domain.errors import (
     ChecklistItemNotFound,
@@ -112,6 +113,7 @@ class TaskResponse(BaseModel):
     assignee_ids: list[UUID]
     created_at: datetime
     updated_at: datetime
+    branch_suggestion: str
 
     @staticmethod
     def from_entity(task: Task) -> TaskResponse:
@@ -132,6 +134,7 @@ class TaskResponse(BaseModel):
             assignee_ids=task.assignee_ids,
             created_at=task.created_at,
             updated_at=task.updated_at,
+            branch_suggestion=branch_suggestion(task.id, task.title),
         )
 
 
