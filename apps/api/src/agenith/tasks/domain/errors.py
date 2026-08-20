@@ -45,6 +45,9 @@ class CrossProjectIdeaLink(TaskDomainError):
     """Task's `idea_id` references an Idea in a different Project (FR-014)."""
 
 
+class InvalidSchedule(TaskDomainError):
+    """Feature 034 — start_date after due_date, or non-positive estimate."""
+
 class NoCurrentSpecification(TaskDomainError):
     """The Idea has no current Specification to generate a plan from (031 FR-001)."""
 

@@ -34,6 +34,10 @@ export interface TaskDto {
   assignee_ids: string[];
   created_at: string;
   updated_at: string;
+  start_date?: string | null;
+  estimate_days?: number | null;
+  milestone?: boolean;
+  progress?: number;
   branch_suggestion?: string;
 }
 

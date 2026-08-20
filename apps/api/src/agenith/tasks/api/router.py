@@ -59,6 +59,7 @@ from agenith.tasks.domain.errors import (
     DependencyCycle,
     InvalidPlanOutput,
     InvalidPlanTarget,
+    InvalidSchedule,
     NoCurrentSpecification,
     NotCommentAuthor,
     PlanEntryNotFound,
@@ -133,6 +134,10 @@ class TaskResponse(BaseModel):
     assignee_ids: list[UUID]
     created_at: datetime
     updated_at: datetime
+    start_date: date | None
+    estimate_days: float | None
+    milestone: bool
+    progress: int
     branch_suggestion: str
 
     @staticmethod
@@ -154,6 +159,10 @@ class TaskResponse(BaseModel):
             assignee_ids=task.assignee_ids,
             created_at=task.created_at,
             updated_at=task.updated_at,
+            start_date=task.start_date,
+            estimate_days=task.estimate_days,
+            milestone=task.milestone,
+            progress=task.progress,
             branch_suggestion=branch_suggestion(task.id, task.title),
         )
 
@@ -190,6 +199,10 @@ def create_task_route(
         )
     except TaskTitleInvalid as e:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)) from None
+    except InvalidSchedule:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "invalid_schedule"}}
+        ) from None
     except CrossProjectIdeaLink:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -239,6 +252,10 @@ class UpdateTaskRequest(BaseModel):
     assignee_ids: list[UUID] | None = None
     due_date: date | None = None
     labels: list[str] | None = None
+    start_date: date | None = None
+    estimate_days: float | None = None
+    milestone: bool | None = None
+    progress: int | None = Field(None, ge=0, le=100)
 
 
 @router.patch("/tasks/{task_id}")
@@ -269,9 +286,19 @@ def update_task_route(
             labels_provided="labels" in fields_set,
             assignee_ids=body.assignee_ids,
             assignee_ids_provided="assignee_ids" in fields_set,
+            start_date=body.start_date,
+            start_date_provided="start_date" in fields_set,
+            estimate_days=body.estimate_days,
+            estimate_days_provided="estimate_days" in fields_set,
+            milestone=body.milestone,
+            progress=body.progress,
         )
     except TaskTitleInvalid as e:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)) from None
+    except InvalidSchedule:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail={"error": {"code": "invalid_schedule"}}
+        ) from None
     except TaskNotFound:
         raise _not_found() from None
 

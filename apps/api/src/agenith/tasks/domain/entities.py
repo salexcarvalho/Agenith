@@ -27,6 +27,11 @@ class Task:
     created_at: datetime
     updated_at: datetime
     assignee_ids: list[uuid.UUID] = field(default_factory=list)
+    # feature 034 — additive schedule fields (Gantt feed; no Kanban behavior change)
+    start_date: date | None = None
+    estimate_days: float | None = None
+    milestone: bool = False
+    progress: int = 0
 
 
 @dataclass(frozen=True)

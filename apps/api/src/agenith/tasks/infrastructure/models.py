@@ -3,7 +3,18 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Date, ForeignKey, Index, Integer, String, UniqueConstraint, func, text
+from sqlalchemy import (
+    Date,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    SmallInteger,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -29,6 +40,11 @@ class TaskModel(Base):
     description: Mapped[str | None] = mapped_column(nullable=True)
     priority: Mapped[str | None] = mapped_column(String, nullable=True)
     due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # feature 034 — schedule fields
+    start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    estimate_days: Mapped[float | None] = mapped_column(Numeric(6, 2), nullable=True)
+    milestone: Mapped[bool] = mapped_column(nullable=False, server_default="false", default=False)
+    progress: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0", default=0)
     labels: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
     task_type: Mapped[str] = mapped_column(String, nullable=False, default=DEFAULT_TASK_TYPE)
     idea_id: Mapped[uuid.UUID | None] = mapped_column(
