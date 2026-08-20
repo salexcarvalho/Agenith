@@ -12,7 +12,7 @@ description: "Task list for feature 032 — Batch GitHub Issues"
 **Organization**: US1 (batch, P1) · US2 (branch suggestion, P2).
 
 ## Phase 1: Setup
-- [ ] T001 Confirm dev stack up, venvs synced
+- [X] T001 Confirm dev stack up, venvs synced
 
 ## Phase 2: Foundational
 - [X] T002 branch_name.py: deterministic feature/<ref8>-<slug> with ASCII slug + fallback in apps/api/src/agenith/tasks/domain/
