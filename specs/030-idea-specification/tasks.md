@@ -27,10 +27,10 @@ approval-blocked coverage, state-guard negatives.
 
 ## Phase 3: US1 — Draft (P1)
 
-- [ ] T008 [US1] draft_specification service (state guard, busy index, run via 012 Project Planner, gateway, validation, persist vN) in apps/api/src/agenith/ideas/application/draft_specification.py
-- [ ] T009 [US1] Routes POST specifications, GET list, GET current in apps/api/src/agenith/ideas/api/router.py
-- [ ] T010 [P] [US1] Tests: happy path (9 sections, run traceable), state guards, no-model, invalid output, busy in apps/api/tests/ideas/test_specification_draft.py
-- [ ] T011 [P] [US1] Tests: RBAC on draft/read routes in apps/api/tests/ideas/test_specification_authz.py
+- [X] T008 [US1] draft_specification service (state guard, busy index, run via 012 Project Planner, gateway, validation, persist vN) in apps/api/src/agenith/ideas/application/draft_specification.py
+- [X] T009 [US1] Routes POST specifications, GET list, GET current in apps/api/src/agenith/ideas/api/router.py
+- [X] T010 [P] [US1] Tests: happy path (9 sections, run traceable), state guards, no-model, invalid output, busy in apps/api/tests/ideas/test_specification_draft.py
+- [X] T011 [P] [US1] Tests: RBAC on draft/read routes in apps/api/tests/ideas/test_specification_authz.py
 - [ ] T012 [US1] Web: specificationClient.ts + Specification tab (request draft, render sections, loading/error) in apps/web/src/features/ideas/
 - [ ] T013 [P] [US1] i18n keys pt-BR + en-US
 
