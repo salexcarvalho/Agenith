@@ -86,7 +86,9 @@ jobs:
       # (research.md Decision 5) instead reads gitleaks' own JSON report through the same checker
       # used for the other scan types, so a waived secret-scan finding does not block release.
       - run: pip install -r scripts/ci/requirements.txt --break-system-packages
-      - run: python3 scripts/ci/check_scan_findings.py secret results.sarif.json --waivers security-waivers.yml
+      # gitleaks-action writes `results.sarif` (no .json suffix) — the checker was pointed at a
+      # file that never exists, so this job failed even on a clean scan.
+      - run: python3 scripts/ci/check_scan_findings.py secret results.sarif --waivers security-waivers.yml
         if: always()
 
   container-scan:
