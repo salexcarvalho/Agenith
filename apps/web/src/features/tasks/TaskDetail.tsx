@@ -7,6 +7,7 @@ import type { TaskDto } from '../boards/api/boardsClient';
 import { Button } from '../../ui/Button';
 import { IssueDraftReview } from '../integrations/github/IssueDraftReview';
 import { IssueStatusBadge } from '../integrations/github/IssueStatusBadge';
+import { GithubMirrorPanel } from '../integrations/github/GithubMirrorPanel';
 
 export function TaskDetail() {
   const { taskId } = useParams<{ taskId: string }>();
@@ -112,7 +113,7 @@ export function TaskDetail() {
         <form onSubmit={(event) => { event.preventDefault(); mutate(() => addTaskDependency(task.id, blockedTaskId), () => setBlockedTaskId('')); }}><label>{t.taskBlockedTaskId}<input value={blockedTaskId} onChange={(event) => setBlockedTaskId(event.target.value)} required /></label><Button type="submit">{t.taskDependencyAdd}</Button></form>
       </section>
       <section className="ds-card"><h2>{t.taskActivityTitle}</h2>{activity.length === 0 ? <p className="state-empty">{t.taskActivityEmpty}</p> : <ul>{activity.map((event, index) => <li key={`${event.timestamp}-${index}`}>{event.type}</li>)}</ul>}</section>
-      <section className="ds-card task-github"><IssueStatusBadge taskId={task.id} /><IssueDraftReview taskId={task.id} onSubmitted={reload} /></section>
+      <section className="ds-card task-github"><IssueStatusBadge taskId={task.id} /><GithubMirrorPanel taskId={task.id} /><IssueDraftReview taskId={task.id} onSubmitted={reload} /></section>
     </div>
   </section>;
 }

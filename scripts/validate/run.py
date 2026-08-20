@@ -36,6 +36,7 @@ import check_029_board_analysis
 import check_030_idea_specification
 import check_031_task_plans  # noqa: E402
 import check_032_issue_batches  # noqa: E402
+import check_033_inbound_sync  # noqa: E402
 from harness import Session, die, summarize
 
 FEATURES = {
@@ -60,6 +61,7 @@ FEATURES = {
     "030": check_030_idea_specification.run,
     "031": check_031_task_plans.run,
     "032": check_032_issue_batches.run,
+    "033": check_033_inbound_sync.run,
 }
 
 
