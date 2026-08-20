@@ -36,11 +36,11 @@ approval-blocked coverage, state-guard negatives.
 
 ## Phase 4: US2 — Edit + approve (P2)
 
-- [ ] T014 [US2] edit_specification (section PATCH, draft-only) in apps/api/src/agenith/ideas/application/edit_specification.py
-- [ ] T015 [US2] approve_specification (013 gate poll-on-read, supersede, current, idea→PLANNED via 006 transition) in apps/api/src/agenith/ideas/application/approve_specification.py
-- [ ] T016 [US2] discard_specification in apps/api/src/agenith/ideas/application/discard_specification.py
-- [ ] T017 [US2] Routes PATCH section, POST approve, POST discard in apps/api/src/agenith/ideas/api/router.py
-- [ ] T018 [P] [US2] Tests: edit round-trip, immutability, approve AUTO (idea PLANNED, attribution), blocked 202 writes nothing then re-drive, discard in apps/api/tests/ideas/test_specification_approve.py
+- [X] T014 [US2] edit_specification (section PATCH, draft-only) in apps/api/src/agenith/ideas/application/edit_specification.py
+- [X] T015 [US2] approve_specification (013 gate poll-on-read, supersede, current, idea→PLANNED via 006 transition) in apps/api/src/agenith/ideas/application/approve_specification.py
+- [X] T016 [US2] discard_specification in apps/api/src/agenith/ideas/application/discard_specification.py
+- [X] T017 [US2] Routes PATCH section, POST approve, POST discard in apps/api/src/agenith/ideas/api/router.py
+- [X] T018 [P] [US2] Tests: edit round-trip, immutability, approve AUTO (idea PLANNED, attribution), blocked 202 writes nothing then re-drive, discard in apps/api/tests/ideas/test_specification_approve.py
 - [ ] T019 [US2] Web: section editor (draft only), approve/discard, approval-pending state in apps/web/src/features/ideas/SpecificationTab.tsx
 - [ ] T020 [P] [US2] Web tests: editor gating by status, 202 rendering in apps/web/tests/ideas/SpecificationTab.test.tsx
 - [ ] T021 [P] [US2] i18n keys pt-BR + en-US
