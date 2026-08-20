@@ -6,7 +6,7 @@ import { DataTable } from '../../ui/DataTable';
 import { IconButton } from '../../ui/IconButton';
 import { decideProjectInvitation, fetchAuthorizationAuditEvents, fetchProjectInvitations, lookupInviteeByEmail, proposeProjectInvitation, type AuthorizationAuditEventDto, type InvitationDto } from './api/membersClient';
 
-const PROJECT_ROLES = ['PROJECT_MANAGER', 'EDITOR', 'MEMBER', 'VIEWER'];
+const PROJECT_ROLES = ['PROJECT_MANAGER', 'EDITOR', 'MEMBER', 'VIEWER', 'GUEST'];
 
 export function AccessGovernance({ projectId, organizationId }: { projectId: string; organizationId: string }) {
   const { t, locale } = useLocaleContext();

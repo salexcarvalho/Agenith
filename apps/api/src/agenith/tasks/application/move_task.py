@@ -33,7 +33,7 @@ def move_task(
     if task is None:
         raise TaskNotFound(f"Task {task_id} not found")
 
-    return repo.move_task(
+    moved = repo.move_task(
         task_id=task_id,
         actor_user_id=actor_user_id,
         expected_column_id=task.column_id,
@@ -41,3 +41,10 @@ def move_task(
         new_column_id=new_column_id,
         new_position=new_position,
     )
+
+    # Feature 033 (ADR-0014 §2): a human move is the resolution path for GitHub-mirror
+    # divergence — recompute it so reaching the final column clears the flag.
+    from agenith.integrations.github.application.process_webhook import recompute_divergence
+
+    recompute_divergence(db, task_id)
+    return moved

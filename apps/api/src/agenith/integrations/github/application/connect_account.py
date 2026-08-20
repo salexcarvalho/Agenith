@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session as DbSession
 
 from agenith.ai.infrastructure.encryption import CredentialCipher, mask
 from agenith.integrations.github.domain.entities import GithubConnection
+from agenith.integrations.github.domain.errors import NoActiveConnection
 from agenith.integrations.github.domain.github_client import GithubClient
 from agenith.integrations.github.infrastructure.repository import GithubRepository
 from agenith.memberships.application.record_audit_event import record_audit_event
@@ -56,4 +57,27 @@ def revoke_account(db: DbSession, actor_user_id: uuid.UUID, organization_id: uui
         actor_user_id=actor_user_id,
         organization_id=organization_id,
         event_metadata={"connection_id": str(existing.id)},
+    )
+
+
+def set_webhook_secret(
+    db: DbSession,
+    encryption_key: str,
+    actor_user_id: uuid.UUID,
+    organization_id: uuid.UUID,
+    secret: str,
+) -> None:
+    """Stores/rotates the org's inbound webhook secret (feature 033, ADR-0014 §4),
+    Fernet-wrapped with the same key as the connection credential."""
+    repo = GithubRepository(db)
+    connection = repo.get_active_connection(organization_id)
+    if connection is None:
+        raise NoActiveConnection()
+    repo.set_webhook_secret(connection.id, CredentialCipher(encryption_key).encrypt(secret))
+    record_audit_event(
+        db=db,
+        event_type=AuthorizationAuditEventType.GITHUB_CONNECTION_CREATED,
+        actor_user_id=actor_user_id,
+        organization_id=organization_id,
+        event_metadata={"connection_id": str(connection.id), "webhook_secret": "rotated"},
     )

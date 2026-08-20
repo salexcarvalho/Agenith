@@ -33,6 +33,7 @@ from agenith.memberships.application.record_audit_event import record_audit_even
 from agenith.memberships.domain.entities import AuthorizationAuditEventType
 from agenith.observability.correlation import execution_context, new_correlation_id
 from agenith.projects.infrastructure.repository import ProjectRepository
+from agenith.tasks.domain.branch_name import branch_suggestion
 from agenith.tasks.infrastructure.repository import TaskRepository
 from agenith.workspaces.infrastructure.repository import WorkspaceRepository
 
@@ -167,6 +168,14 @@ def _call_github_and_record(
     # feature 021 FR-008: every external integration call carries its own correlation identifier
     # in telemetry, generated fresh here since a call has no identity of its own until it succeeds
     # (unlike an AgentRun, which already has `run.id` before its steps execute).
+    # Feature 032 FR-005: every created issue carries the traceability footer — the Agenith
+    # task reference plus the canonical branch suggestion 033's inbound sync will match on.
+    # Applied here so the single (016) and batch (032) paths cannot drift apart.
+    task = TaskRepository(db).get_task_by_id(task_id)
+    if task is not None and "Agenith task:" not in body:
+        suggestion = branch_suggestion(task.id, task.title)
+        body = f"{body}\n\n---\nAgenith task: {task.id}\nSuggested branch: `{suggestion}`"
+
     integration_call_id = new_correlation_id()
     with execution_context(integration_call_id=integration_call_id):
         access_token = CredentialCipher(encryption_key).decrypt(connection.encrypted_credential)

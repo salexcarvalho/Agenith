@@ -4,6 +4,8 @@ import { getErrorMessageKey } from '../i18n/messages';
 import {
   AuthApiError,
   confirmPasswordReset,
+  googleLoginCallback,
+  googleLoginStart,
   listSessions,
   login,
   logout,
@@ -116,6 +118,36 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
+
+  // Feature 036 — finish the Google OIDC redirect: ?code&state present means we're back
+  // from the provider; exchange happens server-side, then normal session flow.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const state = params.get('state');
+    if (!code || !state) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    googleLoginCallback(state, code)
+      .then(() => {
+        onAuthenticated?.();
+      })
+      .catch(handleError);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function onGoogleLogin() {
+    setMessage(null);
+    try {
+      const { authorization_url } = await googleLoginStart();
+      window.location.assign(authorization_url);
+    } catch (error) {
+      if (error instanceof AuthApiError && error.code === 'social_login_unavailable') {
+        setMessage(t.googleLoginUnavailable);
+        return;
+      }
+      handleError(error);
+    }
+  }
 
   async function onVerifySubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -257,6 +289,9 @@ export function AuthShell({ t, onAuthenticated }: AuthShellProps) {
           </button>
           <button type="button" onClick={() => setView('register')}>
             {t.authNoAccountLink}
+          </button>
+          <button type="button" className="auth-google-button" onClick={onGoogleLogin}>
+            {t.googleLoginButton}
           </button>
         </form>
       )}

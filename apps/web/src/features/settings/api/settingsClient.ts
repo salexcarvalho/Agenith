@@ -14,8 +14,8 @@ async function handle<T>(response: Response): Promise<T> {
   return response.json();
 }
 
-export async function fetchProfile(): Promise<ProfileDto> {
-  return handle<ProfileDto>(await fetch('/users/me', { credentials: 'include' }));
+export async function fetchProfile(signal?: AbortSignal): Promise<ProfileDto> {
+  return handle<ProfileDto>(await fetch('/users/me', { credentials: 'include', signal }));
 }
 
 export async function updateDisplayName(displayName: string | null): Promise<ProfileDto> {

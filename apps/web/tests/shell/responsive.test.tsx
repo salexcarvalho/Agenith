@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { AppShell } from '../../src/shell/AppShell';
 import { NAV_ITEMS } from '../../src/shell/routes';
 import { renderWithProviders, mockUnauthenticatedFetch } from '../test-utils';
@@ -17,7 +17,9 @@ describe('AppShell adapts to tablet viewport widths (US3, FR-010)', () => {
 
     renderWithProviders(<AppShell>content</AppShell>);
 
-    expect(await screen.findAllByRole('link')).toHaveLength(NAV_ITEMS.length);
+    // Scoped to the nav landmark: the shell also renders a skip link, which is a link too.
+    const nav = await screen.findByRole('navigation', { name: 'Project navigation' });
+    expect(within(nav).getAllByRole('link')).toHaveLength(NAV_ITEMS.length);
   });
 
   it('keeps every nav item reachable at desktop width', async () => {
@@ -25,7 +27,8 @@ describe('AppShell adapts to tablet viewport widths (US3, FR-010)', () => {
 
     renderWithProviders(<AppShell>content</AppShell>);
 
-    expect(await screen.findAllByRole('link')).toHaveLength(NAV_ITEMS.length);
+    const nav = await screen.findByRole('navigation', { name: 'Project navigation' });
+    expect(within(nav).getAllByRole('link')).toHaveLength(NAV_ITEMS.length);
   });
 });
 

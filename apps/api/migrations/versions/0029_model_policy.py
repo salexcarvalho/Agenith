@@ -4,10 +4,9 @@ Default/fallback model per workspace + per-agent overrides, always referencing
 admin-managed catalog entries (product invariant).
 
 Revision ID: 0029_model_policy
-Revises: 0021_brainstorm_lanes
+Revises: 0028_guest_role
 Create Date: 2026-08-20
 
-NOTE: down_revision points at main's head (0021). Re-point when earlier stacks merge.
 """
 
 from collections.abc import Sequence
@@ -18,7 +17,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = "0029_model_policy"
-down_revision: str | Sequence[str] | None = "0021_brainstorm_lanes"
+down_revision: str | Sequence[str] | None = "0028_guest_role"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
