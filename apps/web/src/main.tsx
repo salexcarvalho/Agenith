@@ -9,6 +9,7 @@ import { fetchLiveness, type LivenessStatus } from './api/health';
 import { AuthShell } from './auth/AuthShell';
 import { listSessions, logout } from './auth/api/authClient';
 import { BoardDetail } from './features/boards/BoardDetail';
+import { GanttView } from './features/boards/GanttView';
 import { ApprovalDetail } from './features/approvals/ApprovalDetail';
 import { IdeaDetail } from './features/ideas/IdeaDetail';
 import { TaskDetail } from './features/tasks/TaskDetail';
@@ -59,6 +60,7 @@ function AppContent() {
           ))}
           <Route path="/ideas/:ideaId" element={<IdeaDetail />} />
           <Route path="/boards/:boardId" element={<BoardDetail />} />
+          <Route path="/boards/:boardId/gantt" element={<GanttView />} />
           <Route path="/approvals/:requestId" element={<ApprovalDetail />} />
           <Route path="/tasks/:taskId" element={<TaskDetail />} />
           {/* `/ai-admin` was a mix of organization settings and a usage report. The settings

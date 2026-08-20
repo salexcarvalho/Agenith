@@ -230,6 +230,45 @@ def list_board_tasks_route(
     return [TaskResponse.from_entity(task) for task in tasks]
 
 
+class BoardDependencyEdge(BaseModel):
+    blocking_task_id: UUID
+    blocked_task_id: UUID
+
+
+class BoardDependenciesResponse(BaseModel):
+    edges: list[BoardDependencyEdge]
+
+
+@router.get("/boards/{board_id}/dependencies")
+def list_board_dependencies_route(
+    board_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> BoardDependenciesResponse:
+    """Feature 035 — bulk dependency edges restricted to this board's tasks (Gantt read)."""
+    from sqlalchemy import select
+
+    from agenith.tasks.infrastructure.models import TaskDependencyModel, TaskModel
+
+    board = BoardRepository(db).get_board_by_id(board_id)
+    if board is None:
+        raise _not_found()
+    membership_repo = MembershipRepository(db)
+    if membership_repo.get_project_membership(session.user_id, board.project_id) is None:
+        raise _not_found()
+
+    board_task_ids = select(TaskModel.id).where(TaskModel.board_id == board_id)
+    rows = db.execute(
+        select(TaskDependencyModel.blocking_task_id, TaskDependencyModel.blocked_task_id).where(
+            TaskDependencyModel.blocking_task_id.in_(board_task_ids),
+            TaskDependencyModel.blocked_task_id.in_(board_task_ids),
+        )
+    ).all()
+    return BoardDependenciesResponse(
+        edges=[BoardDependencyEdge(blocking_task_id=row[0], blocked_task_id=row[1]) for row in rows]
+    )
+
+
 @router.get("/tasks/{task_id}")
 def get_task_route(
     task_id: UUID,

@@ -140,6 +140,7 @@ export function BoardDetail() {
   return (
     <section className="board-detail">
       <h1>{board.name}</h1>
+      <Link className="board-gantt-link" to={`/boards/${board.id}/gantt`}>{t.ganttOpenLink}</Link>
       <div className="board-authoring">
         <form className="inline-create-form" onSubmit={handleAddColumn}>
           <label>{t.boardColumnNameLabel}<input value={columnName} onChange={(event) => setColumnName(event.target.value)} required /></label>
