@@ -75,7 +75,8 @@ reachable over HTTPS.
 - [x] T015 [P] [US1] Test: migration job/step completes before `api` healthcheck can pass (FR-003) — a Compose-based integration test.
       — 2026-08-16 live Compose evidence: `migrate` exited 0 at 05:00:24.196Z, before API start at
       05:00:24.695Z; rendered production config requires `service_completed_successfully`.
-- [ ] T016 [P] [US1] Test: clean-server install completes with zero source edits, following only published documentation (FR-001, SC-001) — manual/documented drill, scripted where feasible.
+- [X] T016 [P] [US1] Test: clean-server install completes with zero source edits, following only published documentation (FR-001, SC-001) — manual/documented drill, scripted where feasible.
+      — PASS 2026-08-20: ver drill-evidence-2026-08-20.md (checkout limpo, migrate-antes-do-api comprovado, sem mounts de fonte, health 200; achado: doc deve parear DATABASE_URL↔POSTGRES_PASSWORD).
 
 ### Implementation for User Story 1
 
@@ -124,10 +125,12 @@ all function end-to-end.
 - [x] T027 [P] [US3] Test: a waiver with no expiry is flagged in the release checklist for periodic re-review (FR-013).
       — indefinite waiver fixture is returned for RE-REVIEW NEEDED output; checklist requires review.
 - [ ] T028 [P] [US3] Test: tagging `vX.Y.Z` produces images tagged identically, published to ghcr.io (FR-011, SC-003).
+      — PARCIAL 2026-08-20: propagação de tag validada localmente (drill-evidence); push real ao ghcr.io permanece decisão humana (empurrar tag dispara release.yml).
 - [x] T029 [P] [US3] Test: release checklist gate blocks promotion when an irreversible migration's backup-immediately-before-promotion step has not been enforced (FR-014, FR-015, CHK005).
       — structural regression proves publish depends on scan plus the protected human environment,
       while the checklist explicitly requires the immediate backup for irreversible migrations.
-- [ ] T030 [P] [US3] Test: rollback procedure redeploys the previous versioned image without a new build (FR-015).
+- [X] T030 [P] [US3] Test: rollback procedure redeploys the previous versioned image without a new build (FR-015).
+      — PASS 2026-08-20: v0.0.1→v0.0.0 sem rebuild (contagem de imagens inalterada; build: null estrutural), health 200 pós-rollback (drill-evidence).
 
 ### Implementation for User Story 3
 

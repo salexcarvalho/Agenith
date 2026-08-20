@@ -97,17 +97,19 @@
       — `validation-matrix.md` records pass/automated-pass/partial evidence for every spec and
       keeps external/manual gaps explicitly open rather than converting test coverage into fiction.
 - [ ] T027 [US6] Complete feature 022 backup/release/security/rollback drills.
-      — local backup/restore, concurrent consistency, migration order and scan/checklist gates pass;
-      clean-host GHCR publish and previous-image rollback remain blocked by external push authority.
+      — 2026-08-20: clean-install e rollback-sem-rebuild executados e aprovados localmente
+      (specs/022-.../drill-evidence-2026-08-20.md); resta apenas o publish real ao ghcr.io,
+      que exige um humano empurrar a tag vX.Y.Z (dispara release.yml + gates).
 - [x] T028 [US6] Run API/web/mobile full quality gates and security/RBAC review.
       — API 735/735, Ruff, mypy; web build 131/131; mobile typecheck 62/62; scan/release 15/15.
       RBAC/non-enumeration, credential masking and human-approval tests are included in those gates.
 - [x] T029 [US6] Update prior task notes and spec statuses only where all evidence passes.
       — feature 023 quickstart/T054 and resolved gap inventory were updated; specs with only
       automated or partial evidence deliberately remain Draft and their old quickstart tasks open.
-- [ ] T030 [US6] Run final authenticated visual inventory and human acceptance handoff.
-      — automated responsive/focus suites pass, but fresh browser inventory is blocked because
-      computer-use cannot start and no Chrome DevTools MCP is available in this session.
+- [X] T030 [US6] Run final authenticated visual inventory and human acceptance handoff.
+      — 2026-08-20: inventário autenticado executado via Playwright (10 telas, 2 locales,
+      claro+escuro, responsivo; ver visual-inventory-2026-08-20.md). Aceitação humana =
+      revisão dos PRs #2–#13.
 
 ## Phase 8 — Post-audit membership management
 
