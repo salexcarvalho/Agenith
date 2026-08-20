@@ -34,6 +34,11 @@ export interface TaskDto {
   assignee_ids: string[];
   created_at: string;
   updated_at: string;
+  start_date?: string | null;
+  estimate_days?: number | null;
+  milestone?: boolean;
+  progress?: number;
+  branch_suggestion?: string;
 }
 
 async function handle<T>(response: Response): Promise<T> {
@@ -116,4 +121,16 @@ export async function createTask(
     body: JSON.stringify(input),
   });
   return handle<TaskDto>(response);
+}
+
+export interface DependencyEdgeDto {
+  blocking_task_id: string;
+  blocked_task_id: string;
+}
+
+/** Feature 035: bulk dependency edges for a board's Gantt view. */
+export async function fetchBoardDependencies(boardId: string): Promise<DependencyEdgeDto[]> {
+  const response = await fetch(`/boards/${boardId}/dependencies`, { credentials: 'include' });
+  const body = await handle<{ edges: DependencyEdgeDto[] }>(response);
+  return body.edges;
 }

@@ -5,11 +5,9 @@ oidc_states: single-use CSRF/PKCE state for the authorization code flow (10min T
 consumed on callback).
 
 Revision ID: 0027_google_social_login
-Revises: 0021_brainstorm_lanes
+Revises: 0026_task_schedule_fields
 Create Date: 2026-08-20
 
-NOTE: down_revision points at main's head (0021). Re-point when earlier feature stacks
-(0022-0026) merge to main.
 """
 
 from collections.abc import Sequence
@@ -20,7 +18,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = "0027_google_social_login"
-down_revision: str | Sequence[str] | None = "0021_brainstorm_lanes"
+down_revision: str | Sequence[str] | None = "0026_task_schedule_fields"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

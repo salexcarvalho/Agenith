@@ -15,14 +15,28 @@
   /* Colors - Text */
   --color-text-primary: #101214;
   --color-text-secondary: #292a2e;
-  --color-text-tertiary: #6b7280;
+  /* Darkened from #6b7280: that value cleared 4.5:1 only against pure white and fell to
+     4.28:1 on the tinted sidebar and empty-state surfaces where most metadata actually sits. */
+  --color-text-tertiary: #5d6470;
   --color-text-inverted: #ffffff;
 
   /* Colors - Semantic */
   --color-border: #cddcf3;
+  /* Interactive boundaries (form controls, focusable surfaces) must clear 3:1 on
+     their own — WCAG 1.4.11. `--color-border` is a hairline for grouping and sits
+     around 1.4:1; it cannot double as the only edge of a text field. */
+  --color-border-strong: #6580a8;
   --color-focus-ring: #1868db;
   --color-accent: #1868db;
   --color-accent-secondary: #d7e6fb;
+  /* Accent as *text*. `--color-accent` is calibrated as a fill (5.20:1 behind white labels),
+     but as ink on `--color-accent-secondary` it lands at 4.11:1 and misses WCAG 1.4.3. This
+     is the same blue two steps darker: 7.29:1 on the content surface, 5.76:1 on the wash. */
+  --color-accent-strong: #1553ae;
+  /* Pressed/hover fills, per theme. Light darkens the accent; dark lightens it — mixing
+     toward black in dark mode dropped the button's own label to 3.75:1. */
+  --color-accent-hover: #1458ba;
+  --color-accent-active: #114b9e;
   --color-success: #157f4a;
   --color-warning: #96571c;
   --color-error: #c0311f;
@@ -77,6 +91,18 @@
   --transition-base: 200ms ease-in-out;
   --transition-slow: 500ms ease-in-out;
 
+  /* Stacking order — semantic scale, shared across light/dark. Every layered surface picks
+     a name here; raw numbers in component CSS make two unrelated layers tie and resolve by
+     DOM order instead of by intent. */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal-backdrop: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --z-skip-link: 700;
+
   /* Layout — shell/content sizing, shared across light/dark (not theme-dependent) */
   --sidebar-width-expanded: 13rem;
   --sidebar-width-collapsed: 3.25rem;
@@ -96,9 +122,15 @@
     --color-text-inverted: #101214;
 
     --color-border: #262b31;
+  --color-border-strong: #616d7c;
     --color-focus-ring: #5b9df0;
     --color-accent: #5b9df0;
     --color-accent-secondary: #16264a;
+    /* Dark needs no correction — the accent already clears 5.34:1 on its own wash — but the
+       token still exists so components can express "accent as ink" in one vocabulary. */
+    --color-accent-strong: #5b9df0;
+    --color-accent-hover: #6ba7f2;
+    --color-accent-active: #7cb1f3;
     --color-success: #3fbf7f;
     --color-warning: #e2984f;
     --color-error: #ef6461;
@@ -121,9 +153,15 @@
   --color-text-inverted: #101214;
 
   --color-border: #262b31;
+  --color-border-strong: #616d7c;
   --color-focus-ring: #5b9df0;
   --color-accent: #5b9df0;
   --color-accent-secondary: #16264a;
+  /* Dark needs no correction — the accent already clears 5.34:1 on its own wash — but the
+     token still exists so components can express "accent as ink" in one vocabulary. */
+  --color-accent-strong: #5b9df0;
+  --color-accent-hover: #6ba7f2;
+  --color-accent-active: #7cb1f3;
   --color-success: #3fbf7f;
   --color-warning: #e2984f;
   --color-error: #ef6461;
@@ -141,13 +179,25 @@
 
   --color-text-primary: #101214;
   --color-text-secondary: #292a2e;
-  --color-text-tertiary: #6b7280;
+  --color-text-tertiary: #5d6470;
   --color-text-inverted: #ffffff;
 
   --color-border: #cddcf3;
+  /* Interactive boundaries (form controls, focusable surfaces) must clear 3:1 on
+     their own — WCAG 1.4.11. `--color-border` is a hairline for grouping and sits
+     around 1.4:1; it cannot double as the only edge of a text field. */
+  --color-border-strong: #6580a8;
   --color-focus-ring: #1868db;
   --color-accent: #1868db;
   --color-accent-secondary: #d7e6fb;
+  /* Accent as *text*. `--color-accent` is calibrated as a fill (5.20:1 behind white labels),
+     but as ink on `--color-accent-secondary` it lands at 4.11:1 and misses WCAG 1.4.3. This
+     is the same blue two steps darker: 7.29:1 on the content surface, 5.76:1 on the wash. */
+  --color-accent-strong: #1553ae;
+  /* Pressed/hover fills, per theme. Light darkens the accent; dark lightens it — mixing
+     toward black in dark mode dropped the button's own label to 3.75:1. */
+  --color-accent-hover: #1458ba;
+  --color-accent-active: #114b9e;
   --color-success: #157f4a;
   --color-warning: #96571c;
   --color-error: #c0311f;

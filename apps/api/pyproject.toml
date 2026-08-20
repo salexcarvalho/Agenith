@@ -17,7 +17,7 @@ dependencies = [
   "structlog>=25.1,<26.0",
   "argon2-cffi>=23.1,<24.0",
   "email-validator>=2.2,<3.0",
-  "cryptography>=42.0,<43.0",
+  "cryptography>=50.0.0,<51.0",
   "opentelemetry-sdk>=1.27,<2.0",
   "opentelemetry-instrumentation-fastapi>=0.48b0",
   "opentelemetry-exporter-otlp>=1.27,<2.0",
@@ -26,8 +26,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-  "pytest>=8.3,<9.0",
-  "pytest-asyncio>=0.25,<1.0",
+  "pytest>=9.0.3,<10.0",
+  "pytest-asyncio>=1.0,<2.0",
   "ruff>=0.11,<1.0",
   "mypy>=1.15,<2.0",
   "fakeredis>=2.26,<3.0"
@@ -54,4 +54,6 @@ strict = false
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+# "." keeps `tests.*` imports resolvable when pytest is invoked bare (CI runs plain
+# `pytest`); without it collection dies with ModuleNotFoundError before a single test runs.
+pythonpath = ["src", "."]

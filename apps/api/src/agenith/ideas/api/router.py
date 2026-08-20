@@ -14,12 +14,18 @@ from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from agenith.ai.domain.errors import ProviderCallFailed
 from agenith.ideas.application.add_comment import add_comment as add_comment_service
+from agenith.ideas.application.approve_specification import approve_specification
 from agenith.ideas.application.create_idea import create_idea as create_idea_service
 from agenith.ideas.application.delete_comment import delete_comment as delete_comment_service
+from agenith.ideas.application.discard_specification import discard_specification
+from agenith.ideas.application.draft_specification import draft_specification
 from agenith.ideas.application.edit_comment import edit_comment as edit_comment_service
+from agenith.ideas.application.edit_specification import edit_specification_section
 from agenith.ideas.application.get_activity_history import get_activity_history
 from agenith.ideas.application.transition_idea import transition_idea as transition_idea_service
 from agenith.ideas.application.update_idea import IdeaStateImmutable
@@ -28,14 +34,22 @@ from agenith.ideas.domain.entities import Idea, IdeaState
 from agenith.ideas.domain.errors import (
     CommentNotFound,
     ConcurrentTransitionConflict,
+    DraftGenerationRunning,
+    IdeaNotApproved,
     IdeaNotFound,
     IdeaTitleInvalid,
+    InvalidSpecificationOutput,
     InvalidTransition,
+    NoModelConfiguredForIdea,
     NotCommentAuthor,
+    SpecificationImmutable,
+    SpecificationNotDraft,
+    SpecificationNotFound,
     TerminalStateImmutable,
+    UnknownSpecificationSection,
 )
-from agenith.ideas.infrastructure.repository import IdeaRepository
-from agenith.identity.api.dependencies import get_current_session, get_db
+from agenith.ideas.infrastructure.repository import IdeaRepository, IdeaSpecificationRepository
+from agenith.identity.api.dependencies import get_current_session, get_db, get_settings_dep
 from agenith.identity.domain.entities import Session as SessionEntity
 from agenith.memberships.domain.capability_matrix import Capability, has_capability
 from agenith.memberships.infrastructure.repository import MembershipRepository
@@ -427,3 +441,198 @@ def get_activity_route(
             for e in events
         ]
     )
+
+
+# --- Idea specifications (feature 030) ---
+
+
+class SpecificationResponse(BaseModel):
+    id: UUID
+    idea_id: UUID
+    version: int
+    status: str
+    sections: dict[str, str]
+    source_run_id: UUID | None
+    approval_request_id: UUID | None
+    created_by: UUID
+    approved_by: UUID | None
+    created_at: datetime
+    updated_at: datetime
+    approved_at: datetime | None
+
+
+def _specification_response(spec) -> SpecificationResponse:
+    return SpecificationResponse(
+        id=spec.id, idea_id=spec.idea_id, version=spec.version, status=spec.status,
+        sections=spec.sections, source_run_id=spec.source_run_id,
+        approval_request_id=spec.approval_request_id, created_by=spec.created_by,
+        approved_by=spec.approved_by, created_at=spec.created_at,
+        updated_at=spec.updated_at, approved_at=spec.approved_at,
+    )
+
+
+def _spec_conflict(code: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"error": {"code": code}})
+
+
+@router.post(
+    "/projects/{project_id}/ideas/{idea_id}/specifications", status_code=status.HTTP_201_CREATED
+)
+def draft_specification_route(
+    project_id: UUID,
+    idea_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+    settings=Depends(get_settings_dep),
+) -> SpecificationResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.IDEA_EDIT)
+    try:
+        spec = draft_specification(
+            db, settings.AI_CREDENTIAL_ENCRYPTION_KEY, session.user_id, project_id, idea_id
+        )
+    except IdeaNotFound:
+        raise _not_found() from None
+    except IdeaNotApproved as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={"error": {"code": "idea_not_approved", "state": exc.state}},
+        ) from None
+    except DraftGenerationRunning:
+        raise _spec_conflict("draft_generation_running") from None
+    except NoModelConfiguredForIdea:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"error": {"code": "no_model_configured"}},
+        ) from None
+    except InvalidSpecificationOutput:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": {"code": "invalid_model_output"}},
+        ) from None
+    except ProviderCallFailed:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": {"code": "provider_call_failed"}},
+        ) from None
+    return _specification_response(spec)
+
+
+@router.get("/projects/{project_id}/ideas/{idea_id}/specifications")
+def list_specifications_route(
+    project_id: UUID,
+    idea_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> list[SpecificationResponse]:
+    membership_repo = MembershipRepository(db)
+    if membership_repo.get_project_membership(session.user_id, project_id) is None:
+        raise _not_found()
+    idea = IdeaRepository(db).get_idea_by_id(idea_id)
+    if idea is None or idea.project_id != project_id:
+        raise _not_found()
+    specs = IdeaSpecificationRepository(db).list_for_idea(idea_id)
+    return [_specification_response(s) for s in specs]
+
+
+@router.get("/projects/{project_id}/ideas/{idea_id}/specifications/current")
+def get_current_specification_route(
+    project_id: UUID,
+    idea_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> SpecificationResponse:
+    membership_repo = MembershipRepository(db)
+    if membership_repo.get_project_membership(session.user_id, project_id) is None:
+        raise _not_found()
+    idea = IdeaRepository(db).get_idea_by_id(idea_id)
+    if idea is None or idea.project_id != project_id:
+        raise _not_found()
+    spec = IdeaSpecificationRepository(db).get_current(idea_id)
+    if spec is None:
+        raise _not_found()
+    return _specification_response(spec)
+
+
+class EditSectionRequest(BaseModel):
+    content: str = Field(..., min_length=1)
+
+
+@router.patch(
+    "/projects/{project_id}/ideas/{idea_id}/specifications/{spec_id}/sections/{section_key}"
+)
+def edit_specification_section_route(
+    project_id: UUID,
+    idea_id: UUID,
+    spec_id: UUID,
+    section_key: str,
+    body: EditSectionRequest,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> SpecificationResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.IDEA_EDIT)
+    try:
+        spec = edit_specification_section(db, project_id, idea_id, spec_id, section_key, body.content)
+    except UnknownSpecificationSection:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"error": {"code": "unknown_section"}},
+        ) from None
+    except SpecificationNotFound:
+        raise _not_found() from None
+    except SpecificationImmutable:
+        raise _spec_conflict("specification_immutable") from None
+    return _specification_response(spec)
+
+
+@router.post("/projects/{project_id}/ideas/{idea_id}/specifications/{spec_id}/approve")
+def approve_specification_route(
+    project_id: UUID,
+    idea_id: UUID,
+    spec_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+    settings=Depends(get_settings_dep),
+):
+    membership_repo = MembershipRepository(db)
+    # FR-017 discipline from 029: capability is required at approve time.
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.IDEA_TRANSITION)
+    try:
+        result = approve_specification(db, session.user_id, project_id, idea_id, spec_id, settings)
+    except SpecificationNotFound:
+        raise _not_found() from None
+    except SpecificationNotDraft:
+        raise _spec_conflict("specification_not_draft") from None
+    except IdeaNotApproved as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={"error": {"code": "idea_not_approved", "state": exc.state}},
+        ) from None
+
+    if result.blocked_approval_request_id is not None:
+        return JSONResponse(
+            status_code=status.HTTP_202_ACCEPTED,
+            content={"approval_request_id": str(result.blocked_approval_request_id)},
+        )
+    assert result.specification is not None
+    return _specification_response(result.specification)
+
+
+@router.post("/projects/{project_id}/ideas/{idea_id}/specifications/{spec_id}/discard")
+def discard_specification_route(
+    project_id: UUID,
+    idea_id: UUID,
+    spec_id: UUID,
+    session: SessionEntity = Depends(get_current_session),
+    db=Depends(get_db),
+) -> SpecificationResponse:
+    membership_repo = MembershipRepository(db)
+    _require_project_capability(membership_repo, session.user_id, project_id, Capability.IDEA_EDIT)
+    try:
+        spec = discard_specification(db, project_id, idea_id, spec_id)
+    except SpecificationNotFound:
+        raise _not_found() from None
+    except SpecificationNotDraft:
+        raise _spec_conflict("specification_not_draft") from None
+    return _specification_response(spec)

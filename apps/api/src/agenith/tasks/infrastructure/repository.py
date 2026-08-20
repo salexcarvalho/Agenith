@@ -14,6 +14,8 @@ from agenith.tasks.domain.entities import (
     TaskChecklistItem,
     TaskComment,
     TaskDependency,
+    TaskPlan,
+    TaskPlanEntry,
 )
 from agenith.tasks.domain.errors import StalePosition, WipLimitExceeded
 from agenith.tasks.infrastructure.models import (
@@ -23,6 +25,8 @@ from agenith.tasks.infrastructure.models import (
     TaskDependencyModel,
     TaskModel,
     TaskMoveLogModel,
+    TaskPlanEntryModel,
+    TaskPlanModel,
 )
 
 
@@ -113,6 +117,12 @@ class TaskRepository:
         labels_provided: bool = False,
         assignee_ids: list[uuid.UUID] | None = None,
         assignee_ids_provided: bool = False,
+        start_date=None,
+        start_date_provided: bool = False,
+        estimate_days: float | None = None,
+        estimate_days_provided: bool = False,
+        milestone: bool | None = None,
+        progress: int | None = None,
     ) -> Task | None:
         model = self.db.query(TaskModel).filter_by(id=task_id).first()
         if model is None:
@@ -127,6 +137,14 @@ class TaskRepository:
             model.due_date = due_date
         if labels_provided:
             model.labels = labels
+        if start_date_provided:
+            model.start_date = start_date
+        if estimate_days_provided:
+            model.estimate_days = estimate_days
+        if milestone is not None:
+            model.milestone = milestone
+        if progress is not None:
+            model.progress = progress
         model.updated_at = datetime.now(UTC)
         self.db.flush()
 
@@ -376,6 +394,10 @@ class TaskRepository:
             created_at=model.created_at,
             updated_at=model.updated_at,
             assignee_ids=self.list_assignee_ids(model.id),
+            start_date=model.start_date,
+            estimate_days=float(model.estimate_days) if model.estimate_days is not None else None,
+            milestone=model.milestone,
+            progress=model.progress,
         )
 
     @staticmethod
@@ -411,3 +433,158 @@ class TaskRepository:
             created_by=model.created_by,
             created_at=model.created_at,
         )
+
+
+# --- Task plans (feature 031) ---
+
+
+def _plan_to_entity(model: TaskPlanModel) -> TaskPlan:
+    return TaskPlan(
+        id=model.id, project_id=model.project_id, specification_id=model.specification_id,
+        run_id=model.run_id, status=model.status, generated_by=model.generated_by,
+        applied_by=model.applied_by, board_id=model.board_id, column_id=model.column_id,
+        approval_request_id=model.approval_request_id,
+        created_at=model.created_at, updated_at=model.updated_at,
+    )
+
+
+def _plan_entry_to_entity(model: TaskPlanEntryModel) -> TaskPlanEntry:
+    return TaskPlanEntry(
+        id=model.id, plan_id=model.plan_id, position=model.position, title=model.title,
+        description=model.description, priority=model.priority, removed=model.removed,
+        created_task_id=model.created_task_id,
+    )
+
+
+class TaskPlanRepository:
+    """Persistence for TaskPlans (feature 031)."""
+
+    def __init__(self, db: DbSession):
+        self.db = db
+
+    def create_plan(
+        self,
+        project_id: uuid.UUID,
+        specification_id: uuid.UUID,
+        run_id: uuid.UUID,
+        generated_by: uuid.UUID,
+        status: str,
+    ) -> TaskPlan:
+        model = TaskPlanModel(
+            project_id=project_id, specification_id=specification_id, run_id=run_id,
+            generated_by=generated_by, status=status,
+        )
+        self.db.add(model)
+        self.db.flush()
+        return _plan_to_entity(model)
+
+    def add_entry(
+        self, plan_id: uuid.UUID, position: int, title: str, description: str, priority: str | None
+    ) -> TaskPlanEntry:
+        model = TaskPlanEntryModel(
+            plan_id=plan_id, position=position, title=title, description=description, priority=priority
+        )
+        self.db.add(model)
+        self.db.flush()
+        return _plan_entry_to_entity(model)
+
+    def get_plan(self, plan_id: uuid.UUID) -> TaskPlan | None:
+        model = self.db.get(TaskPlanModel, plan_id)
+        return _plan_to_entity(model) if model else None
+
+    def list_plans_for_specifications(self, specification_ids: list[uuid.UUID]) -> list[TaskPlan]:
+        if not specification_ids:
+            return []
+        models = self.db.scalars(
+            select(TaskPlanModel)
+            .where(TaskPlanModel.specification_id.in_(specification_ids))
+            .order_by(TaskPlanModel.created_at.desc())
+        ).all()
+        return [_plan_to_entity(m) for m in models]
+
+    def get_generating(self, specification_id: uuid.UUID) -> TaskPlan | None:
+        model = self.db.scalars(
+            select(TaskPlanModel).where(
+                TaskPlanModel.specification_id == specification_id,
+                TaskPlanModel.status == "generating",
+            )
+        ).first()
+        return _plan_to_entity(model) if model else None
+
+    def list_entries(self, plan_id: uuid.UUID) -> list[TaskPlanEntry]:
+        models = self.db.scalars(
+            select(TaskPlanEntryModel)
+            .where(TaskPlanEntryModel.plan_id == plan_id)
+            .order_by(TaskPlanEntryModel.position)
+        ).all()
+        return [_plan_entry_to_entity(m) for m in models]
+
+    def get_entry(self, entry_id: uuid.UUID) -> TaskPlanEntry | None:
+        model = self.db.get(TaskPlanEntryModel, entry_id)
+        return _plan_entry_to_entity(model) if model else None
+
+    def update_entry(
+        self,
+        entry_id: uuid.UUID,
+        title: str | None = None,
+        description: str | None = None,
+        priority: str | None = None,
+        removed: bool | None = None,
+        created_task_id: uuid.UUID | None = None,
+    ) -> TaskPlanEntry | None:
+        model = self.db.get(TaskPlanEntryModel, entry_id)
+        if model is None:
+            return None
+        if title is not None:
+            model.title = title
+        if description is not None:
+            model.description = description
+        if priority is not None:
+            model.priority = priority
+        if removed is not None:
+            model.removed = removed
+        if created_task_id is not None:
+            model.created_task_id = created_task_id
+        self.db.flush()
+        return _plan_entry_to_entity(model)
+
+    def set_plan_status(
+        self,
+        plan_id: uuid.UUID,
+        status: str,
+        applied_by: uuid.UUID | None = None,
+        board_id: uuid.UUID | None = None,
+        column_id: uuid.UUID | None = None,
+        approval_request_id: uuid.UUID | None = None,
+    ) -> TaskPlan | None:
+        model = self.db.get(TaskPlanModel, plan_id)
+        if model is None:
+            return None
+        model.status = status
+        if applied_by is not None:
+            model.applied_by = applied_by
+        if board_id is not None:
+            model.board_id = board_id
+        if column_id is not None:
+            model.column_id = column_id
+        if approval_request_id is not None:
+            model.approval_request_id = approval_request_id
+        self.db.flush()
+        return _plan_to_entity(model)
+
+    def supersede_proposed(self, specification_id: uuid.UUID) -> None:
+        model = self.db.scalars(
+            select(TaskPlanModel).where(
+                TaskPlanModel.specification_id == specification_id,
+                TaskPlanModel.status == "proposed",
+            )
+        ).first()
+        if model is not None:
+            model.status = "superseded"
+            self.db.flush()
+
+    def add_spec_ref(self, task_id: uuid.UUID, specification_id: uuid.UUID) -> None:
+        from agenith.tasks.infrastructure.models import TaskSpecRefModel
+
+        self.db.add(TaskSpecRefModel(task_id=task_id, specification_id=specification_id))
+        self.db.flush()
