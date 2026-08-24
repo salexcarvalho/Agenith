@@ -1,5 +1,5 @@
 import { PencilSimple } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
@@ -14,8 +14,8 @@ export function WorkspaceMembers({ workspaceId }: { workspaceId: string }) {
   const [members, setMembers] = useState<WorkspaceMemberDto[]>([]);
   const [editing, setEditing] = useState<WorkspaceMemberDto | null>(null);
   const [error, setError] = useState(false);
-  const refresh = () => fetchWorkspaceMembers(workspaceId).then(setMembers).catch(() => setError(true));
-  useEffect(() => { setError(false); void refresh(); }, [workspaceId]);
+  const refresh = useCallback(() => fetchWorkspaceMembers(workspaceId).then(setMembers).catch(() => setError(true)), [workspaceId]);
+  useEffect(() => { setError(false); void refresh(); }, [refresh]);
 
   return (
     <section className="workspace-members">

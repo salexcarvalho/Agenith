@@ -1,5 +1,5 @@
 import { Robot } from '@phosphor-icons/react';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
@@ -21,9 +21,9 @@ export function StartRunForm({ projectId }: StartRunFormProps) {
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const refreshRuns = () => {
+  const refreshRuns = useCallback(() => {
     listRuns(projectId).then(setRuns).catch(() => setRuns([]));
-  };
+  }, [projectId]);
 
   useEffect(() => {
     fetchCatalog().then((list) => {
@@ -31,7 +31,7 @@ export function StartRunForm({ projectId }: StartRunFormProps) {
       if (list.length > 0) setAgentId(list[0].id);
     });
     refreshRuns();
-  }, [projectId]);
+  }, [projectId, refreshRuns]);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();

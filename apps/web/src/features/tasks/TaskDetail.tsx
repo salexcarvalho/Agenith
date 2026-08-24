@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { fetchProfile } from '../settings/api/settingsClient';
@@ -37,7 +37,7 @@ export function TaskDetail() {
     fetchProfile().then((p) => setCurrentUserId(p.id)).catch(() => setCurrentUserId(null));
   }, []);
 
-  async function reload() {
+  const reload = useCallback(async () => {
     if (!taskId) return;
     setError(null);
     try {
@@ -50,9 +50,9 @@ export function TaskDetail() {
       setMilestone(taskData.milestone ?? false); setProgress(String(taskData.progress ?? 0));
       setChecklist(checklistData); setComments(commentsData); setDependencies(dependenciesData); setActivity(activityData);
     } catch { setError(t.taskDetailLoadError); }
-  }
+  }, [taskId, t.taskDetailLoadError]);
 
-  useEffect(() => { reload(); }, [taskId]);
+  useEffect(() => { void reload(); }, [reload]);
 
   async function mutate(action: () => Promise<unknown>, clear?: () => void) {
     setError(null);

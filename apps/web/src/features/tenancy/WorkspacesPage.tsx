@@ -1,5 +1,5 @@
 import { Stack, Archive, PencilSimple } from '@phosphor-icons/react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
@@ -24,26 +24,26 @@ export function WorkspacesPage() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const refresh = () => {
+  const refresh = useCallback(() => {
     if (!organizationId) return;
     setLoading(true);
     void listWorkspaces(organizationId)
       .then(setWorkspaces)
       .catch(() => setError(t.settingsTenancyLoadError))
       .finally(() => setLoading(false));
-  };
+  }, [organizationId, t.settingsTenancyLoadError]);
 
   useEffect(() => {
     void listOrganizations().then((items) => {
       setOrganizations(items);
-      if (!organizationId && items[0]) setOrganizationId(items[0].id);
+      // Functional update so this effect does not have to depend on `organizationId`: it only
+      // seeds a default and must never re-run (and re-seed) when the selection changes.
+      // `||`, not `??`: the initial state is '' (falsy but not nullish), so `??` would keep it.
+      setOrganizationId((selected) => selected || items[0]?.id || '');
     }).catch(() => setError(t.settingsTenancyLoadError));
-  }, []);
+  }, [t.settingsTenancyLoadError]);
 
-  useEffect(() => {
-    if (!organizationId) return;
-    refresh();
-  }, [organizationId]);
+  useEffect(() => { refresh(); }, [refresh]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
