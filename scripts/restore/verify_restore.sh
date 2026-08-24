@@ -66,3 +66,7 @@ if [ "${mismatch}" -ne 0 ]; then
 fi
 
 echo "Verification PASSED — row counts and spot-checked entities match."
+echo
+echo "NOTE: this covers PostgreSQL only. The file_attachments rows above prove the database knows"
+echo "about the files, not that the objects came back. A restore in which every object is missing"
+echo "still passes this script. Run scripts/restore/verify_restore_objects.sh as well."

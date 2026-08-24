@@ -28,9 +28,20 @@ for var in RUSTFS_BUCKET RUSTFS_ACCESS_KEY RUSTFS_SECRET_KEY; do
   fi
 done
 
-AWS_ACCESS_KEY_ID="${RUSTFS_ACCESS_KEY}" \
-AWS_SECRET_ACCESS_KEY="${RUSTFS_SECRET_KEY}" \
-  aws s3 sync "${backup_dir}" "s3://${RUSTFS_BUCKET}" \
+export AWS_ACCESS_KEY_ID="${RUSTFS_ACCESS_KEY}"
+export AWS_SECRET_ACCESS_KEY="${RUSTFS_SECRET_KEY}"
+
+# Create the bucket if it is not there. The disaster-recovery case this script exists for is a
+# *fresh* object store, which has no buckets at all — `aws s3 sync` into a missing bucket fails
+# with `NoSuchBucket` and the restore stops before copying a single object. Nothing else in the
+# procedure creates it: the API does ensure the bucket at startup, but the runbook restores data
+# before bringing the application up, and should not depend on that ordering. Idempotent.
+if ! aws s3api head-bucket --bucket "${RUSTFS_BUCKET}" --endpoint-url "${target_endpoint}" 2>/dev/null; then
+  echo "Bucket '${RUSTFS_BUCKET}' not present at the target — creating it."
+  aws s3api create-bucket --bucket "${RUSTFS_BUCKET}" --endpoint-url "${target_endpoint}"
+fi
+
+aws s3 sync "${backup_dir}" "s3://${RUSTFS_BUCKET}" \
     --endpoint-url "${target_endpoint}" \
     --only-show-errors
 

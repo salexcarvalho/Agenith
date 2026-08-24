@@ -5,6 +5,25 @@ Covers PostgreSQL (FR-005/FR-006), RustFS object data (FR-007), and Redis's reco
 [`docs/architecture/DEPLOYMENT.md`](../architecture/DEPLOYMENT.md) and
 [`docs/architecture/SECURITY.md`](../architecture/SECURITY.md).
 
+## Ferramentas exigidas
+
+Os scripts abaixo chamam `pg_dump`/`pg_restore`/`psql` e a AWS CLI. Nenhum dos dois vem com a
+stack do Compose — instale-os no host, ou rode os scripts dentro de um container que já os tenha
+(foi como o drill de 2026-08-23 executou):
+
+```
+# PostgreSQL — a versão do cliente precisa bater com a do servidor (pg_dump 16 recusa servidor 17)
+docker run --rm --network agenith_agenith -v "$PWD:/repo" \
+  -e DATABASE_URL=... --entrypoint /bin/bash postgres:17-alpine \
+  /repo/scripts/backup/backup_postgres.sh /repo/backups/agenith.dump
+
+# Object storage
+docker run --rm --network agenith_agenith -v "$PWD:/repo" \
+  -e RUSTFS_ENDPOINT=... -e RUSTFS_BUCKET=... -e RUSTFS_ACCESS_KEY=... -e RUSTFS_SECRET_KEY=... \
+  --entrypoint /bin/bash amazon/aws-cli:latest \
+  /repo/scripts/backup/backup_rustfs.sh /repo/backups/rustfs
+```
+
 ## PostgreSQL
 
 ### Backup
@@ -46,6 +65,8 @@ scripts/restore/verify_restore.sh <source_database_url> <restored_database_url>
 
 Any mismatch prints exactly which table/entity diverged and exits non-zero.
 
+Isso cobre **só o PostgreSQL** — veja "Verificação — obrigatória, e são duas" abaixo.
+
 ## RustFS / object storage
 
 ### Backup
@@ -66,6 +87,24 @@ under the same bucket via 008's `StoragePort`, so a full bucket sync covers all 
 RUSTFS_BUCKET=... RUSTFS_ACCESS_KEY=... RUSTFS_SECRET_KEY=... \
   scripts/restore/restore_rustfs.sh /path/to/backups/rustfs-XXXXXXXX <target_endpoint>
 ```
+
+### Verificação — obrigatória, e são duas
+
+```
+scripts/restore/verify_restore.sh <source_database_url> <restored_database_url>
+
+RUSTFS_BUCKET=... SOURCE_ACCESS_KEY=... SOURCE_SECRET_KEY=... \
+TARGET_ACCESS_KEY=... TARGET_SECRET_KEY=... \
+  scripts/restore/verify_restore_objects.sh <source_endpoint> <target_endpoint>
+```
+
+`verify_restore.sh` cobre **só o PostgreSQL**. As linhas de `file_attachments` provam que o banco
+sabe dos arquivos, não que os objetos voltaram — um restore em que todo objeto sumiu passa nesse
+script. `verify_restore_objects.sh` compara as chaves e os tamanhos nos dois buckets. Rode os dois.
+
+`restore_rustfs.sh` cria o bucket se ele não existir: o caso de desastre que ele existe para
+atender é um object store **novo**, sem bucket nenhum, e o `aws s3 sync` falha com `NoSuchBucket`
+antes de copiar o primeiro objeto.
 
 ## Redis
 
@@ -95,6 +134,12 @@ backup could be missing from the RustFS backup, or vice versa. Mitigation:
 1. `scripts/backup/backup_rustfs.sh` (object data first — see ordering above).
 2. `scripts/backup/backup_postgres.sh`.
 3. On a disposable target: `scripts/restore/restore_rustfs.sh` then `scripts/restore/restore_postgres.sh`.
-4. `scripts/restore/verify_restore.sh` against the disposable target.
-5. Only mark the backup `verified: true` (data-model.md `BackupArtifact.verified`) once step 4
-   passes — a backup is not "restore-tested" merely because the backup command exited 0.
+4. `scripts/restore/verify_restore.sh` against the disposable target (PostgreSQL).
+5. `scripts/restore/verify_restore_objects.sh` against the disposable target (object storage) —
+   sem este passo, um restore em que **todo objeto sumiu** ainda passa no passo 4.
+6. Only mark the backup `verified: true` (data-model.md `BackupArtifact.verified`) once steps 4
+   **and** 5 pass — a backup is not "restore-tested" merely because the backup command exited 0.
+
+`scripts/validate/drill_022_backup_restore.sh` executa os seis passos de ponta a ponta contra uma
+instância descartável, incluindo os controles negativos que provam que os verificadores reprovam
+quando os dados divergem.
