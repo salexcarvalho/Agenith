@@ -12,6 +12,10 @@ __pycache__/
 node_modules/
 dist/
 coverage/
+# Playwright run artifacts (traces, screenshots, HTML report).
+test-results/
+playwright-report/
+blob-report/
 *.tsbuildinfo
 .DS_Store
 .idea/

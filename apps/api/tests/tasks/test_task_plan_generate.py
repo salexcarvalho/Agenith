@@ -29,6 +29,7 @@ def _idea_with_current_spec(client, project_id: str, monkeypatch) -> dict:
 
     def handler(request: httpx.Request) -> httpx.Response:
         prompt = json.loads(request.content)["messages"][0]["content"]
+        payload: object
         if "JSON array of tasks" in prompt:
             payload = [
                 {"title": "Criar migração", "description": "Tabela de exports", "priority": "HIGH"},

@@ -11,7 +11,6 @@ def test_sixth_failed_login_is_rate_limited_and_audited(
     token = sent_emails[-1]["body"].rsplit(": ", 1)[-1].strip()
     client.post("/auth/verify-email", json={"token": token})
 
-    last_response = None
     for _ in range(6):
         last_response = client.post(
             "/auth/login", json={"email": "rl1@example.com", "password": "wrong"}

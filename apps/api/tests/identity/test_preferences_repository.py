@@ -1,6 +1,7 @@
 """Tests for UserPreferenceRepository."""
 
 import uuid
+from collections.abc import Iterator
 from datetime import UTC, datetime
 
 import pytest
@@ -11,7 +12,7 @@ from agenith.identity.infrastructure.repository import UserPreferenceRepository
 
 
 @pytest.fixture
-def db(db_session_factory) -> DbSession:
+def db(db_session_factory) -> Iterator[DbSession]:
     session = db_session_factory()
     yield session
     session.close()

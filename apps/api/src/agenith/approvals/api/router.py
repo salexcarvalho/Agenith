@@ -72,7 +72,7 @@ def _require_scope_membership_role(
         )
     if membership is None:
         raise _not_found()
-    return membership.role  # type: ignore[attr-defined]  # ProjectMembership|WorkspaceMembership|OrganizationMembership all define `role`
+    return membership.role  # type: ignore[attr-defined,union-attr]  # ProjectMembership|WorkspaceMembership|OrganizationMembership all define `role`
 
 
 def _require_scope_capability(

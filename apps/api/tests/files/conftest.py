@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+
 import pytest
 
 from agenith.storage.dependencies import get_storage_port
@@ -31,7 +33,7 @@ class FakeStoragePort:
 
 
 @pytest.fixture()
-def fake_storage(client) -> FakeStoragePort:  # noqa: F811 — pytest fixture-parameter shadowing
+def fake_storage(client) -> Iterator[FakeStoragePort]:  # noqa: F811 — pytest fixture-parameter shadowing
     fake = FakeStoragePort()
     client.app.dependency_overrides[get_storage_port] = lambda: fake
     yield fake
