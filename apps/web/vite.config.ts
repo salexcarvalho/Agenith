@@ -74,6 +74,9 @@ function spaApiCollisionGuard(): Plugin {
 export default defineConfig({
   plugins: [spaApiCollisionGuard(), react()],
   server: {
+    // Belt and braces with the `lcovonly` reporter in vitest.config.ts: a coverage run inside the
+    // bind-mounted app directory must never be able to crash the dev server's file watcher.
+    watch: { ignored: ['**/coverage/**'] },
     proxy: Object.fromEntries(
       [...API_PATH_PREFIXES, ...API_RESOURCE_PATH_PATTERNS].map((path) => [
         path,

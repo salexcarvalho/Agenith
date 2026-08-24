@@ -121,13 +121,29 @@ class Report:
 
 
 def mailpit_search(to: str) -> list[dict]:
-    """Messages delivered to `to`, newest first. Empty list if Mailpit is unreachable."""
+    """Messages delivered to `to`, newest first. Empty list if Mailpit is unreachable.
+
+    Mailpit's `to:` query is a tokenized full-text match, not an equality test: on a mailbox
+    holding many similar addresses it happily returns a neighbour's message. Taking the token
+    out of one of those verifies the *wrong* account, and the caller then fails to log in with
+    `email_not_verified` — which reads like a product bug and is not one. Filter on the real
+    recipient before handing anything back.
+    """
     query = urllib.parse.urlencode({"query": f"to:{to}"})
     try:
         with urllib.request.urlopen(f"{MAILPIT}/api/v1/search?{query}", timeout=10) as response:
-            return json.loads(response.read()).get("messages", [])
+            messages = json.loads(response.read()).get("messages", [])
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
         return []
+    wanted = to.strip().lower()
+    return [
+        message
+        for message in messages
+        if any(
+            (recipient.get("Address") or "").strip().lower() == wanted
+            for recipient in (message.get("To") or [])
+        )
+    ]
 
 
 def mailpit_body(message_id: str) -> str:
