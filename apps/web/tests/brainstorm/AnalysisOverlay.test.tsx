@@ -60,8 +60,13 @@ describe('AnalysisOverlay renders the proposal as a reviewable, inert artifact (
     await user.click(screen.getByRole('button', { name: 'Apply selected' }));
 
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
-    const [url, body] = calls[0] as [string, { entries: { entry_id: string; resolution: string }[] }];
-    expect(url).toContain('/analyses/a1/apply');
+    // Pick the apply call by URL: the provider tree also issues `GET /users/me/preferences`,
+    // so positional indexing into `calls` is not stable.
+    const applyCall = (calls as [string, { entries: { entry_id: string; resolution: string }[] }][]).find(
+      ([url]) => url.includes('/analyses/a1/apply'),
+    );
+    expect(applyCall, 'no POST to /analyses/a1/apply was made').toBeTruthy();
+    const [, body] = applyCall!;
     expect(body.entries).toEqual([
       { entry_id: 'e1', resolution: 'accepted' },
       { entry_id: 'e2', resolution: 'rejected' },

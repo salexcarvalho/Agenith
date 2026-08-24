@@ -2,13 +2,16 @@ import type { ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
+import { PreferencesProvider } from '../src/preferences/PreferencesProvider';
 import { ThemeProvider } from '../src/theme/ThemeProvider';
 
 export function renderWithProviders(ui: ReactElement, { route = '/' }: { route?: string } = {}) {
   return render(
     <MemoryRouter initialEntries={[route]}>
       <LocaleProvider>
-        <ThemeProvider>{ui}</ThemeProvider>
+        <ThemeProvider>
+          <PreferencesProvider>{ui}</PreferencesProvider>
+        </ThemeProvider>
       </LocaleProvider>
     </MemoryRouter>,
   );
