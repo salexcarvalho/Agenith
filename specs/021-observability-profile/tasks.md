@@ -147,7 +147,12 @@ leakage.
 
 - [x] T043 [P] Extend `docs/architecture/OBSERVABILITY.md` with operational setup instructions (enabling the profile, what each component does) (FR-012).
 - [x] T044 [P] Extend README/operator docs with the Compose profile activation command (contracts/observability-contracts.md).
-- [ ] T045 Full quickstart.md validation run (all 4 scenarios) against a local Compose stack, profile enabled and disabled.
+- [x] T045 Full quickstart.md validation run (all 4 scenarios) against a local Compose stack, profile enabled and disabled.
+      — 2026-08-23: cenários 1 e 3 automatizados em `scripts/validate/check_021_observability.py`
+      (18 passed) e 2 e 4 em `scripts/validate/drill_021_observability.py` (15 passed). A execução
+      encontrou três defeitos reais — vazamento de e-mail no log de acesso do uvicorn, o profile
+      não subindo por drift de `:latest` em Tempo e OTel Collector, e o comando do quickstart
+      derrubando a stack de dev. Todos corrigidos; evidência em `drill-evidence-2026-08-23.md`.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.
 
