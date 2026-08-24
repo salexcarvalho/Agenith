@@ -10,6 +10,7 @@ from agenith.approvals.api.router import router as approvals_router
 from agenith.boards.api.router import router as boards_router
 from agenith.brainstorm.api.router import router as brainstorm_router
 from agenith.config import get_settings
+from agenith.db.request_transaction import RequestTransactionMiddleware
 from agenith.db.session import build_engine, build_session_factory
 from agenith.files.api.router import router as files_router
 from agenith.health.router import build_ready_router
@@ -71,6 +72,11 @@ _storage = S3StorageAdapter(settings)
 # always active, independent of the optional `observability` Compose profile. OTel instrumentation
 # itself is also always-on — only its OTLP export is conditional (OTEL_EXPORTER_ENDPOINT).
 app.add_middleware(CorrelationIdMiddleware)
+# Registrado DEPOIS do CorrelationIdMiddleware, o que o coloca POR DENTRO dele: o Starlette envolve
+# na ordem inversa do registro. A ordem importa e é fácil de trocar sem perceber — se a transação
+# ficasse por fora, uma falha de commit aconteceria sem o `request_id` ligado ao contexto de log e
+# a linha de acesso daquela requisição não a mencionaria (feature 044, research.md Q6).
+app.add_middleware(RequestTransactionMiddleware)
 mount_metrics(app)
 configure_otel(app, settings)
 

@@ -26,4 +26,4 @@ This prevents future placeholder directories from interfering with SpecKit numbe
 20. `020-mobile-push` — device registration + push adapter. → `specs/backlog/020-mobile-push.md`
 21. `021-observability-profile` — optional OTel/Prometheus/Grafana stack. → `specs/backlog/021-observability-profile.md`
 22. `022-hardening-backup-release` — backup/restore, security hardening, production release. → `specs/backlog/022-hardening-backup-release.md`
-23. `044-commit-before-response` — fronteira de transação: nenhuma resposta 2xx antes do commit. **ATIVA / MATERIALIZADA** → `specs/044-commit-before-response/` (brief original em `specs/backlog/044-commit-before-response.md`, evidência em `docs/GAP-ANALYSIS.md` §2.3)
+23. `044-commit-before-response` — fronteira de transação: nenhuma resposta 2xx antes do commit. **IMPLEMENTADA** (2026-08-24, ADR-0016) → `specs/044-commit-before-response/` (brief original em `specs/backlog/044-commit-before-response.md`, evidência em `docs/GAP-ANALYSIS.md` §2.3)

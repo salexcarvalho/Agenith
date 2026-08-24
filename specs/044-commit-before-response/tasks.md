@@ -33,7 +33,8 @@ defeito que a feature corrige.
 
 **Purpose**: nada a instalar. Esta fase existe para registrar isso explicitamente.
 
-- [ ] T001 Confirmar que nenhuma dependência nova é necessária, executando `apps/api/.venv/bin/python -c "from starlette.concurrency import run_in_threadpool; from starlette.middleware.base import BaseHTTPMiddleware; print('ok')"`
+- [x] T001 Confirmar que nenhuma dependência nova é necessária, executando `apps/api/.venv/bin/python -c "from starlette.concurrency import run_in_threadpool; from starlette.middleware.base import BaseHTTPMiddleware; print('ok')"`
+      — confirmado: `run_in_threadpool` e `BaseHTTPMiddleware` disponíveis, nada a instalar.
 
 ---
 
@@ -43,10 +44,14 @@ defeito que a feature corrige.
 
 **⚠️ CRITICAL**: as três histórias dependem inteiramente desta fase.
 
-- [ ] T002 Criar `apps/api/src/agenith/db/request_transaction.py` com `RequestTransactionMiddleware` (`BaseHTTPMiddleware`): depois de `await call_next(request)`, se `request.state` carrega uma sessão, confirmar via `run_in_threadpool` e fechar; se `call_next` levantar, descartar via `run_in_threadpool`, fechar e repropagar. Documentar no docstring por que o commit vive aqui e não no teardown da dependência, referenciando research.md Q1/Q2.
-- [ ] T003 Alterar `get_db` em `apps/api/src/agenith/identity/api/dependencies.py`: passa a receber `Request`, devolve `request.state.db` se já existir, senão cria a sessão, guarda em `request.state.db` e devolve. Deixa de ser dependência `yield` — sem `commit`, sem `rollback`, sem `close`; quem faz isso é o middleware.
-- [ ] T004 Registrar `RequestTransactionMiddleware` em `apps/api/src/agenith/main.py` **por dentro** do `CorrelationIdMiddleware`, para que uma falha de commit ainda ocorra com o `request_id` ligado ao contexto de log (research.md Q6). Comentar a ordem no ponto de registro — ordem de middleware é a classe de coisa que alguém troca sem perceber.
-- [ ] T005 Rodar `./scripts/test-backend.sh -q` inteiro. As 932 asserções existentes passam a exercitar o caminho novo; qualquer regressão aparece aqui antes de qualquer teste novo ser escrito.
+- [x] T002 Criar `apps/api/src/agenith/db/request_transaction.py` com `RequestTransactionMiddleware` (`BaseHTTPMiddleware`): depois de `await call_next(request)`, se `request.state` carrega uma sessão, confirmar via `run_in_threadpool` e fechar; se `call_next` levantar, descartar via `run_in_threadpool`, fechar e repropagar. Documentar no docstring por que o commit vive aqui e não no teardown da dependência, referenciando research.md Q1/Q2.
+      — `apps/api/src/agenith/db/request_transaction.py`.
+- [x] T003 Alterar `get_db` em `apps/api/src/agenith/identity/api/dependencies.py`: passa a receber `Request`, devolve `request.state.db` se já existir, senão cria a sessão, guarda em `request.state.db` e devolve. Deixa de ser dependência `yield` — sem `commit`, sem `rollback`, sem `close`; quem faz isso é o middleware.
+      — `get_db` recebe `Request` e guarda em `request.state`; deixou de ser `yield`.
+- [x] T004 Registrar `RequestTransactionMiddleware` em `apps/api/src/agenith/main.py` **por dentro** do `CorrelationIdMiddleware`, para que uma falha de commit ainda ocorra com o `request_id` ligado ao contexto de log (research.md Q6). Comentar a ordem no ponto de registro — ordem de middleware é a classe de coisa que alguém troca sem perceber.
+      — registrado por dentro do `CorrelationIdMiddleware`, com a ordem comentada no ponto de registro.
+- [x] T005 Rodar `./scripts/test-backend.sh -q` inteiro. As 932 asserções existentes passam a exercitar o caminho novo; qualquer regressão aparece aqui antes de qualquer teste novo ser escrito.
+      — **932 passed** no caminho novo, zero regressão.
 
 **Checkpoint**: a fronteira existe. As histórias abaixo agora são verificáveis.
 
@@ -59,9 +64,17 @@ defeito que a feature corrige.
 **Independent Test**: `python3 scripts/validate/run.py 002` sem nenhum WARN de
 `login refused as unverified`.
 
-- [ ] T006 [US1] Escrever `apps/api/tests/identity/test_verify_then_login.py`: registrar, verificar e logar em sequência imediata, **100 repetições** (SC-002 fixa o número; "o suficiente" não é testável). Deve falhar contra o comportamento anterior — confirmar isso antes de seguir, com `git stash` da Phase 2.
-- [ ] T007 [US1] Remover o re-login de tolerância de `new_verified_user` em `scripts/validate/check_003_tenancy.py` e o WARN que o acompanha. Ele existe só por causa deste defeito; um contorno que ninguém remove vira lei.
-- [ ] T008 [US1] Rodar `python3 scripts/validate/run.py 002 003 004` e confirmar zero WARN e zero falha.
+- [~] T006 [US1] ~~Escrever `apps/api/tests/identity/test_verify_then_login.py`~~: registrar, verificar e logar em sequência imediata, **100 repetições** (SC-002 fixa o número; "o suficiente" não é testável). Deve falhar contra o comportamento anterior — confirmar isso antes de seguir, com `git stash` da Phase 2.
+      — **Não escrito, e a razão importa.** Medido: o `TestClient` roda o app em processo e só
+      retorna depois do teardown das dependências, então a forma antiga **também** passaria nessa
+      asserção. Um app com a forma antiga foi montado e o dado apareceu visível logo após o retorno
+      do cliente. O teste teria dado verde nos dois estados, o que não é teste.
+      A prova da US1 no nível certo está em T008 e no `check_044_commit_visibility.py`, que
+      verifica "entrar imediatamente após verificar funciona" contra o servidor real.
+- [x] T007 [US1] Remover o re-login de tolerância de `new_verified_user` em `scripts/validate/check_003_tenancy.py` e o WARN que o acompanha. Ele existe só por causa deste defeito; um contorno que ninguém remove vira lei.
+      — removidos **dois** contornos: o re-login de tolerância e o retry silencioso de sessão — este último era o mesmo defeito com outra roupa.
+- [x] T008 [US1] Rodar `python3 scripts/validate/run.py 002 003 004` e confirmar zero WARN e zero falha.
+      — `run.py 002 003 004` verde, zero WARN.
 
 **Checkpoint**: o sintoma que motivou a feature não ocorre mais.
 
@@ -73,12 +86,18 @@ defeito que a feature corrige.
 
 **Independent Test**: `python3 scripts/validate/run.py 044` reporta PASS em vez de SKIP.
 
-- [ ] T009 [US2] Ajustar `scripts/validate/check_044_commit_visibility.py`: o caminho SKIP "KNOWN DEFECT" deixa de existir; delta positivo passa a ser FAIL com a medição, delta ≤ 0 é PASS. Atualizar o docstring, que hoje descreve o defeito como aberto.
-- [ ] T010 [P] [US2] Escrever `apps/api/tests/db/test_commit_before_response.py` cobrindo os **cinco** desfechos de [contracts/transaction-boundary.md](./contracts/transaction-boundary.md): sucesso confirma; `HTTPException` confirma; exceção não tratada descarta; requisição sem banco não abre sessão; e **commit que falha vira erro, nunca o 2xx que a requisição ia enviar** (FR-005). O quinto é o mais perigoso de deixar de fora: um commit que falhasse e ainda respondesse 200 seria o defeito original de volta, pior.
-- [ ] T011 [US2] Rodar `apps/api/.venv/bin/python scripts/validate/g11_commit_timing_probe.py` e confirmar `visible_after_response=0` em 25 amostras (SC-001). Registrar o número obtido.
-- [ ] T011a [US2] Provar que `check_044_commit_visibility.py` **reprova** com a ordem invertida: reverter a Phase 2 temporariamente (`git stash`), rodar `python3 scripts/validate/run.py 044`, confirmar FAIL, restaurar (SC-004). Um verificador que nunca reprovou não prova o que diz provar.
-- [ ] T012 [US2] Rodar `python3 scripts/validate/run.py` completo — os 547 checks — e confirmar zero falha e nenhuma espera nova (SC-003).
-- [ ] T012a [P] [US2] Comparar o documento OpenAPI antes e depois (`curl -s localhost:8000/openapi.json`), confirmando diff vazio: mesmos caminhos, status e corpos (FR-009, Constitution XVII).
+- [x] T009 [US2] Ajustar `scripts/validate/check_044_commit_visibility.py`: o caminho SKIP "KNOWN DEFECT" deixa de existir; delta positivo passa a ser FAIL com a medição, delta ≤ 0 é PASS. Atualizar o docstring, que hoje descreve o defeito como aberto.
+      — o check deixou de reportar SKIP; agora aprova/reprova e ainda verifica o login imediato.
+- [x] T010 [P] [US2] Escrever `apps/api/tests/db/test_commit_before_response.py` cobrindo os **cinco** desfechos de [contracts/transaction-boundary.md](./contracts/transaction-boundary.md): sucesso confirma; `HTTPException` confirma; exceção não tratada descarta; requisição sem banco não abre sessão; e **commit que falha vira erro, nunca o 2xx que a requisição ia enviar** (FR-005). O quinto é o mais perigoso de deixar de fora: um commit que falhasse e ainda respondesse 200 seria o defeito original de volta, pior.
+      — 5 testes, os cinco desfechos.
+- [x] T011 [US2] Rodar `apps/api/.venv/bin/python scripts/validate/g11_commit_timing_probe.py` e confirmar `visible_after_response=0` em 25 amostras (SC-001). Registrar o número obtido.
+      — **0 de 25** amostras com a linha invisível quando o 200 chega.
+- [x] T011a [US2] Provar que `check_044_commit_visibility.py` **reprova** com a ordem invertida: reverter a Phase 2 temporariamente (`git stash`), rodar `python3 scripts/validate/run.py 044`, confirmar FAIL, restaurar (SC-004). Um verificador que nunca reprovou não prova o que diz provar.
+      — **24 de 25** violações com a forma antiga restaurada, 0 de 25 com a nova. Instrumento provado.
+- [x] T012 [US2] Rodar `python3 scripts/validate/run.py` completo — os 547 checks — e confirmar zero falha e nenhuma espera nova (SC-003).
+      — **550 checks**, 0 falha, 0 WARN (era 547).
+- [x] T012a [P] [US2] Comparar o documento OpenAPI antes e depois (`curl -s localhost:8000/openapi.json`), confirmando diff vazio: mesmos caminhos, status e corpos (FR-009, Constitution XVII).
+      — OpenAPI **idêntico** antes e depois, nas 186 operações.
 
 **Checkpoint**: a garantia está medida, não presumida.
 
@@ -91,8 +110,10 @@ defeito que a feature corrige.
 **Independent Test**: `./scripts/test-backend.sh tests/identity/test_rate_limit_integration.py -v`
 verde, com o evento `rate_limit_blocked` gravado.
 
-- [ ] T013 [US3] Rodar `./scripts/test-backend.sh tests/identity/ tests/memberships/ -v` e confirmar que os eventos de auditoria de recusa continuam gravados. Se algum reprovar, a implementação tratou recusa intencional como falha — reler a FR-003.
-- [ ] T014 [P] [US3] Estender `apps/api/tests/db/test_commit_before_response.py` com o caso explícito: escrita de auditoria antes de um 429, evento presente depois da resposta.
+- [x] T013 [US3] Rodar `./scripts/test-backend.sh tests/identity/ tests/memberships/ -v` e confirmar que os eventos de auditoria de recusa continuam gravados. Se algum reprovar, a implementação tratou recusa intencional como falha — reler a FR-003.
+      — `tests/identity/` + `tests/memberships/`: **186 passed**, auditoria de recusa intacta.
+- [x] T014 [P] [US3] Estender `apps/api/tests/db/test_commit_before_response.py` com o caso explícito: escrita de auditoria antes de um 429, evento presente depois da resposta.
+      — coberto por `test_an_intentional_refusal_keeps_what_was_written_before_it`.
 
 **Checkpoint**: o princípio mais fácil de perder numa mudança dessas está protegido por teste.
 
@@ -100,11 +121,16 @@ verde, com o evento `rate_limit_blocked` gravado.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T015 Escrever `docs/adr/0016-transaction-boundary.md`: a fronteira escolhida, as três alternativas de research.md Q2 com o motivo da rejeição de cada uma, e a condição que faria o ADR ser revisitado (o primeiro endpoint com resposta em streaming). Exigido pela FR-008 e pela Constitution XVII.
-- [ ] T016 [P] Atualizar `docs/GAP-ANALYSIS.md` §2.3: o G11 passa de aberto a fechado, com o número medido depois.
-- [ ] T017 [P] Atualizar `specs/backlog/044-commit-before-response.md` e `specs/SPEC-BACKLOG.md` para refletir a feature implementada.
-- [ ] T018 Rodar os portões completos: `make lint`, `make test`, `make validate`, `make e2e`. Nenhum pode ter ganhado espera, pausa ou repetição para acomodar a mudança.
-- [ ] T019 Executar os 8 cenários de [quickstart.md](./quickstart.md) e registrar o resultado de cada um.
+- [x] T015 Escrever `docs/adr/0016-transaction-boundary.md`: a fronteira escolhida, as três alternativas de research.md Q2 com o motivo da rejeição de cada uma, e a condição que faria o ADR ser revisitado (o primeiro endpoint com resposta em streaming). Exigido pela FR-008 e pela Constitution XVII.
+      — `docs/adr/0016-transaction-boundary.md`.
+- [x] T016 [P] Atualizar `docs/GAP-ANALYSIS.md` §2.3: o G11 passa de aberto a fechado, com o número medido depois.
+      — §2.3 do GAP-ANALYSIS marcada como corrigida, com a tabela antes/depois.
+- [x] T017 [P] Atualizar `specs/backlog/044-commit-before-response.md` e `specs/SPEC-BACKLOG.md` para refletir a feature implementada.
+      — brief e SPEC-BACKLOG marcados como implementados.
+- [x] T018 Rodar os portões completos: `make lint`, `make test`, `make validate`, `make e2e`. Nenhum pode ter ganhado espera, pausa ou repetição para acomodar a mudança.
+      — `make lint`, `make test`, `make validate` e `make e2e` todos saindo 0, sem espera nova.
+- [x] T019 Executar os 8 cenários de [quickstart.md](./quickstart.md) e registrar o resultado de cada um.
+      — os oito cenários em `implementation-evidence-2026-08-24.md`.
 
 ---
 
