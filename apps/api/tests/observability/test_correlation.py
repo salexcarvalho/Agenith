@@ -29,8 +29,9 @@ class TestCorrelation:
     def test_structured_log_line_carries_the_correlation_id_with_zero_external_listener(self):
         """FR-001/FR-002, User Story 1 scenario 2 — the log line exists and carries the ID
         regardless of whether anything is listening for it (no mock collector/scraper here). A
-        tiny isolated app (same middleware, one logging route) is used since none of the real
-        product routes log unconditionally on every request."""
+        tiny isolated app (same middleware, one logging route) keeps this test about an
+        application log line specifically; the middleware's own access line is covered by
+        `test_access_log.py`."""
         with capture_structured_logs() as entries:
             test_app = FastAPI()
             test_app.add_middleware(CorrelationIdMiddleware)
