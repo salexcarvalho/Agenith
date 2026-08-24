@@ -159,6 +159,14 @@ jobs:
           p.write_text(p.read_text().replace('AI_CREDENTIAL_ENCRYPTION_KEY=change-me',
                                              f'AI_CREDENTIAL_ENCRYPTION_KEY={key}'))
           PY
+      # ANTES do `docker compose up`, e a ordem não é estética: o build do serviço `web` cria
+      # `apps/web/node_modules` como root no runner, e um `npm install` posterior, rodando como o
+      # usuário normal, morre com `EACCES: permission denied, mkdir .../node_modules/@ampproject`.
+      - name: Install the web dependencies and the Playwright browser
+        working-directory: apps/web
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
       - name: Bring the stack up
         run: docker compose up -d --build
       - name: Wait for /health/ready
@@ -176,11 +184,6 @@ jobs:
         run: python3 scripts/validate/run.py
       # The browser journeys of feature 024 (T011/T030) were driven by hand and recorded as
       # manual in validation-matrix.md. These run them against the same live stack.
-      - name: Install the Playwright browser
-        working-directory: apps/web
-        run: |
-          npm install
-          npx playwright install --with-deps chromium
       - name: Run the end-to-end journeys
         working-directory: apps/web
         run: npx playwright test
