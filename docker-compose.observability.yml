@@ -1,12 +1,24 @@
 name: agenith
 # Optional `observability` Compose profile (feature 021, research.md Decision 4). Composed
 # alongside the base compose.yml:
-#   docker compose -f compose.yml -f compose.observability.yml --profile observability up
+#   docker compose -f docker-compose.yml -f docker-compose.observability.yml --profile observability up
+#
+# On a development machine keep the dev overlay in the list as well:
+#
+#   docker compose --env-file .env -f docker-compose.yml -f docker-compose.dev.yml \
+#     -f docker-compose.observability.yml --profile observability up -d
+#
+# `docker compose up` reconciles every service in the files it is given: omitting the dev overlay
+# recreates api/web/postgres without it and their published host ports disappear.
+#
+# Every image below is pinned. They were on `:latest`, and drift silently broke the profile:
+# Tempo 3.0 rejects the `compactor` block outright and opentelemetry-collector-contrib 0.159
+# removed the `loki` exporter, so both containers exited on start until 2026-08-23.
 # Agenith's core services (api/worker/web + their base dependencies) never depend on anything
 # defined here — this file is purely additive (FR-006/FR-011).
 services:
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:latest
+    image: otel/opentelemetry-collector-contrib:0.159.0
     profiles: ["observability"]
     volumes:
       - ./infra/observability/otel-collector-config.yml:/etc/otelcol-contrib/config.yaml:ro
@@ -17,7 +29,7 @@ services:
     networks: [agenith]
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.14.0
     profiles: ["observability"]
     volumes:
       - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
@@ -27,7 +39,7 @@ services:
     networks: [agenith]
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.2.0
     profiles: ["observability"]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
@@ -42,7 +54,7 @@ services:
     networks: [agenith]
 
   loki:
-    image: grafana/loki:latest
+    image: grafana/loki:3.7.6
     profiles: ["observability"]
     volumes:
       - loki_data:/loki
@@ -51,7 +63,7 @@ services:
     networks: [agenith]
 
   tempo:
-    image: grafana/tempo:latest
+    image: grafana/tempo:3.0.0
     profiles: ["observability"]
     command: ["-config.file=/etc/tempo.yaml"]
     volumes:
@@ -62,7 +74,7 @@ services:
     networks: [agenith]
 
   postgres-exporter:
-    image: prometheuscommunity/postgres-exporter:latest
+    image: prometheuscommunity/postgres-exporter:v0.17.1
     profiles: ["observability"]
     environment:
       DATA_SOURCE_URI: "postgres:5432/${POSTGRES_DB:-agenith}?sslmode=disable"
@@ -71,7 +83,7 @@ services:
     networks: [agenith]
 
   redis-exporter:
-    image: oliver006/redis_exporter:latest
+    image: oliver006/redis_exporter:v1.89.0
     profiles: ["observability"]
     environment:
       REDIS_ADDR: "redis:6379"

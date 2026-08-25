@@ -1,5 +1,5 @@
 import { Check, Envelope, Prohibit, X } from '@phosphor-icons/react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
 import { DataTable } from '../../ui/DataTable';
@@ -15,8 +15,8 @@ export function AccessGovernance({ projectId, organizationId }: { projectId: str
   const [inviteeEmail, setInviteeEmail] = useState('');
   const [role, setRole] = useState('MEMBER');
   const [error, setError] = useState<string | null>(null);
-  const refresh = () => Promise.all([fetchProjectInvitations(projectId).then(setInvitations), fetchAuthorizationAuditEvents(organizationId).then(setEvents)]).catch(() => setError(t.membersGovernanceLoadError));
-  useEffect(() => { void refresh(); }, [projectId, organizationId]);
+  const refresh = useCallback(() => Promise.all([fetchProjectInvitations(projectId).then(setInvitations), fetchAuthorizationAuditEvents(organizationId).then(setEvents)]).catch(() => setError(t.membersGovernanceLoadError)), [projectId, organizationId, t.membersGovernanceLoadError]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(null);

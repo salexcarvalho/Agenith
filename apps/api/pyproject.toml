@@ -30,7 +30,12 @@ dev = [
   "pytest-asyncio>=1.0,<2.0",
   "ruff>=0.11,<1.0",
   "mypy>=1.15,<2.0",
-  "fakeredis>=2.26,<3.0"
+  "fakeredis>=2.26,<3.0",
+  "pytest-cov>=7.0,<8.0",
+  # `tests/observability/test_dashboard_provisioning.py` parses the Grafana provisioning
+  # YAML; it was riding on uvicorn[standard]'s transitive PyYAML until now.
+  "pyyaml>=6.0,<7.0",
+  "types-PyYAML>=6.0,<7.0"
 ]
 
 [build-system]
@@ -52,8 +57,25 @@ ignore = ["B008"]
 python_version = "3.13"
 strict = false
 ignore_missing_imports = true
+# `tests/` is not a package, so without this mypy sees `tenancy_conftest_shared` twice
+# (bare and as `tests.tenancy_conftest_shared`) and aborts before checking anything.
+explicit_package_bases = true
+# So a bare `mypy` matches what CI runs (`mypy .`) instead of erroring on a missing target.
+files = ["."]
 
 [tool.pytest.ini_options]
 # "." keeps `tests.*` imports resolvable when pytest is invoked bare (CI runs plain
 # `pytest`); without it collection dies with ModuleNotFoundError before a single test runs.
 pythonpath = ["src", "."]
+
+[tool.coverage.run]
+source = ["src/agenith"]
+branch = true
+
+[tool.coverage.report]
+skip_covered = true
+# A floor, not a target. Measured 2026-08-23 with `branch = true`: 91.51% over 12026 statements
+# and 1686 branches (929 tests). 89 leaves room for normal churn while a real regression fails
+# the build. Raise it when the number rises, never lower it to make CI pass. Coverage is opt-in
+# locally (`pytest --cov`) so the everyday run stays at ~3min instead of ~4min; CI always measures.
+fail_under = 89

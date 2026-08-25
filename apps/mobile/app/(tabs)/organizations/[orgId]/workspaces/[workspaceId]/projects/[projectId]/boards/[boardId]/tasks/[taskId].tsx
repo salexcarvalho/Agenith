@@ -21,9 +21,13 @@ export default function TaskDetailScreen() {
   const [editKind, setEditKind] = useState<ApiErrorKind | null>(null);
   const [comment, setComment] = useState('');
 
+  // The loaded value is a real dependency of this effect, but re-seeding the draft on every
+  // refetch would wipe an edit in progress — hence the `editing` guard. Leaving `editing` out of
+  // the deps is what made the rule complain; with it, closing the editor resyncs from the server.
+  const loadedDescription = task.status === 'success' ? task.data.description ?? '' : null;
   useEffect(() => {
-    if (task.status === 'success') setDescription(task.data.description ?? '');
-  }, [task.status]);
+    if (loadedDescription !== null && !editing) setDescription(loadedDescription);
+  }, [loadedDescription, editing]);
 
   const saveEdit = async () => {
     setEditKind(null);

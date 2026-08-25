@@ -9,7 +9,8 @@
     "ios": "expo start --ios",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:coverage": "jest --coverage --coverageReporters=text-summary"
   },
   "dependencies": {
     "expo": "^57.0.13",

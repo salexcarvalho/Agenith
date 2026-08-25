@@ -7,6 +7,7 @@ or the optional `observability` Compose profile is active (FR-001/FR-002 are cor
 """
 from __future__ import annotations
 
+import time
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -91,9 +92,30 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
 
         structlog.contextvars.clear_contextvars()
         structlog.contextvars.bind_contextvars(request_id=correlation_id)
+        started = time.perf_counter()
+        status_code: int | None = None
         try:
             response: Response = await call_next(request)
+            status_code = response.status_code
         finally:
+            # The access line is emitted here, through structlog, and never by uvicorn (which is
+            # started with `--no-access-log`). Uvicorn's access logger bypasses `logging.py`'s
+            # processor chain entirely: it carried no correlation id, stayed plain text even in
+            # production (FR-001), and — the reason this matters most — skipped
+            # `redact_log_event`. It logged the whole request line including the query string,
+            # which put e-mail addresses from `GET .../invitations/lookup?email=…` into the log
+            # stream in the clear. Only the path is logged here; query values never are.
+            # Resolved per call, not once at import: `cache_logger_on_first_use` binds a
+            # module-level logger to whatever configuration was active the first time it
+            # was used, which would pin it to a test's capture buffer for the rest of the
+            # session.
+            structlog.get_logger("agenith.access").info(
+                "http_request",
+                method=request.method,
+                path=request.url.path,
+                status_code=status_code,
+                duration_ms=round((time.perf_counter() - started) * 1000, 2),
+            )
             structlog.contextvars.clear_contextvars()
 
         response.headers[REQUEST_ID_HEADER] = correlation_id

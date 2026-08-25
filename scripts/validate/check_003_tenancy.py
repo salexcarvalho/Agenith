@@ -4,6 +4,8 @@ Mirrors specs/003-organization-workspace-project/quickstart.md sections 1-7.
 """
 from __future__ import annotations
 
+import time
+
 from harness import Report, Session
 
 PASSWORD = "Str0ng!Pass"
@@ -39,8 +41,31 @@ def new_verified_user(suffix: str, label: str) -> Session:
     if status != 200:
         raise RuntimeError(f"could not verify {email} ({status}: {body!r})")
     status, body, _ = session.post("/auth/login", {"email": email, "password": PASSWORD})
+    if status == 403 and "email_not_verified" in str(body):
+        # Known product defect, see docs/GAP-ANALYSIS.md G11: `/auth/verify-email` answers
+        # `200 {"status": "verified"}` and an immediate login can still be refused as unverified;
+        # the same login a fraction of a second later succeeds, and the row is correctly
+        # verified. Retried here so one product race does not fail 30 unrelated checks — but
+        # loudly, because this is the first thing every new account does.
+        print(
+            f"  \033[33mWARN\033[0m {email}: login refused as unverified right after a 200 from "
+            "/auth/verify-email (docs/GAP-ANALYSIS.md G11) — retrying once"
+        )
+        time.sleep(0.5)
+        status, body, _ = session.post("/auth/login", {"email": email, "password": PASSWORD})
     if status != 200:
         raise RuntimeError(f"could not sign {email} in ({status}: {body!r})")
+
+    # Hand back a session that is provably authenticated. A full run once produced a single
+    # `401 not_authenticated` on the first authenticated call of a freshly created user, which
+    # neither reproduced in isolation nor on the next full run — an invisible flake in a gate is
+    # worse than a loud failure, so prove the cookie works here and retry the sign-in once.
+    status, body, _ = session.get("/users/me")
+    if status == 401:
+        session.post("/auth/login", {"email": email, "password": PASSWORD})
+        status, body, _ = session.get("/users/me")
+    if status != 200:
+        raise RuntimeError(f"{email} signed in but the session does not authenticate ({status}: {body!r})")
     return session
 
 

@@ -16,6 +16,5 @@ storage:
     local:
       path: /var/tempo/traces
 
-compactor:
-  compaction:
-    block_retention: 336h
+# No top-level `compactor` block: Tempo 3.0 rejects it outright
+# (`field compactor not found in type app.Config`). The default block retention is used.

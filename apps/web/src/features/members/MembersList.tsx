@@ -1,5 +1,5 @@
 import { UsersThree, PencilSimple, UserMinus } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { useTenancyContext } from '../../shell/useTenancyContext';
 import { Badge } from '../../ui/Badge';
@@ -84,9 +84,9 @@ export function MembersList() {
   const [error, setError] = useState<string | null>(null);
   const [organizationId, setOrganizationId] = useState<string | null>(null);
 
-  const refresh = () => {
+  const refresh = useCallback(() => {
     if (status === 'ready' && current) fetchProjectMembers(current.id).then(setMembers).catch(() => setError(t.membersLoadError));
-  };
+  }, [status, current, t.membersLoadError]);
 
   useEffect(() => {
     if (status === 'ready' && current) {
@@ -96,7 +96,7 @@ export function MembersList() {
         .then((workspace) => setOrganizationId(workspace.organization_id))
         .catch(() => setOrganizationId(null));
     }
-  }, [status, current]);
+  }, [status, current, refresh]);
 
   const save = async () => {
     if (!editing || !current) return;

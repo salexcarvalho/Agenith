@@ -149,6 +149,11 @@ all function end-to-end.
 - [x] T036 [P] Cross-link `DEPLOYMENT.md`/`SECURITY.md`/`docs/operations/*` for discoverability (FR-012's documentation completeness).
 - [x] T037 [P] Confirm existing `.github/workflows/ci.yml` (lint/typecheck/test) is unaffected by new workflows (plan.md Assumptions — additive, not replacing).
 - [ ] T038 Full quickstart.md validation run (all 3 scenarios) against a disposable test environment.
+      — 2026-08-20: cenário 1 (clean install) executado, ver `drill-evidence-2026-08-20.md`.
+      — 2026-08-23: cenário 2 (backup/restore) executado ponta a ponta contra alvo descartável,
+      12 checks incluindo controles negativos (`scripts/validate/drill_022_backup_restore.sh`).
+      Achou quatro defeitos, todos corrigidos — ver `drill-evidence-2026-08-23.md`.
+      — Cenário 3 continua bloqueado: exige empurrar uma tag e publicar no ghcr.io.
 
 **Checkpoint**: Feature preparation complete — ready for `/speckit-analyze`.
 

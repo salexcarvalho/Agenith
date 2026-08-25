@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import check_001_foundation
 import check_002_identity
 import check_003_tenancy
 import check_004_rbac
@@ -31,6 +32,10 @@ import check_014_memory
 import check_015_speckit
 import check_016_github
 import check_017_notifications
+import check_021_observability  # noqa: E402
+import check_025_user_lifecycle  # noqa: E402
+import check_026_parity  # noqa: E402
+import check_027_invitations_tenancy  # noqa: E402
 import check_028_brainstorm_lanes
 import check_029_board_analysis
 import check_030_idea_specification
@@ -42,9 +47,11 @@ import check_035_gantt  # noqa: E402
 import check_036_social_login  # noqa: E402
 import check_037_guest  # noqa: E402
 import check_038_model_policy  # noqa: E402
+import check_044_commit_visibility  # noqa: E402
 from harness import Session, die, summarize
 
 FEATURES = {
+    "001": check_001_foundation.run,
     "002": check_002_identity.run,
     "003": check_003_tenancy.run,
     "004": check_004_rbac.run,
@@ -61,6 +68,10 @@ FEATURES = {
     "015": check_015_speckit.run,
     "016": check_016_github.run,
     "017": check_017_notifications.run,
+    "021": check_021_observability.run,
+    "025": check_025_user_lifecycle.run,
+    "026": check_026_parity.run,
+    "027": check_027_invitations_tenancy.run,
     "028": check_028_brainstorm_lanes.run,
     "029": check_029_board_analysis.run,
     "030": check_030_idea_specification.run,
@@ -72,6 +83,7 @@ FEATURES = {
     "036": check_036_social_login.run,
     "037": check_037_guest.run,
     "038": check_038_model_policy.run,
+    "044": check_044_commit_visibility.run,
 }
 
 

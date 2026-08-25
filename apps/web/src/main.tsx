@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import './styles.css';
 import './theme/tokens.css';
 import { LocaleProvider, useLocaleContext } from './i18n/LocaleProvider';
+import { PreferencesProvider } from './preferences/PreferencesProvider';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { fetchLiveness, type LivenessStatus } from './api/health';
 import { AuthShell } from './auth/AuthShell';
@@ -51,7 +52,11 @@ function AppContent() {
   }
 
   if (authStatus === 'authenticated') {
+    // Mounted here, not above the auth gate: hydration is `GET /users/me/preferences`, which only
+    // answers for a signed-in caller. Mounted higher it would run once, pre-auth, get a 401 and
+    // never retry — so a preference chosen after signing in would never reach the server.
     return (
+      <PreferencesProvider>
       <AppShell onLogout={handleLogout}>
         <Routes>
           <Route path="/" element={<Navigate to={NAV_ITEMS[0].path} replace />} />
@@ -69,6 +74,7 @@ function AppContent() {
           <Route path="*" element={<Navigate to={NAV_ITEMS[0].path} replace />} />
         </Routes>
       </AppShell>
+      </PreferencesProvider>
     );
   }
 

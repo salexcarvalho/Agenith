@@ -4,7 +4,7 @@ import {
   UserPlus,
   UsersThree,
 } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocaleContext } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
@@ -36,8 +36,8 @@ export function OrganizationMembers({ organizationId }: { organizationId: string
   const [transferring, setTransferring] = useState(false);
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const refresh = () => fetchOrganizationMembers(organizationId).then(setMembers).catch(() => setForbidden(true));
-  useEffect(() => { void refresh(); }, [organizationId]);
+  const refresh = useCallback(() => fetchOrganizationMembers(organizationId).then(setMembers).catch(() => setForbidden(true)), [organizationId]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   async function handleDeactivate() {
     if (!deactivating) return;
