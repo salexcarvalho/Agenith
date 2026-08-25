@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import uuid
-from collections.abc import Iterator
 from datetime import UTC, datetime
 
 import redis as redis_lib
@@ -9,6 +8,7 @@ from fastapi import Cookie, Depends, Header, HTTPException, Request
 from sqlalchemy.orm import Session as DbSession
 
 from agenith.config import Settings, get_settings
+from agenith.db.request_transaction import STATE_ATTRIBUTE as DB_STATE_ATTRIBUTE
 from agenith.db.session import build_engine, build_session_factory
 from agenith.identity.infrastructure.audit import AuditWriter
 from agenith.identity.infrastructure.rate_limiter import RateLimiter
@@ -34,22 +34,25 @@ def get_settings_dep() -> Settings:
     return _settings
 
 
-def get_db() -> Iterator[DbSession]:
-    db = _session_factory()
-    try:
-        yield db
-        db.commit()
-    except HTTPException:
-        # An intentionally-raised HTTP error (401/403/422/429, ...) is a valid business
-        # outcome, not a DB failure — writes made earlier in the same request (e.g. an
-        # audit event recorded before a rate-limit rejection) must still be persisted.
-        db.commit()
-        raise
-    except Exception:
-        db.rollback()
-        raise
-    finally:
-        db.close()
+def get_db(request: Request) -> DbSession:
+    """A sessão desta requisição, criada na primeira vez que alguém pede.
+
+    Não confirma, não descarta e não fecha: quem faz isso é o `RequestTransactionMiddleware`, e a
+    razão é a ordem. Enquanto o commit vivia no teardown desta dependência, ele acontecia depois de
+    a resposta já ter sido entregue ao cliente — 25 de 25 amostras medidas, +0,7 a +3,3 ms
+    (feature 044). Uma conta nova podia receber "verificado" e ser recusada no login seguinte.
+
+    O comportamento deliberado em `HTTPException` — escritas anteriores a uma rejeição intencional
+    continuam persistidas, incluindo o evento de auditoria da própria rejeição — não se perdeu: o
+    FastAPI converte essa exceção em resposta antes de o middleware ver o resultado, então ela
+    chega lá como uma resposta 4xx normal e confirma. Ver
+    `specs/044-commit-before-response/research.md` Q3.
+    """
+    session: DbSession | None = getattr(request.state, DB_STATE_ATTRIBUTE, None)
+    if session is None:
+        session = _session_factory()
+        setattr(request.state, DB_STATE_ATTRIBUTE, session)
+    return session
 
 
 def get_user_repository(db: DbSession = Depends(get_db)) -> UserRepository:

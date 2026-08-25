@@ -63,7 +63,7 @@ a conta certa continuava não verificada.
 `harness.mailpit_search` e o `mailToken` do Playwright passam a filtrar pelo destinatário exato
 antes de devolver qualquer coisa.
 
-## 2.3 Defeito de produto confirmado — G11
+## 2.3 G11 — **CORRIGIDO em 2026-08-24** (feature 044)
 
 **`/auth/verify-email` responde `200 {"status": "verified"}` antes de a verificação estar
 visível.** Reproduzido duas vezes durante execuções completas do harness, com evidência:
@@ -101,21 +101,27 @@ min=+0.7ms median=+2.1ms max=+3.3ms
 **25 de 25**: a linha só ficou visível depois de o cliente já ter o `200 {"status": "verified"}`.
 Não é específico deste endpoint — é a fronteira de transação de todos os ~150 endpoints mutantes.
 
-**Por que não corrigi**: as três direções candidatas (middleware Starlette, `APIRoute` customizada,
-commit explícito por caso de uso) mudam a fronteira de transação de toda requisição, com
-sutilezas reais — respostas em streaming, `run_in_threadpool` para um commit síncrono,
-`BackgroundTasks` depois da resposta, e o comportamento hoje deliberado de commitar em
-`HTTPException`. `CLAUDE.md` exige spec/ADR para mudança de arquitetura, e é exatamente por isso
-que a regra existe. Proposta como **spec 044**, brief pronto em
-`specs/backlog/044-commit-before-response.md`.
+**Correção**: `specs/044-commit-before-response/` — spec, plano, contrato e ADR-0016. Um
+`BaseHTTPMiddleware` confirma a unidade de trabalho depois de `await call_next(...)` e antes de a
+resposta seguir; `get_db` deixa de ser dependência `yield` e guarda a sessão em `request.state`.
 
-Enquanto está aberto:
+**Resultado medido em 2026-08-24**, com um instrumento novo e negativo-controlado:
 
-- `scripts/validate/check_044_commit_visibility.py` mede a ordenação a cada execução do harness e
-  reporta SKIP com o número — o portão não fica vermelho por um defeito conhecido e rastreado, e
-  o número aparece em toda execução. Vira PASS/FAIL quando a 044 for implementada.
-- `new_verified_user` repete o login uma vez e **imprime WARN nomeando o defeito**, para uma
-  corrida de produto não derrubar 30 checks alheios sem esconder que ela existe.
+| | forma antiga | forma nova |
+|---|---|---|
+| linha invisível quando o 200 chega | **24 de 25** | **0 de 25** |
+
+O instrumento anterior (poller de 2 ms) chegou a sugerir que a correção não tinha funcionado — 23
+de 25 ainda "invertidas". Era limite de resolução: 2 ms não medem uma diferença de fração de
+milissegundo. A pergunta binária — a linha está lá quando a resposta chega? — não tem granularidade,
+e é literalmente o que se promete ao cliente. Trocado.
+
+Dois contornos saíram do harness junto: o re-login de tolerância depois de verificar e o retry
+silencioso de sessão. Ambos existiam por causa deste defeito. Um contorno que ninguém remove vira
+lei.
+
+`check_044_commit_visibility.py` deixou de reportar SKIP e passou a aprovar/reprovar — 550 checks
+no harness, contra 547.
 
 ## 2.4 Drill da 021 — três defeitos, T045 fechada
 
@@ -431,7 +437,7 @@ Dois casos não eram mecânicos:
 | ~~040~~ | ~~`validation-ci-gate`~~ — **feito em 2026-08-23**, sem precisar de spec: é trabalho de portão, não de produto | G2, G3 | — |
 | ~~041~~ | ~~`e2e-browser-suite`~~ — **feito em 2026-08-23**, sem spec: é infraestrutura de teste | G4 | — |
 | ~~042~~ | ~~`quality-gate-hardening`~~ — **feito em 2026-08-23** (mypy sobre `tests/`, pisos de cobertura nos três apps, `axe-core`, zero avisos de hook) | G5–G7, G10 | — |
-| **044** | `commit-before-response` — fronteira de transação: nenhuma resposta 2xx pode sair antes do commit | G11 | **P1** — corrida no primeiro login de toda conta nova |
+| ~~044~~ | ~~`commit-before-response`~~ — **implementada em 2026-08-24**, ADR-0016 | G11 | — |
 | 043 | `realtime-progressive` — SSE/WS para board, notificações e progresso de run | G9 | **P3** |
 
 Correções pontuais (não precisam de spec): normalizar `specs/028-.../tasks.md` para checkbox (G8).
