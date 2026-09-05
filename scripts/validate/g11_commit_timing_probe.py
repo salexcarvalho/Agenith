@@ -14,7 +14,6 @@ so the measurement is not dominated by process startup the way `docker compose e
 import os
 import subprocess
 import sys
-import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,20 +39,23 @@ def clear():
 
 conn = psycopg.connect(DSN.format(pg_password()), autocommit=True)
 
-def first_visible(email, stop_evt, out):
-    """Timestamp at which the verified column first becomes non-NULL."""
+def visible_now(email) -> bool:
+    """A verificação já está visível para uma conexão independente, neste instante?
+
+    Substituiu um poller de 2 ms. O poller media a *distribuição* do atraso, mas 2 ms de
+    granularidade não resolvem uma diferença de fração de milissegundo: depois da correção ele
+    ainda reportava atraso positivo em amostras onde a ordem já estava certa. Esta pergunta não
+    tem granularidade — ou a linha está lá quando o cliente termina de ler a resposta, ou não
+    está. E é exatamente o que a FR-001 promete ao cliente.
+    """
     with conn.cursor() as cur:
-        while not stop_evt.is_set():
-            cur.execute("select email_verified_at from users where email=%s", (email,))
-            row = cur.fetchone()
-            if row and row[0] is not None:
-                out.append(time.monotonic())
-                return
-            time.sleep(0.002)
+        cur.execute("select email_verified_at from users where email=%s", (email,))
+        row = cur.fetchone()
+    return bool(row and row[0] is not None)
 
 suffix = str(int(time.time()))
-late = 0
-samples = []
+missing = 0
+checked = 0
 for i in range(25):
     clear()
     email = f"g11-{i}-{suffix}@example.com"
@@ -64,27 +66,18 @@ for i in range(25):
     if not token:
         continue
 
-    out, stop = [], threading.Event()
-    watcher = threading.Thread(target=first_visible, args=(email, stop, out), daemon=True)
-    watcher.start()
     status, _b, _h = s.post("/auth/verify-email", {"token": token})
-    response_at = time.monotonic()
-    watcher.join(timeout=5)
-    stop.set()
-    if status != 200 or not out:
-        print(f"[{i}] verify={status} visible={bool(out)}")
+    if status != 200:
+        print(f"[{i}] verify={status}")
         continue
-    delta_ms = (out[0] - response_at) * 1000
-    samples.append(delta_ms)
-    if delta_ms > 0:
-        late += 1
-        print(f"[{i}] row became visible {delta_ms:+.1f} ms AFTER the 200 response")
 
-print(f"\nsamples={len(samples)} visible_after_response={late}")
-if samples:
-    samples.sort()
-    print(
-        f"min={samples[0]:+.1f}ms "
-        f"median={samples[len(samples) // 2]:+.1f}ms "
-        f"max={samples[-1]:+.1f}ms"
-    )
+    checked += 1
+    if not visible_now(email):
+        missing += 1
+        print(f"[{i}] a resposta 200 chegou e a linha AINDA nao estava visivel")
+
+print(f"\nchecked={checked} not_visible_when_the_response_arrived={missing}")
+if checked and missing == 0:
+    print("A garantia da FR-001 valeu em todas as amostras.")
+elif checked:
+    print("FR-001 violada: o cliente recebeu 200 antes de o efeito existir.")

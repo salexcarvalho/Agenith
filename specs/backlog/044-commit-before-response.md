@@ -1,7 +1,7 @@
 # 044 — Commit Before Response
 
 **Planned SpecKit name:** `044-commit-before-response`  
-**Status:** BACKLOG / NOT MATERIALIZED  
+**Status:** IMPLEMENTADA em 2026-08-24 → `specs/044-commit-before-response/`, ADR-0016  
 **Priority:** P1 — corrida no primeiro login de toda conta nova
 
 ## Problema (medido, não inferido)
