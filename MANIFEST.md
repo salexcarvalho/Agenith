@@ -29,7 +29,6 @@ Files: 113
 - `CODE_OF_CONDUCT.md`
 - `CONTRIBUTING.md`
 - `LICENSE`
-- `LICENSE-COMMERCIAL-NOTICE.md`
 - `Makefile`
 - `README.md`
 - `README.pt-BR.md`
@@ -71,7 +70,7 @@ Files: 113
 - `docs/adr/0008-speckit-native-development-and-product.md`
 - `docs/adr/0009-i18n-from-foundation.md`
 - `docs/adr/0010-notification-provider-abstraction.md`
-- `docs/adr/0011-dual-licensing.md`
+- `docs/adr/0011-gplv3-licensing.md`
 - `docs/architecture/AGENTS-AND-SKILLS.md`
 - `docs/architecture/AI-GATEWAY.md`
 - `docs/architecture/APPROVAL-ENGINE.md`

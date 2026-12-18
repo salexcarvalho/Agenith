@@ -1,12 +1,11 @@
 # Licensing Strategy
 
-Approved product direction: dual licensing using GPLv3 for the open-source distribution plus a separate commercial license option.
+Approved product direction: Agenith is distributed under the GNU General Public License v3.0 (see `LICENSE`).
 
 ## Before public launch
 
-Obtain legal review for:
+Review:
 - copyright ownership/entity;
-- commercial license terms;
 - contributor licensing approach (CLA and/or DCO);
 - dependency license compatibility;
 - trademark/name policy;

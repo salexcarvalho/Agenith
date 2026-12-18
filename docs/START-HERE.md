@@ -26,7 +26,7 @@ Este documento é a entrada oficial para desenvolvimento.
 20. UI é internacionalizável desde o início (`pt-BR`, `en-US`), responsiva, moderna, limpa e com dark/light mode.
 21. Deploy por Docker Compose em development, staging, homologation e production.
 22. Observabilidade avançada é um profile opcional.
-23. Licenciamento: GPLv3 + licença comercial separada.
+23. Licenciamento: GPLv3.
 
 ## Ordem obrigatória de leitura
 
