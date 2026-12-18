@@ -66,8 +66,7 @@ A primeira versão é ampla, mas o desenvolvimento será incremental por feature
 - homologation;
 - production image/versioning;
 - public documentation;
-- open-source release preparation;
-- commercial licensing legal review.
+- open-source release preparation.
 
 ## Future
 - Azure DevOps;

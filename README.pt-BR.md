@@ -77,4 +77,4 @@ componente faz e as garantias sobre dados sensíveis que valem em ambos os casos
 
 ## Licenciamento
 
-A estratégia aprovada é **GPLv3 + licença comercial separada (dual licensing)**. O arquivo `LICENSE` cobre a distribuição GPL. Os termos comerciais definitivos exigem revisão jurídica antes do lançamento público; veja `docs/licensing/LICENSING-STRATEGY.md`.
+O Agenith é distribuído sob a **GNU General Public License v3.0**. Veja o arquivo `LICENSE` e `docs/licensing/LICENSING-STRATEGY.md`.

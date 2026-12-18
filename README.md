@@ -94,5 +94,3 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) and [`COD
 ## License
 
 Agenith is released under the [GNU General Public License v3.0](LICENSE).
-
-The repository also contains [`LICENSE-COMMERCIAL-NOTICE.md`](LICENSE-COMMERCIAL-NOTICE.md), a draft placeholder about a possible separate commercial license. It is not a license grant: until the terms are finalized, only the GPLv3 applies.
