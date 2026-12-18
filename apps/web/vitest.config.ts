@@ -20,10 +20,14 @@ export default defineConfig({
       // `EINVAL scandir /app/coverage/src` and took the web service down.
       reporter: ['text-summary', 'lcovonly'],
       include: ['src/**/*.{ts,tsx}'],
-      // Floors, not targets. Set just under the 2026-08-23 measurement (81.3% statements,
-      // 81.7% branches, 69.6% functions) so a real regression fails the build while normal
-      // churn does not. Raise them when the numbers rise; never lower them to make CI pass.
-      thresholds: { statements: 78, branches: 78, functions: 66, lines: 78 },
+      // Floors, not targets. Set just under the 2026-12-18 measurement (69.2% statements,
+      // 67.1% branches, 64.1% functions, 71.5% lines) so a real regression fails the build while
+      // normal churn does not. Raise them when the numbers rise; never lower them to make CI pass.
+      // Recalibrated down from 78/78/66/78 when vitest moved 3.x -> 4.x (required to clear the
+      // critical tinypool advisories GHSA-5gmw-xhrv-c9v3 / GHSA-85c8-ppgw-ccpr): v4's v8 provider
+      // remaps through the AST and counts ~3.3k statements instead of ~9.8k, so the same suite
+      // (321 tests, unchanged) reads lower. This is a measurement change, not lost coverage.
+      thresholds: { statements: 67, branches: 65, functions: 62, lines: 69 },
     },
   },
 });
